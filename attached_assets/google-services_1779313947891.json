@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "827196368709",
+    "project_id": "lns-den",
+    "storage_bucket": "lns-den.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:827196368709:android:5871f2c9f6305d5aefc02c",
+        "android_client_info": {
+          "package_name": "com.lionsnotsheep.den"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8Xv-1XTaa_almnW4PpAf6lQaEWLz81Ow"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
