@@ -72,3 +72,15 @@ externalPort = 3000
 
 [userenv.shared]
 HMS_WEBHOOK_SECRET = "dev-hms-webhook-secret-placeholder"
+APP_PUBLIC_URL = "https://App.lionsnotsheepden.com"
+NODE_ENV = "development"
+PORT = "3000"
+R2_ACCESS_KEY_ID = "623f5ba58e2996cbc81ec976014bf408"
+R2_ACCOUNT_ENDPOINT = "https://ef1cb4d48d42e84d3d8eac80132affd7.r2.cloudflarestorage.com"
+R2_BUCKET = "lns-den"
+STRIPE_CONNECTED_ACCOUNT_ID = "acct_15RsLjLKW72EMWk8"
+STRIPE_SECRET_KEY = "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"
+STRIPE_WEBHOOK_SECRET = "whsec_M4efPMRqX1Qw2waboVBU46TkPXr5jWFy"
+TRUST_PROXY = "1"
+VITE_STRIPE_PUBLISHABLE_KEY = "pk_live_51KMMUyGnQn47i3pYQ8hjHOCYjBn5psieQ8nZKlksT6tBqejif3KGHkjKgevljUwtPrpRJ0cmyhhs8QwpRRk9loKA002gcV3UoK"
+APNS_PRODUCTION = "ture"
