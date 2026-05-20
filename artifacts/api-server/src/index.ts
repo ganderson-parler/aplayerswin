@@ -513,43 +513,67 @@ async function main() {
     throw new Error(`Invalid PORT value: "${rawPort}"`);
   }
 
-  await ensureAdminUser(logger);
-  await ensureLegalDocumentsSeeded(logger);
-  await ensureOnboardingBackfilled(logger);
-  await ensureSignupStatusColumn(logger);
-  await ensurePendingCheckoutAcceptanceColumns(logger);
-  await backfillTopicSortOrder(logger);
-  await ensureStreamSearchVectorObjects(logger);
-  await syncAdminRoleBadges(logger);
-
-  try {
-    const { ensureContentFilterReady } = await import("./lib/content-filter");
-    await ensureContentFilterReady();
-    logger.info("Content filter word list loaded from database");
-  } catch (err) {
-    logger.warn(
-      { err },
-      "Content filter DB load failed; falling back to bundled JSON seed (filtering remains active)",
-    );
-  }
-
   const server = http.createServer(app);
   const wss = setupWebSocket(server);
 
-  const { startStreamReaper, stopStreamReaper } = await import("./jobs/stream-reaper");
-  startStreamReaper();
+  // Declare stop-job handles at outer scope so graceful shutdown can reach them.
+  let stopStreamReaper: (() => void) = () => {};
+  let stopHardDeleteSweep: (() => void) = () => {};
+  let stopCommentCountReconcile: (() => void) = () => {};
+  let stopPendingPaymentSweep: (() => void) = () => {};
 
-  const { startHardDeleteSweep, stopHardDeleteSweep } = await import("./jobs/hard-delete-sweep");
-  startHardDeleteSweep(logger);
+  // Listen immediately so the workflow port-detection succeeds.
+  // Startup/backfill tasks run in the background after the port is open.
+  await new Promise<void>((resolve) => {
+    server.listen(port, () => {
+      logger.info({ port }, "Server listening");
+      resolve();
+    });
+  });
 
-  const { startCommentCountReconcile, stopCommentCountReconcile } = await import("./jobs/comment-count-reconcile");
-  startCommentCountReconcile(logger);
+  // Run startup tasks in the background — non-blocking after port is open.
+  (async () => {
+    await ensureAdminUser(logger);
+    await ensureLegalDocumentsSeeded(logger);
+    await ensureOnboardingBackfilled(logger);
+    await ensureSignupStatusColumn(logger);
+    await ensurePendingCheckoutAcceptanceColumns(logger);
+    await backfillTopicSortOrder(logger);
+    await ensureStreamSearchVectorObjects(logger);
+    await syncAdminRoleBadges(logger);
 
-  const { startPendingPaymentSweep, stopPendingPaymentSweep } = await import("./jobs/pending-payment-sweep");
-  startPendingPaymentSweep(logger);
+    try {
+      const { ensureContentFilterReady } = await import("./lib/content-filter");
+      await ensureContentFilterReady();
+      logger.info("Content filter word list loaded from database");
+    } catch (err) {
+      logger.warn(
+        { err },
+        "Content filter DB load failed; falling back to bundled JSON seed (filtering remains active)",
+      );
+    }
 
-  server.listen(port, () => {
-    logger.info({ port }, "Server listening");
+    const streamReaper = await import("./jobs/stream-reaper");
+    streamReaper.startStreamReaper();
+    stopStreamReaper = streamReaper.stopStreamReaper;
+
+    const hardDelete = await import("./jobs/hard-delete-sweep");
+    hardDelete.startHardDeleteSweep(logger);
+    stopHardDeleteSweep = hardDelete.stopHardDeleteSweep;
+
+    const commentCount = await import("./jobs/comment-count-reconcile");
+    commentCount.startCommentCountReconcile(logger);
+    stopCommentCountReconcile = commentCount.stopCommentCountReconcile;
+
+    const pendingPayment = await import("./jobs/pending-payment-sweep");
+    pendingPayment.startPendingPaymentSweep(logger);
+    stopPendingPaymentSweep = pendingPayment.stopPendingPaymentSweep;
+
+    const { markStartupComplete } = await import("./routes/health");
+    markStartupComplete();
+    logger.info("All background startup tasks complete — server is fully ready");
+  })().catch((err) => {
+    logger.error({ err }, "Fatal error during background startup tasks");
   });
 
   let isShuttingDown = false;
@@ -559,6 +583,13 @@ async function main() {
     isShuttingDown = true;
 
     logger.info({ signal }, "Shutdown signal received, starting graceful shutdown");
+
+    // In development, exit immediately so the port is freed before the next
+    // process starts (avoids EADDRINUSE on hot-reload restarts).
+    if (process.env.NODE_ENV !== "production") {
+      logger.info("Development mode: fast exit to free port immediately");
+      process.exit(0);
+    }
 
     const forceExitTimer = setTimeout(() => {
       logger.error("Graceful shutdown timed out, forcing exit");

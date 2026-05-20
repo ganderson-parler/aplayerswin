@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "export NODE_ENV=development && (test -f ./dist/index.mjs || node ./build.mjs) && exec node --enable-source-maps ./dist/index.mjs",
-    "build": "node ./build.mjs",
+    "dev": "export NODE_ENV=development && (test -f ./dist/index.mjs || NODE_PATH=/home/runner/workspace/node_modules/.pnpm/node_modules:/home/runner/workspace/node_modules node ./build.mjs) && exec node --enable-source-maps ./dist/index.mjs",
+    "build": "NODE_PATH=/home/runner/workspace/node_modules/.pnpm/node_modules:/home/runner/workspace/node_modules node ./build.mjs",
     "start": "exec node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

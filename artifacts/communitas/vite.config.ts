@@ -67,7 +67,7 @@ export default defineConfig({
     // the default localhost:3000 target (used by Playwright CI).
     proxy: {
       "/api": {
-        target: process.env.E2E_PROXY_API_URL ?? "http://127.0.0.1:3000",
+        target: process.env.E2E_PROXY_API_URL ?? "http://127.0.0.1:8080",
         changeOrigin: true,
         ws: true,
       },

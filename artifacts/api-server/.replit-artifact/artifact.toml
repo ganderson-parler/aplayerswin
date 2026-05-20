@@ -5,7 +5,7 @@ version = "1.0.0"
 id = "3B4_FFSkEVBkAeYMFRJ2e"
 
 [[services]]
-localPort = 24263
+localPort = 8080
 name = "API Server"
 paths = ["/api"]
 
@@ -17,7 +17,7 @@ build = "pnpm --filter @workspace/db run push-force && pnpm --filter @workspace/
 run = "node --enable-source-maps artifacts/api-server/dist/index.mjs"
 
 [services.env]
-PORT = "24263"
+PORT = "8080"
 TRUST_PROXY = "1"
 NODE_ENV = "production"
 
