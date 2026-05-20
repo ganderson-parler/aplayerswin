@@ -1,0 +1,39 @@
+main             a9c7ec5 [subrepl-2ua7xxo6/main: ahead 9] task-102: extend iOS smoke loop to cover Live and Courses tabs
+  replit-agent     42eccf7 Adjust messages page layout to account for header and bottom tab bar
+  subrepl-2ua7xxo6 e9f4576 Task #20: Enhanced member profile with intro video, interests, goals & bug fix
+  subrepl-5kx65wi8 2e88dd0 Add health status indicator and automatic refresh to admin email page
+  subrepl-61x8ylyd cd17481 Audit invite & verification email sends to use verified domain + loud logging
+  subrepl-8hcwy6um e2c6e10 Improve test reliability by refining element targeting and search flows
+  subrepl-8tiuecoi 030b338 Improve Android smoke test script with early validation and device pinning
+  subrepl-9bj8mfvu 8f331ed Add email verification on registration (Task #43)
+  subrepl-b2z6kto7 62886af Task #25: Adaptive media rendering & video controls
+  subrepl-bsbje7z8 eba9108 Task #13: Feed infinite scroll & frosted glass header
+  subrepl-c75gr7s7 556f503 Task #96: Make side navs keyboard- and screen-reader friendly
+  subrepl-d4e6iesh c4187d0 Reset lesson progress and ensure deterministic stream sessions for smoke tests
+  subrepl-f1kj6u5t 292df72 Task #24: Feed polish and interactions
+  subrepl-f5ssslgh 84ae3cf Fix avatar & profile media not displaying (storage auth issue)
+  subrepl-fgdpe101 5a932c3 feat: Add public web checkout page with Stripe Elements
+  subrepl-fmdlje04 5f77b5e Task #73: Make password reset emails actually work in production
+  subrepl-gh9gtfkx 8600a2f Task #32: DM unread badge on Messages nav icon (desktop + mobile)
+  subrepl-gojan4ii 9af696d Task 12: Member profile view & role badges across the app
+  subrepl-h874xuo9 399bf90 Task #22: Signed URL media serving for private content
+  subrepl-h9rjk4jw 0f55c34 Add centralized environment validation and startup service summary
+  subrepl-hbs1la50 7282ad6 Task #17: Brand colors (red/white/black) + Apple glass UI overhaul
+  subrepl-ie8z8ght 3aad686 Email admins automatically when password reset delivery starts failing
+  subrepl-jwayp48m 418989e Add automated iPhone smoke tests to iOS builds
+  subrepl-mkgq9duy 3573214 Task #14: Avatar file upload on profile page
+  subrepl-pc88bl4x 0835741 Task #19: Free location autocomplete (Nominatim) for profile
+  subrepl-ptb8cso9 c4b3fdb Improve mobile header display and button tap targets
+  subrepl-ptie20qm b2cffe9 Implement password reset flow (Task #42)
+  subrepl-qkjkjp6q 959450d Pre-production deployment fixes (Task #63)
+  subrepl-qy759594 d91444c Task #64: Admin seeding & complimentary member access
+  subrepl-r8g1iaq7 2b0d78e Task #15: Product cards — purchasable content in the feed
+  subrepl-rh1b7y7c 5d7366b Task #35: Checkout & login branding cleanup
+  subrepl-rm7qu9tb 20b7058 Move Membership nav to avatar dropdown & below Settings on mobile
+  subrepl-ta9wfivs d2526eb Task #29: Topic posting permissions by role
+  subrepl-tq8c5p54 ba77d4b Task #30: Hide Courses nav when no active courses exist
+  subrepl-uvcwr856 8f37922 Task #44: Graceful server shutdown handling
+  subrepl-v96ride3 37077ae Improve security by refining trust proxy and CORS origin settings
+  subrepl-x8fph89u 5a6d129 Add avatar image cropper with react-easy-crop
+  subrepl-xxl8hn7b 91eb7bd Messaging UI overhaul — rich media, quick reactions, visual redesign
+  subrepl-zqxl4sy2 ac147f7 Wire up missing notification triggers (likes, comments, replies, live streams)

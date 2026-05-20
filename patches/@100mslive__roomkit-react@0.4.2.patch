@@ -1,0 +1,70 @@
+diff --git a/dist/index.cjs.js b/dist/index.cjs.js
+index cf003c7d858ce0e2ae9dc19659b5e383811a2b0d..239cf3eaf0a0710e71dbd4600ad4ed4ece382b1d 100644
+--- a/dist/index.cjs.js
++++ b/dist/index.cjs.js
+@@ -25562,6 +25562,7 @@ var Container3 = ({ children, rounded = false }) => {
+         top: 0,
+         left: 0,
+         bg: "$surface_dim",
++        paddingTop: "env(safe-area-inset-top)",
+         transform: "translateX(10%)",
+         animation: `${slideLeftAndFade("10%")} 100ms ease-out forwards`,
+         display: "flex",
+@@ -29261,10 +29262,12 @@ var Wrapper3 = styled("div", {
+     position: "fixed",
+     bottom: 0,
+     borderRadius: 0,
+-    zIndex: 10
++    zIndex: 10,
++    paddingTop: "calc($10 + env(safe-area-inset-top))"
+   },
+   "@md": {
+     p: "$6 $8",
++    paddingTop: "calc($6 + env(safe-area-inset-top))",
+     animation: `${translateAcross({ yFrom: "100%" })} 150ms cubic-bezier(0.22, 1, 0.36, 1)`
+   },
+   variants: {
+@@ -29382,7 +29385,7 @@ var SidePane = ({
+       }
+     }, commonProps),
+     /* @__PURE__ */ import_react164.default.createElement(Polls, null)
+-  )).with(SIDE_PANE_OPTIONS.VB, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadValues({ css: { p: "$10 $6 $10 $10" } }, commonProps), /* @__PURE__ */ import_react164.default.createElement(VBPicker, { backgroundMedia }))).with(SIDE_PANE_OPTIONS.CHAT, SIDE_PANE_OPTIONS.PARTICIPANTS, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadProps(__spreadValues({}, commonProps), { overlayChat: mwebStreamingChat }), /* @__PURE__ */ import_react164.default.createElement(SidePaneTabs, { active: sidepane, hideTab: isMobileHLSStream || isLandscapeHLSStream }))).with(SIDE_PANE_OPTIONS.ROOM_DETAILS, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadValues({}, commonProps), /* @__PURE__ */ import_react164.default.createElement(RoomDetailsPane, null))).otherwise(() => {
++  )).with(SIDE_PANE_OPTIONS.VB, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadValues({ css: { p: "$10 $6 $10 $10", paddingTop: "calc($10 + env(safe-area-inset-top))" } }, commonProps), /* @__PURE__ */ import_react164.default.createElement(VBPicker, { backgroundMedia }))).with(SIDE_PANE_OPTIONS.CHAT, SIDE_PANE_OPTIONS.PARTICIPANTS, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadProps(__spreadValues({}, commonProps), { overlayChat: mwebStreamingChat }), /* @__PURE__ */ import_react164.default.createElement(SidePaneTabs, { active: sidepane, hideTab: isMobileHLSStream || isLandscapeHLSStream }))).with(SIDE_PANE_OPTIONS.ROOM_DETAILS, () => /* @__PURE__ */ import_react164.default.createElement(Wrapper3, __spreadValues({}, commonProps), /* @__PURE__ */ import_react164.default.createElement(RoomDetailsPane, null))).otherwise(() => {
+     return null;
+   });
+   const resetSidePane = useSidepaneReset();
+diff --git a/dist/index.js b/dist/index.js
+index f93fb4f714d9465cd9699554717785f0d33b693f..e61562e3c6d8259390ed89ecda2880bdba194583 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -25791,6 +25791,7 @@ var Container3 = ({ children, rounded = false }) => {
+         top: 0,
+         left: 0,
+         bg: "$surface_dim",
++        paddingTop: "env(safe-area-inset-top)",
+         transform: "translateX(10%)",
+         animation: `${slideLeftAndFade("10%")} 100ms ease-out forwards`,
+         display: "flex",
+@@ -29571,10 +29572,12 @@ var Wrapper3 = styled("div", {
+     position: "fixed",
+     bottom: 0,
+     borderRadius: 0,
+-    zIndex: 10
++    zIndex: 10,
++    paddingTop: "calc($10 + env(safe-area-inset-top))"
+   },
+   "@md": {
+     p: "$6 $8",
++    paddingTop: "calc($6 + env(safe-area-inset-top))",
+     animation: `${translateAcross({ yFrom: "100%" })} 150ms cubic-bezier(0.22, 1, 0.36, 1)`
+   },
+   variants: {
+@@ -29692,7 +29695,7 @@ var SidePane = ({
+       }
+     }, commonProps),
+     /* @__PURE__ */ React132.createElement(Polls, null)
+-  )).with(SIDE_PANE_OPTIONS.VB, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadValues({ css: { p: "$10 $6 $10 $10" } }, commonProps), /* @__PURE__ */ React132.createElement(VBPicker, { backgroundMedia }))).with(SIDE_PANE_OPTIONS.CHAT, SIDE_PANE_OPTIONS.PARTICIPANTS, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadProps(__spreadValues({}, commonProps), { overlayChat: mwebStreamingChat }), /* @__PURE__ */ React132.createElement(SidePaneTabs, { active: sidepane, hideTab: isMobileHLSStream || isLandscapeHLSStream }))).with(SIDE_PANE_OPTIONS.ROOM_DETAILS, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadValues({}, commonProps), /* @__PURE__ */ React132.createElement(RoomDetailsPane, null))).otherwise(() => {
++  )).with(SIDE_PANE_OPTIONS.VB, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadValues({ css: { p: "$10 $6 $10 $10", paddingTop: "calc($10 + env(safe-area-inset-top))" } }, commonProps), /* @__PURE__ */ React132.createElement(VBPicker, { backgroundMedia }))).with(SIDE_PANE_OPTIONS.CHAT, SIDE_PANE_OPTIONS.PARTICIPANTS, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadProps(__spreadValues({}, commonProps), { overlayChat: mwebStreamingChat }), /* @__PURE__ */ React132.createElement(SidePaneTabs, { active: sidepane, hideTab: isMobileHLSStream || isLandscapeHLSStream }))).with(SIDE_PANE_OPTIONS.ROOM_DETAILS, () => /* @__PURE__ */ React132.createElement(Wrapper3, __spreadValues({}, commonProps), /* @__PURE__ */ React132.createElement(RoomDetailsPane, null))).otherwise(() => {
+     return null;
+   });
+   const resetSidePane = useSidepaneReset();

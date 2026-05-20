@@ -1,0 +1,26 @@
+vite v7.3.1 building client environment for production...
+✓ 8 modules transformed.
+✗ Build failed in 66ms
+error during build:
+[vite]: Rollup failed to resolve import "capacitor-voice-recorder" from "/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/capacitor.ts".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rollupOptions.external`
+    at viteLog (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33635:57)
+    at file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33669:73
+    at onwarn (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/@vitejs+plugin-react@5.1.4_vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2_/node_modules/@vitejs/plugin-react/dist/index.js:76:7)
+    at file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33669:28
+    at onRollupLog (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33664:63)
+    at onLog (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33467:4)
+    at file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/rollup@4.59.0/node_modules/rollup/dist/es/shared/node-entry.js:20981:32
+    at Object.logger [as onLog] (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/rollup@4.59.0/node_modules/rollup/dist/es/shared/node-entry.js:22968:9)
+    at ModuleLoader.handleInvalidResolvedId (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/rollup@4.59.0/node_modules/rollup/dist/es/shared/node-entry.js:21712:26)
+    at ModuleLoader.resolveDynamicImport (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/rollup@4.59.0/node_modules/rollup/dist/es/shared/node-entry.js:21770:58)
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+
+> @workspace/communitas@0.0.0 cap:open:ios /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> npx cap open ios
+
+✔ Opening the Xcode workspace... in 3.01s
+gregorywanderson@Gregorys-MacBook-Air-2 communitas % 

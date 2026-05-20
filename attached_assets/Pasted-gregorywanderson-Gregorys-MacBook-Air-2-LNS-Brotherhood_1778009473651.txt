@@ -1,0 +1,97 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git pull
+bash scripts/ios-release.sh
+remote: Enumerating objects: 25, done.
+remote: Counting objects: 100% (25/25), done.
+remote: Compressing objects: 100% (10/10), done.
+remote: Total 16 (delta 8), reused 14 (delta 6), pack-reused 0 (from 0)
+Unpacking objects: 100% (16/16), 5.96 KiB | 265.00 KiB/s, done.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   5f34cdf..d7100b0  main       -> origin/main
+Updating 5f34cdf..d7100b0
+Fast-forward
+ .../ios/App/App.xcodeproj/project.pbxproj          |   4 +-
+ replit.md                                          | 185 ++++++++-------------
+ scripts/ios-release.sh                             |  99 +++++++++++
+ 3 files changed, 166 insertions(+), 122 deletions(-)
+ create mode 100755 scripts/ios-release.sh
+
+==> [1/6] Pulling latest from GitHub (gh/main)…
+    SKIPPING: no 'gh' remote configured. Add one with:
+      git remote add gh "git@github.com:ganderson-parler/LNS-Brotherhood.git"
+
+==> [2/6] pnpm install…
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.33.0 → 10.33.3.   │
+   │   Changelog: https://pnpm.io/v/10.33.3   │
+   │     To update, run: pnpm add -g pnpm     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 26ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.4, sharp@0.33.5.                            │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.1s using pnpm v10.33.0
+
+==> [3/6] Typecheck…
+
+> workspace@0.0.0 typecheck /Users/gregorywanderson/Documents/LNS-Brotherhood
+> pnpm run typecheck:libs && pnpm -r --filter "./artifacts/**" --filter "./scripts" --if-present run typecheck
+
+
+> workspace@0.0.0 typecheck:libs /Users/gregorywanderson/Documents/LNS-Brotherhood
+> tsc --build
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'AppleIapNotificationsBody'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'GetCommentsParams'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'GetRoleMembersParams'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'GoogleIapNotificationsBody'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'UpdateCardStatusBody'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'UpdateComplimentaryAccessBody'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lib/api-zod/src/index.ts:2:1 - error TS2308: Module "./generated/api" has already exported a member named 'VerifyUploadBody'. Consider explicitly re-exporting to resolve the ambiguity.
+
+2 export * from "./generated/types";
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+Found 7 errors.
+
+ ELIFECYCLE  Command failed with exit code 2.
+ ELIFECYCLE  Command failed with exit code 2.
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

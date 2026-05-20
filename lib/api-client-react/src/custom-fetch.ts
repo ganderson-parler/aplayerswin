@@ -18,6 +18,81 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
 
+// ---------------------------------------------------------------------------
+// Support session ID
+//
+// A stable, anonymous ID generated once per browser/install and persisted
+// in localStorage. Sent on every API request as `X-Support-Session-Id`
+// and surfaced to the diagnostic snapshot. Lets support correlate a
+// submitted report to the exact server-side request log entries that
+// user's app made — see `artifacts/api-server/src/app.ts` `pino-http`
+// customProps where the same header is logged on every access-log line.
+//
+// Storage key is namespaced with `lns.` to avoid colliding with the
+// app's other localStorage entries (auth token under `lns_auth_token`,
+// etc — note the underscore-vs-dot convention difference).
+// ---------------------------------------------------------------------------
+
+const SUPPORT_SESSION_ID_KEY = "lns.supportSessionId";
+let _cachedSupportSessionId: string | null = null;
+
+function generateSupportSessionId(): string {
+  // Prefer crypto.randomUUID — available in all modern browsers, Node 19+,
+  // and React Native with Hermes' new architecture. Falls back to
+  // a Math.random-based v4-shape if unavailable.
+  try {
+    const g: { crypto?: { randomUUID?: () => string } } = globalThis as unknown as {
+      crypto?: { randomUUID?: () => string };
+    };
+    if (g.crypto && typeof g.crypto.randomUUID === "function") {
+      return g.crypto.randomUUID();
+    }
+  } catch {
+    // fall through to fallback
+  }
+  // Fallback v4-shape — not cryptographically strong, but adequate for a
+  // best-effort correlation key that's never used as an auth token.
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+/**
+ * Returns the stable support session ID for this browser, generating
+ * and persisting one on first call. Safe to call from server-rendered
+ * code: when localStorage is unavailable (SSR, Node test env, Expo
+ * with no storage shim) it returns an in-memory ID for the lifetime
+ * of the process — the cost is just losing cross-request correlation
+ * in those environments, which we don't have anyway.
+ */
+export function getSupportSessionId(): string {
+  if (_cachedSupportSessionId) return _cachedSupportSessionId;
+  try {
+    const ls: Storage | undefined = (globalThis as unknown as { localStorage?: Storage }).localStorage;
+    if (ls) {
+      const existing = ls.getItem(SUPPORT_SESSION_ID_KEY);
+      if (existing && existing.length > 0) {
+        _cachedSupportSessionId = existing;
+        return existing;
+      }
+      const next = generateSupportSessionId();
+      try {
+        ls.setItem(SUPPORT_SESSION_ID_KEY, next);
+      } catch {
+        // Quota or private mode — keep the in-memory copy regardless.
+      }
+      _cachedSupportSessionId = next;
+      return next;
+    }
+  } catch {
+    // localStorage access threw (e.g. SecurityError in some sandboxes).
+  }
+  _cachedSupportSessionId = generateSupportSessionId();
+  return _cachedSupportSessionId;
+}
+
 /**
  * Set a base URL that is prepended to every relative request URL
  * (i.e. paths that start with `/`).
@@ -355,6 +430,18 @@ export async function customFetch<T = unknown>(
     const token = await _authTokenGetter();
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
+    }
+  }
+
+  // Stamp every request with the stable per-install support session ID
+  // so the server's pino-http access log can correlate a submitted
+  // diagnostic report against the user's actual request stream.
+  // Caller-provided header wins (test fixtures / explicit overrides).
+  if (!headers.has("x-support-session-id")) {
+    try {
+      headers.set("x-support-session-id", getSupportSessionId());
+    } catch {
+      // Never let support-session bookkeeping break a real request.
     }
   }
 

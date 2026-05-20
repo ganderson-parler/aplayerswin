@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "capturedAt": "2026-05-06T02:54:02.826Z",
+  "app": {
+    "name": "Lions Not Sheep",
+    "id": "com.lionsnotsheep.brotherhood",
+    "build": "98",
+    "version": "1.0"
+  },
+  "device": {
+    "platform": "ios",
+    "model": "iPhone16,1",
+    "operatingSystem": "ios",
+    "osVersion": "26.3.1",
+    "manufacturer": "Apple",
+    "webViewVersion": "26.3.1",
+    "isVirtual": false
+  },
+  "nativeContext": {
+    "isTestFlight": true,
+    "deviceName": "iPhone",
+    "notificationLockScreenEnabled": true,
+    "freeDiskMB": 155564.99609375,
+    "preferredLanguages": [
+      "en-US",
+      "ru-RU"
+    ],
+    "notificationCriticalAlertEnabled": false,
+    "lowPowerMode": false,
+    "preferredLocalizations": [
+      "en"
+    ],
+    "systemName": "iOS",
+    "isSimulator": false,
+    "microphonePermission": "undetermined",
+    "notificationAuthorizationStatus": "authorized",
+    "notificationSoundEnabled": true,
+    "build": "98",
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "bundleId": "com.lionsnotsheep.brotherhood",
+    "processUptimeSeconds": -9.5367431640625e-7,
+    "systemVersion": "26.3.1",
+    "notificationBadgeEnabled": true,
+    "thermalState": "nominal",
+    "version": "1.0",
+    "physicalMemoryMB": 7679.84375,
+    "deviceModelIdentifier": "iPhone16,1",
+    "displayName": "Lions Not Sheep",
+    "notificationAlertStyle": "banner"
+  },
+  "buildChannel": "TestFlight (sandbox receipt)",
+  "commitSha": "28173abf16a3",
+  "testFlight": true,
+  "locale": "en-US",
+  "timeZone": "America/Denver",
+  "network": {
+    "online": true,
+    "apiBaseUrl": "https://members.lionsnotsheepbrotherhood.com/",
+    "pingMs": 117
+  },
+  "context": {
+    "href": "capacitor://localhost/app/settings",
+    "pathname": "/app/settings",
+    "baseUrl": "/",
+    "documentVisibility": "visible",
+    "pageLoadAt": "2026-05-06T02:44:53.934Z",
+    "appUptimeSeconds": 549,
+    "bootStartedAt": "2026-05-06T02:44:53.960Z",
+    "timeSinceBootMs": 548868,
+    "timeSinceBootSeconds": 549,
+    "lastBackgroundedAt": "2026-05-06T02:46:38.130Z"
+  },
+  "storage": {
+    "localStorageWorking": true,
+    "authTokenPresent": true,
+    "hasIntroPlayed": false,
+    "estQuotaMB": 9830,
+    "estUsageMB": 0
+  },
+  "account": {
+    "signedIn": true,
+    "userId": "1",
+    "email": "greg84003@gmail.com",
+    "primaryRole": "admin",
+    "roles": []
+  },
+  "permissions": {
+    "microphone": "undetermined",
+    "camera": "prompt",
+    "notifications": "granted",
+    "biometric": "available (Face ID)"
+  },
+  "audio": {
+    "secondaryAudioShouldBeSilencedHint": false,
+    "playerCurrentURL": "",
+    "lastLaunchConfigure": "ok|AVAudioSessionCategoryPlayback|AVAudioSessionModeSpokenAudio",
+    "inputs": [],
+    "outputs": [
+      {
+        "portType": "Speaker",
+        "portName": "Speaker"
+      }
+    ],
+    "mode": "AVAudioSessionModeSpokenAudio",
+    "microphonePermission": "undetermined",
+    "playerHasItem": false,
+    "isOtherAudioPlaying": false,
+    "category": "AVAudioSessionCategoryPlayback",
+    "categoryOptions": 0,
+    "playerRate": 0,
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "playerIsPlaying": false,
+    "outputVolume": 0.4000000059604645,
+    "isTestFlight": true,
+    "pluginReachable": true
+  },
+  "realtime": {
+    "status": "connected",
+    "lastConnectedAt": 1778036025516,
+    "lastDisconnectedAt": 1778035784786,
+    "lastCloseCode": 1006,
+    "reconnectCount": 1,
+    "endpoint": "wss://members.lionsnotsheepbrotherhood.com/api/ws?token=<redacted>"
+  },
+  "push": {
+    "hasToken": true,
+    "tokenPrefix": "72A59B62",
+    "tokenLength": 64,
+    "lastReceivedAt": null,
+    "lastReceivedTitle": null,
+    "lastActionAt": null,
+    "registrationError": null
+  },
+  "streaming": {
+    "enabled": false,
+    "reason": "VITE_HMS_TEMPLATE_ID not configured",
+    "lastRoomCode": null,
+    "lastJoinedAt": null,
+    "pluginReachable": true
+  },
+  "nativeErrors": [],
+  "errors": [],
+  "supportSession": {
+    "sessionId": "d9a2cd37-82cc-4259-ab56-360ff12db31c"
+  }
+}

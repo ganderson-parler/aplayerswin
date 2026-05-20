@@ -1,0 +1,46 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % git status
+git log --oneline -3
+git diff -- artifacts/communitas/ios/App/App.xcodeproj/project.pbxproj
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   artifacts/communitas/ios/App/CapApp-SPM/Package.swift
+
+no changes added to commit (use "git add" and/or "git commit -a")
+8b3b9d1 (HEAD -> main, origin/main, origin/HEAD) Task #286: ios-release.sh — open Xcode via `npx cap open ios`
+fe132a4 Transitioned from Plan to Build mode
+3e09010 Improve iOS release script and fix type export conflicts
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % git checkout -- artifacts/communitas/ios/App/App.xcodeproj/project.pbxproj
+git pull gh main
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % git remote -v          # confirm gh remote exists and points at github.com/.../LNS-Brotherhood
+git fetch gh main
+git merge --ff-only gh/main
+error: unknown subcommand: `#'
+usage: git remote [-v | --verbose]
+   or: git remote add [-t <branch>] [-m <master>] [-f] [--tags | --no-tags] [--mirror=<fetch|push>] <name> <url>
+   or: git remote rename [--[no-]progress] <old> <new>
+   or: git remote remove <name>
+   or: git remote set-head <name> (-a | --auto | -d | --delete | <branch>)
+   or: git remote [-v | --verbose] show [-n] <name>
+   or: git remote prune [-n | --dry-run] <name>
+   or: git remote [-v | --verbose] update [-p | --prune] [(<group> | <remote>)...]
+   or: git remote set-branches [--add] <name> <branch>...
+   or: git remote get-url [--push] [--all] <name>
+   or: git remote set-url [--push] <name> <newurl> [<oldurl>]
+   or: git remote set-url --add <name> <newurl>
+   or: git remote set-url --delete <name> <url>
+
+    -v, --[no-]verbose    be verbose; must be placed before a subcommand
+
+fatal: 'gh' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+merge: gh/main - not something we can merge
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

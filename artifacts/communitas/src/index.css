@@ -1,0 +1,526 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* LIGHT MODE — clean whites with subtle glass tints
+ *
+ * BRANDING NOTE: The default brand identity values below (primary color,
+ * gradient colors, font family) are sourced from
+ * `artifacts/communitas/src/brand.config.ts`.
+ * When white-labelling this app for a new client, edit brand.config.ts first.
+ * At runtime, these CSS vars are overridden dynamically by BrandStyleInjector
+ * and the inline script in index.html using values from /api/app/settings.
+ */
+:root {
+  --button-outline: rgba(0,0,0, .10);
+  --badge-outline: rgba(0,0,0, .05);
+
+  --opaque-button-border-intensity: -8;
+
+  --elevate-1: rgba(0,0,0, .03);
+  --elevate-2: rgba(0,0,0, .08);
+
+  --background: 210 11% 96%;
+  --foreground: 220 14% 10%;
+  --border: 216 12% 86%;
+  --card: 0 0% 100% / 0.72;
+  --card-foreground: 220 14% 10%;
+  --card-border: 216 12% 90%;
+
+  --sidebar: 220 16% 8%;
+  --sidebar-foreground: 210 15% 85%;
+  --sidebar-border: 220 12% 15%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 220 14% 10%;
+  --sidebar-accent: 0 0% 100% / 0.08;
+  --sidebar-accent-foreground: 210 15% 85%;
+  --sidebar-ring: 0 85% 50%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 14% 10%;
+  --popover-border: 216 12% 90%;
+
+  --primary: 0 85% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 216 12% 90%;
+  --secondary-foreground: 220 14% 10%;
+  --muted: 210 11% 93%;
+  --muted-foreground: 215 8% 46%;
+  --accent: 0 70% 40%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 216 12% 86%;
+  --ring: 0 85% 50%;
+  --chart-1: 0 85% 50%;
+  --chart-2: 200 65% 45%;
+  --chart-3: 35 80% 55%;
+  --chart-4: 280 55% 55%;
+  --chart-5: 340 70% 55%;
+
+  --app-font-sans: 'Barlow', sans-serif;
+  --app-font-serif: 'Barlow Condensed', sans-serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: 0.625rem;
+
+  --brand-gradient-start: hsl(0 85% 50% / 0.10);
+  --brand-gradient-end: hsl(220 14% 11% / 0.30);
+
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.02);
+  --shadow-xs: 0px 3px 6px -2px rgba(0,0,0,0.03);
+  --shadow-sm: 0px 4px 12px -4px rgba(0,0,0,0.05);
+  --shadow: 0px 8px 24px -8px rgba(0,0,0,0.08);
+  --shadow-md: 0px 12px 32px -12px rgba(0,0,0,0.1);
+  --shadow-lg: 0px 16px 48px -16px rgba(0,0,0,0.12);
+  --shadow-xl: 0px 24px 64px -24px rgba(0,0,0,0.15);
+  --shadow-2xl: 0px 32px 80px -32px rgba(0,0,0,0.2);
+
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  /* Mobile bottom tab bar height (matches the AppShell .h-16 nav).
+     Used by keyboard-anchored composers/inputs to compute how far they
+     need to ride above the iOS keyboard (which overlays the tab bar). */
+  --bottom-tab-h: 4rem;
+
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* DARK MODE — layered surface lightness for depth & readability
+   Sidebar (5%) → Background (11%) → Cards (16%) → Popover (20%)
+   Each layer ~4-5% lighter = visible depth without losing dark feel */
+.dark {
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+
+  --opaque-button-border-intensity: 9;
+
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  --background: 220 14% 11%;
+  --foreground: 210 15% 93%;
+  --border: 220 10% 20%;
+  --card: 220 12% 16%;
+  --card-foreground: 210 15% 93%;
+  --card-border: 220 10% 22%;
+
+  --sidebar: 220 18% 5%;
+  --sidebar-foreground: 210 15% 85%;
+  --sidebar-border: 220 12% 14%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 220 14% 10%;
+  --sidebar-accent: 0 0% 100% / 0.06;
+  --sidebar-accent-foreground: 210 15% 85%;
+  --sidebar-ring: 0 85% 50%;
+
+  --popover: 220 12% 20%;
+  --popover-foreground: 210 15% 93%;
+  --popover-border: 220 10% 26%;
+
+  --primary: 0 85% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 10% 20%;
+  --secondary-foreground: 210 15% 88%;
+  --muted: 220 10% 18%;
+  --muted-foreground: 215 8% 58%;
+  --accent: 0 70% 35%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 75% 60%;
+  --destructive-foreground: 210 15% 93%;
+
+  --input: 220 10% 20%;
+  --ring: 0 85% 50%;
+  --chart-1: 0 85% 50%;
+  --chart-2: 200 65% 50%;
+  --chart-3: 35 80% 55%;
+  --chart-4: 280 55% 60%;
+  --chart-5: 340 70% 55%;
+
+  --brand-gradient-start: hsl(0 85% 50% / 0.10);
+  --brand-gradient-end: hsl(220 14% 11% / 0.30);
+
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.15);
+  --shadow-xs: 0px 3px 6px -2px rgba(0,0,0,0.25);
+  --shadow-sm: 0px 4px 12px -4px rgba(0,0,0,0.3);
+  --shadow: 0px 8px 24px -8px rgba(0,0,0,0.35);
+  --shadow-md: 0px 12px 32px -12px rgba(0,0,0,0.4);
+  --shadow-lg: 0px 16px 48px -16px rgba(0,0,0,0.5);
+  --shadow-xl: 0px 24px 64px -24px rgba(0,0,0,0.6);
+  --shadow-2xl: 0px 32px 80px -32px rgba(0,0,0,0.7);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary;
+  }
+
+  /* Make the html/body/root full-height so the AppShell flex column fills the
+     viewport. With Capacitor's Keyboard.resize='none' the WebView stays full
+     height when the keyboard opens; inputs anchor themselves above the
+     keyboard via the --kb-inset CSS variable (see lib/keyboard-inset.ts). */
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif tracking-tight text-foreground font-semibold;
+  }
+}
+
+@layer utilities {
+  .tabular-nums-feature {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  /* Disables iOS WKWebView's "Lift to Drag" / drag-and-drop preview gesture
+     and the long-press callout menu on a specific element. Used on chat
+     interactive controls (play button, speed pill, media bubbles) where
+     iOS would otherwise intercept the touch and float the element as a
+     draggable preview before our touch handlers ever fire. Also kills the
+     gray tap-highlight flash that WebKit paints on tap. Text selection on
+     plain message text is intentionally preserved by NOT applying this
+     utility to text-only bubbles. */
+  .no-ios-drag {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glass-chrome {
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    background-color: hsl(var(--background) / 0.72);
+  }
+
+  .glass-chrome-strong {
+    backdrop-filter: blur(36px) saturate(2);
+    -webkit-backdrop-filter: blur(36px) saturate(2);
+    background-color: hsl(var(--background) / 0.85);
+  }
+
+  .tab-active-glow {
+    filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.55));
+  }
+
+  @keyframes sheet-spring-in {
+    0% {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+    62% {
+      transform: translateY(-1.5%);
+      opacity: 1;
+    }
+    82% {
+      transform: translateY(0.6%);
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-sheet-spring-in {
+    animation: sheet-spring-in 380ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .no-default-hover-elevate {}
+  .no-default-active-elevate {}
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
+
+.lesson-content h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.lesson-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.lesson-content p {
+  margin-bottom: 0.75rem;
+}
+
+.lesson-content strong {
+  font-weight: 700;
+}
+
+.lesson-content em {
+  font-style: italic;
+}
+
+.lesson-content ul,
+.lesson-content ol {
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-content ul {
+  list-style-type: disc;
+}
+
+.lesson-content ol {
+  list-style-type: decimal;
+}
+
+.lesson-content li {
+  margin-bottom: 0.25rem;
+}
+
+.lesson-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.lesson-content .video-embed-block {
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+
+.lesson-content iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.5rem;
+  border: none;
+}
+
+.lesson-content video {
+  width: 100%;
+  max-height: 480px;
+  border-radius: 0.5rem;
+}
+
+.lesson-content a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+}
+
+.lesson-content a:hover {
+  opacity: 0.8;
+}
+
+.lesson-content blockquote {
+  border-left: 3px solid hsl(var(--border));
+  padding-left: 1rem;
+  margin-left: 0;
+  margin-bottom: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+
+.lesson-content hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  margin: 1.5rem 0;
+}
+
+.lesson-content pre {
+  background: hsl(var(--muted));
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  overflow-x: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.lesson-content code {
+  background: hsl(var(--muted));
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.lesson-content pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Leaflet popup overrides for dark theme */
+.leaflet-popup-content-wrapper {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border-radius: 12px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+.leaflet-popup-tip {
+  background: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-top: none !important;
+  border-left: none !important;
+}
+.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.leaflet-popup-close-button:hover {
+  color: hsl(var(--foreground)) !important;
+}
+.leaflet-container {
+  font-family: inherit !important;
+}
+.custom-cluster-icon,
+.custom-member-icon {
+  background: transparent !important;
+  border: none !important;
+}
+.leaflet-control-attribution {
+  background: hsl(var(--card) / 0.8) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: hsl(var(--primary)) !important;
+}

@@ -1,0 +1,74 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git checkout -- package.json pnpm-lock.yaml
+git pull
+pnpm install
+pnpm --filter @workspace/communitas run cap:sync
+ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/
+Updating 4839d99..1164c12
+Fast-forward
+ ...MacBook-Air-2-LNS-Brotherhood_1776437721787.txt |  50 +++++++
+ ...MacBook-Air-2-LNS-Brotherhood_1776437876755.txt |  31 +++++
+ attached_assets/image_1776435998498.png            | Bin 0 -> 162599 bytes
+ attached_assets/image_1776437000631.png            | Bin 0 -> 352692 bytes
+ attached_assets/image_1776437221847.png            | Bin 0 -> 373647 bytes
+ attached_assets/image_1776437266428.png            | Bin 0 -> 884866 bytes
+ package.json                                       |  14 ++
+ pnpm-lock.yaml                                     | 145 +++++++++++++++++++++
+ 8 files changed, 240 insertions(+)
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776437721787.txt
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776437876755.txt
+ create mode 100644 attached_assets/image_1776435998498.png
+ create mode 100644 attached_assets/image_1776437000631.png
+ create mode 100644 attached_assets/image_1776437221847.png
+ create mode 100644 attached_assets/image_1776437266428.png
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +254 -129
++++++++++++++++++++++++++++++++++++++++++++++++++++---------------------------
+Progress: resolved 254, reused 128, downloaded 126, added 133, done
+
+optionalDependencies:
++ @esbuild/darwin-arm64 0.25.12
++ lightningcss-darwin-arm64 1.32.0
+
+devDependencies:
+- prettier 3.8.3
++ prettier 3.8.1
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 20ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.4.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 5.1s using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+✘ [ERROR] Cannot start service: Host version "0.27.3" does not match binary version "0.25.12"
+
+1 error
+failed to load config from /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/vite.config.ts
+error during build:
+Error: The service was stopped
+    at /Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:949:34
+    at responseCallbacks.<computed> (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:603:9)
+    at Socket.afterClose (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:594:28)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:sync: `pnpm run build:mobile && npx cap sync`
+Exit status 1
+ls: artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/: No such file or directory
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

@@ -1,0 +1,69 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git pull
+pnpm install
+pnpm --filter @workspace/communitas run cap:sync
+ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/
+remote: Enumerating objects: 10, done.
+remote: Counting objects: 100% (10/10), done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 6 (delta 4), reused 6 (delta 4), pack-reused 0 (from 0)
+Unpacking objects: 100% (6/6), 2.67 KiB | 136.00 KiB/s, done.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   0df6099..dca6dd5  main       -> origin/main
+Updating 0df6099..dca6dd5
+Fast-forward
+ ...MacBook-Air-2-LNS-Brotherhood_1776441486773.txt | 71 ++++++++++++++++++++++
+ package.json                                       |  8 +--
+ pnpm-lock.yaml                                     | 32 +++++-----
+ 3 files changed, 91 insertions(+), 20 deletions(-)
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776441486773.txt
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1 -1
++-
+Progress: resolved 1, reused 1, downloaded 0, added 1, done
+
+optionalDependencies:
+- @esbuild/darwin-arm64 0.27.7
++ @esbuild/darwin-arm64 0.27.3
+- @esbuild/darwin-x64
+- @esbuild/linux-arm64
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 20ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.4.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 898ms using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+failed to load config from /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/vite.config.ts
+error during build:
+Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+    at Object.<anonymous> (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/@tailwindcss+oxide@4.2.1/node_modules/@tailwindcss/oxide/index.js:559:11)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:202:7)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:sync: `pnpm run build:mobile && npx cap sync`
+Exit status 1
+ls: artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/: No such file or directory
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

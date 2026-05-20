@@ -1,0 +1,32 @@
+gregorywanderson@Gregorys-MacBook-Air-2 App % grep -c "Realtime" /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/*.js
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/AnimatedIntro-DlgSswmj.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/hls-i17-qtWv.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/HMSEffectsPlugin-DggZnKir.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-3NhUL1Vq.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-B1MoBJQu.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-B7hgCODI.js:2
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-Bd4B8w-Y.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-BFFDqTG1.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-BSQGkHTH.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-C7eo-9Yo.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-C8a9kwVS.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-CDv1NU65.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-CJEi_f34.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-Clvqg9EW.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-DdUlcfoE.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-DECp-1SO.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-DsBZeYvC.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-pD6AF0jJ.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/index-PwB27KIM.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/module-DoCG9Xs9.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-B7Jz8DYA.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-BTGIh0QJ.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-C2hezeP9.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-ChtTfyLS.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-CRma_VK7.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-Dd9l03Uu.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-e6Obxp71.js:0
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App/public/assets/web-VH9n1LSP.js:0
+gregorywanderson@Gregorys-MacBook-Air-2 App % artifacts/communitas/ios/App/App/public/assets/index-abc123.js:14
+zsh: no such file or directory: artifacts/communitas/ios/App/App/public/assets/index-abc123.js:14
+gregorywanderson@Gregorys-MacBook-Air-2 App % 

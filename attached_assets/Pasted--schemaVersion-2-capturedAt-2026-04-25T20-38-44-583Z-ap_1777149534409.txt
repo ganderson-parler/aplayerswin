@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "capturedAt": "2026-04-25T20:38:44.583Z",
+  "app": {
+    "name": "Lions Not Sheep",
+    "id": "com.lionsnotsheep.brotherhood",
+    "build": "41",
+    "version": "1.0"
+  },
+  "device": {
+    "platform": "ios",
+    "model": "iPhone16,1",
+    "operatingSystem": "ios",
+    "osVersion": "26.3.1",
+    "manufacturer": "Apple",
+    "webViewVersion": "26.3.1",
+    "isVirtual": false
+  },
+  "nativeContext": {
+    "notificationAuthorizationStatus": "authorized",
+    "deviceName": "iPhone",
+    "notificationSoundEnabled": true,
+    "lowPowerMode": false,
+    "notificationAlertStyle": "banner",
+    "preferredLanguages": [
+      "en-US",
+      "ru-RU"
+    ],
+    "bundleId": "com.lionsnotsheep.brotherhood",
+    "build": "41",
+    "freeDiskMB": 124231.84375,
+    "isSimulator": false,
+    "microphonePermission": "undetermined",
+    "systemVersion": "26.3.1",
+    "deviceModelIdentifier": "iPhone16,1",
+    "version": "1.0",
+    "notificationCriticalAlertEnabled": false,
+    "notificationBadgeEnabled": true,
+    "displayName": "Lions Not Sheep",
+    "processUptimeSeconds": -9.5367431640625e-7,
+    "systemName": "iOS",
+    "thermalState": "nominal",
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "isTestFlight": true,
+    "notificationLockScreenEnabled": true,
+    "physicalMemoryMB": 7679.84375,
+    "preferredLocalizations": [
+      "en"
+    ]
+  },
+  "buildChannel": "TestFlight (sandbox receipt)",
+  "commitSha": "1d01a53afd8b",
+  "testFlight": true,
+  "locale": "en-US",
+  "timeZone": "America/Denver",
+  "network": {
+    "online": true,
+    "apiBaseUrl": "https://members.lionsnotsheepbrotherhood.com/",
+    "pingMs": 94
+  },
+  "context": {
+    "href": "capacitor://localhost/app/settings",
+    "pathname": "/app/settings",
+    "baseUrl": "/",
+    "documentVisibility": "visible",
+    "pageLoadAt": "2026-04-25T20:38:30.950Z",
+    "appUptimeSeconds": 14,
+    "bootStartedAt": "2026-04-25T20:38:30.965Z",
+    "timeSinceBootMs": 13619,
+    "timeSinceBootSeconds": 14,
+    "lastBackgroundedAt": null
+  },
+  "storage": {
+    "localStorageWorking": true,
+    "authTokenPresent": true,
+    "hasIntroPlayed": false,
+    "estQuotaMB": 9830,
+    "estUsageMB": 0
+  },
+  "account": {
+    "signedIn": true,
+    "userId": "1",
+    "email": "greg84003@gmail.com",
+    "primaryRole": "admin",
+    "roles": []
+  },
+  "permissions": {
+    "microphone": "undetermined",
+    "camera": "prompt",
+    "notifications": "granted",
+    "biometric": "available (Face ID)"
+  },
+  "audio": {
+    "isOtherAudioPlaying": false,
+    "category": "AVAudioSessionCategoryPlayback",
+    "playerHasItem": false,
+    "inputs": [],
+    "playerRate": 0,
+    "microphonePermission": "undetermined",
+    "outputVolume": 0.30000001192092896,
+    "lastLaunchConfigure": "ok|AVAudioSessionCategoryPlayback|AVAudioSessionModeSpokenAudio",
+    "categoryOptions": 0,
+    "secondaryAudioShouldBeSilencedHint": false,
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "outputs": [
+      {
+        "portName": "Speaker",
+        "portType": "Speaker"
+      }
+    ],
+    "mode": "AVAudioSessionModeSpokenAudio",
+    "playerCurrentURL": "",
+    "isTestFlight": true,
+    "playerIsPlaying": false,
+    "pluginReachable": true
+  },
+  "realtime": {
+    "status": "connected",
+    "lastConnectedAt": 1777149516302,
+    "lastDisconnectedAt": null,
+    "lastCloseCode": null,
+    "reconnectCount": 0,
+    "endpoint": "wss://members.lionsnotsheepbrotherhood.com/api/ws?token=<redacted>"
+  },
+  "push": {
+    "hasToken": true,
+    "tokenPrefix": "5F7FA501",
+    "tokenLength": 64,
+    "lastReceivedAt": null,
+    "lastReceivedTitle": null,
+    "lastActionAt": null,
+    "registrationError": null
+  },
+  "streaming": {
+    "enabled": false,
+    "reason": "VITE_HMS_TEMPLATE_ID not configured",
+    "lastRoomCode": null,
+    "lastJoinedAt": null,
+    "pluginReachable": true
+  },
+  "nativeErrors": [],
+  "errors": [],
+  "supportSession": {
+    "sessionId": "76f9f91a-44f3-4a1f-bbf3-ecf50af2aad7"
+  }
+}

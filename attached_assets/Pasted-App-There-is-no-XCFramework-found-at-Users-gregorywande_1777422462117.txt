@@ -1,0 +1,151 @@
+App
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+App
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'Capacitor'
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'Cordova'
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'SDWebImage'
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'ISVImageScrollView'
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'IONCameraLib'
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/ios/App/App.xcodeproj Missing package product 'IONFilesystemLib'
+
+CapacitorApp
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorCamera
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorClipboard
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorCommunityPhotoviewer
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorDevice
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorFilesystem
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorHaptics
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorKeyboard
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorPushNotifications
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorSplashScreen
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapacitorStatusBar
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapApp-SPM
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapawesomeCapacitorFilePicker
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapgoCapacitorNativeBiometric
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CapgoCapacitorVideoPlayer
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Capacitor/Capacitor.xcframework'.
+
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.
+
+CordovaPluginPurchase
+There is no XCFramework found at '/Users/gregorywanderson/Library/Developer/Xcode/DerivedData/App-bsupsjwpaunvkadbnhnqsnybargi/SourcePackages/artifacts/capacitor-swift-pm/Cordova/Cordova.xcframework'.

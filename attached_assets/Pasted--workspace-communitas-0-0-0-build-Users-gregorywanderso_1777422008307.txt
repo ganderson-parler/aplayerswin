@@ -1,0 +1,18 @@
+ @workspace/communitas@0.0.0 build /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> vite build --config vite.config.ts
+
+failed to load config from /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/vite.config.ts
+error during build:
+Error: PORT environment variable is required but was not provided.
+    at file:///Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/node_modules/.vite-temp/vite.config.ts.timestamp-1777421971995-28f3e9394e9f7.mjs:10:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async loadConfigFromBundledFile (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:35909:12)
+    at async bundleAndLoadConfigFile (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:35797:17)
+    at async loadConfigFromFile (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:35764:42)
+    at async resolveConfig (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:35413:22)
+    at async createBuilder (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33875:19)
+    at async CAC.<anonymous> (file:///Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/vite@7.3.1_@types+node@25.3.5_jiti@2.6.1_lightningcss@1.31.1_tsx@4.21.0_yaml@2.8.2/node_modules/vite/dist/node/cli.js:629:10)
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 build: `vite build --config vite.config.ts`
+Exit status 1
+✔ Copying web assets from public to ios/App/App/public in 22.70ms

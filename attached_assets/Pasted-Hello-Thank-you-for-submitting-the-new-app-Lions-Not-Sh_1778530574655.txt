@@ -1,0 +1,58 @@
+Hello, 
+
+Thank you for submitting the new app, Lions Not Sheep Brotherhood, for review. We noticed some issues that require your attention. Please see below for additional information.
+
+If you have any questions, we are here to help. Reply to this message in App Store Connect and let us know.
+
+Review Environment
+Submission ID: 6b7f6ce6-a380-494f-91fb-bd1719e3a2cf
+Review date: May 11, 2026
+Review Device: iPad Air 11-inch (M3) and iPhone 17 Pro Max
+Version reviewed: 1.0 (106)
+
+
+Guideline 2.1(b) - Performance - App Completeness
+
+Issue Description
+
+We are unable to complete the review of the app because one or more of the In-App Purchase products have not been submitted for review.
+
+Specifically, the app includes references to monthly and annual subscription but the associated In-App Purchase products have not been submitted for review. 
+
+ 
+
+Next Steps
+
+To resolve this issue, please be sure to take action and submit your In-App Purchases and upload a new binary in App Store Connect so we can proceed with our review. 
+
+Note you must provide an App Review screenshot in App Store Connect in order to submit In-App Purchases for review. Learn more about required In-App Purchase metadata.
+
+Resources 
+
+- Learn more about how to offer In-App Purchases.
+- Learn more about submitting In-App Purchases and subscriptions to App Review.
+
+
+Guideline 5.1.1(v) - Legal - Data Collection and Storage
+
+Issue Description
+
+We noticed that the app requires users to register with personal information to purchase In-App Purchase products that are not account based. 
+
+Apps cannot require user registration prior to allowing access to app content and features that are not associated specifically to the user. User registration that requires the sharing of personal information must be optional or tied to account-specific functionality.
+
+Next Steps
+
+To resolve this issue, please revise the app to not require users to register before purchasing In-App Purchase products that are not account based. You may explain to the user that registering will enable them to access the purchased content from any of their supported devices and provide them a way to register at any time, if they wish to later extend access to additional devices.
+
+Please note that although guideline 5.1.1 requires an app to make subscription content available to all the supported devices owned by a single user, it is not appropriate to force user registration to meet this requirement; such user registration must be optional.
+
+Resources 
+
+- Watch a video from App Review with tips for doing more for users with less data. 
+- See guideline 5.1.1 to learn more about our requirements for apps with account-based content and features.
+
+Support
+- Reply to this message in your preferred language if you need assistance. If you need additional support, use the Contact Us module.
+- Consult with fellow developers and Apple engineers on the Apple Developer Forums.
+- Provide feedback on this message and your review experience by completing a short survey.

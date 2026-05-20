@@ -1,0 +1,71 @@
+Thank you for reviewing Lions Not Sheep Brotherhood.
+
+DEMO ACCOUNT
+Email:  apple-review@lionsnotsheepbrotherhood.com
+Password: AppReview2026!
+vfWG8atgbN48AJ  This account has a complimentary subscription, so all gated features are
+unlocked without requiring a real purchase. It will not be banned or
+auto-deleted during your review window.
+
+WHAT THIS APP IS
+A private, paid community for adult (18+) members. The core experiences
+are: a member feed, live audio/video streams hosted by the brotherhood
+team, on-demand courses, direct & group messaging with voice notes, an
+opt-in member directory + map, and account/safety self-service.
+
+HOW TO START / JOIN A LIVE STREAM
+1. Sign in and tap the "Live" tab in the bottom nav (route /app/stream).
+2. If a stream is currently scheduled or running, you'll see a "Join"
+   button. Tap it to enter the audio/video room.
+3. Past recorded streams are available under /app/past-streams.
+The reviewer demo account is a member, not a host, so it can only join.
+If you would like host privileges to test starting a stream, reply to
+this submission and we will elevate the account within an hour.
+
+LIVE A/V LATENCY
+Live streams use 100ms (a third-party WebRTC service) to relay audio and
+video. Real-time playback may have 200–600ms of latency depending on
+network conditions. This is expected behavior, not a bug.
+
+IN-APP PURCHASES
+Membership is a single auto-renewing subscription product offered through
+StoreKit on iOS. Tapping any locked feature (e.g. Courses, Live, Member
+Directory) opens the standard StoreKit purchase sheet. Tax & price are
+shown by Apple. Restore Purchases is available in Settings → Billing.
+Web users may alternatively subscribe via Stripe at our marketing site;
+iOS users are never asked to pay outside StoreKit.
+
+SAFETY TOOLS (App Store Guideline 1.2)
+- Block a user: tap any member's profile → "Block."
+- Report content: long-press any post, comment, or message → "Report."
+- Hide content: long-press → "Hide" removes it from your feed only.
+- All reports are triaged within 24 hours by a human moderator and the
+  reporter receives a ticket reference.
+- A member-facing Code of Conduct is at /legal/code-of-conduct and
+  in-app under Settings → Safety & Account.
+
+ACCOUNT DELETION (Guideline 5.1.1(v))
+Settings → Safety & Account → "Delete my account." A 7-day grace period
+allows the user to reverse the deletion by signing back in; after 7
+days the account and personal data are permanently removed.
+
+PERMISSION PROMPTS — ALL OPT-IN
+The app never requests permissions at launch. Each prompt fires only at
+the point of use and is scoped to that feature:
+- Camera & Microphone: only when joining/hosting a live stream or
+  recording a voice note.
+- Photo Library: only when attaching a photo to a post or message.
+- Notifications: only when the user taps "Enable notifications" in
+  Settings or after creating their first post.
+- Location (coarse): only if the user opts in to the Member Map at
+  /app/map. The map can be disabled at any time in Settings.
+
+PRIVACY POLICY & TERMS
+https://members.lionsnotsheepbrotherhood.com/legal/privacy
+https://members.lionsnotsheepbrotherhood.com/legal/terms
+
+CONTACT
+Support@LionsNotSheepden.com
+Lions Not Sheep, LLC
+228 W 12300 S Unit 108
+Draper, UT 84020, USA

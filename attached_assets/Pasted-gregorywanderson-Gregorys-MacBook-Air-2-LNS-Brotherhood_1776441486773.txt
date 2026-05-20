@@ -1,0 +1,71 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git pull
+pnpm install
+pnpm --filter @workspace/communitas run cap:sync
+ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/
+remote: Enumerating objects: 14, done.
+remote: Counting objects: 100% (14/14), done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 10 (delta 8), reused 10 (delta 8), pack-reused 0 (from 0)
+Unpacking objects: 100% (10/10), 3.86 KiB | 164.00 KiB/s, done.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   1164c12..0df6099  main       -> origin/main
+Updating 1164c12..0df6099
+Fast-forward
+ ...MacBook-Air-2-LNS-Brotherhood_1776441314449.txt | 61 ++++++++++++++++++
+ ...MacBook-Air-2-LNS-Brotherhood_1776441383639.txt | 74 ++++++++++++++++++++++
+ package.json                                       |  8 +--
+ pnpm-lock.yaml                                     | 43 +++++--------
+ 4 files changed, 156 insertions(+), 30 deletions(-)
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776441314449.txt
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776441383639.txt
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1 -1
++-
+Progress: resolved 1, reused 0, downloaded 1, added 1, done
+
+optionalDependencies:
+- @esbuild/darwin-arm64 0.25.12
++ @esbuild/darwin-arm64 0.27.7
+- @esbuild/darwin-x64
+- @esbuild/linux-arm64
+- @esbuild/linux-x64
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 18ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.4.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.5s using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+✘ [ERROR] Cannot start service: Host version "0.27.3" does not match binary version "0.27.7"
+
+1 error
+failed to load config from /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/vite.config.ts
+error during build:
+Error: The service was stopped
+    at /Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:949:34
+    at responseCallbacks.<computed> (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:603:9)
+    at Socket.afterClose (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:594:28)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:sync: `pnpm run build:mobile && npx cap sync`
+Exit status 1
+ls: artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/: No such file or directory
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

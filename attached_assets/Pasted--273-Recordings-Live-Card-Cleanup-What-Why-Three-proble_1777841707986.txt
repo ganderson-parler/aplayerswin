@@ -1,0 +1,47 @@
+#273 - Recordings & Live Card Cleanup
+What & Why
+Three problems are degrading the live-stream experience and will get worse as the brotherhood accumulates ~52 recordings/year:
+
+The "LIVE NOW" feed card is not clickable and never disappears after the stream ends — leaves dead tiles in the feed forever.
+The post-stream "Stream Recording" feed card embeds an HTML5 <video> pointing at a proxy URL that often resolves to a black box (recording not yet processed when card is rendered).
+The Past Streams page is a duplicate surface of the recording feed cards, and ignores the AI transcript/summary the 100ms pipeline already produces.
+A secondary UX issue: the 100ms Virtual Backgrounds modal slides under the iOS notch, making the close button unreachable. The Stage screen already has a CSS injection pattern that fixes this for other 100ms surfaces — it just needs to be extended.
+
+The fix splits the three jobs cleanly across three surfaces:
+
+Live card (feed): ephemeral announcement only — clickable while live, hidden when stream ends.
+Recording card (feed): lightweight teaser with title, AI summary, duration, thumbnail, and a CTA into Past Streams. No embedded player.
+Past Streams page: the only place a recording is actually watched. Surfaces the AI transcript, summary, and key topics; supports search across all three. This is the long-term archive.
+Done looks like
+Tapping the "LIVE NOW" feed card while a stream is live deep-links into /app/stream and joins the room.
+The moment the host ends the stream (or the reaper times it out), the live card disappears from the feed.
+A single "New recording" teaser card is posted to the feed when the recording is fully processed (URL playable + transcript ready). It shows title, one-line AI summary, duration, and a "Watch in Past Streams" button. No black-box video player anywhere in the feed.
+Past Streams page shows the AI summary, key topics, and full searchable transcript for each recording. Search bar matches against title, summary, and transcript text.
+On iOS, opening the Virtual Backgrounds picker (and any other 100ms sub-page like settings/device picker/participant drawer) renders the header below the notch, with the close button reachable.
+All four issues verified end-to-end on a physical iOS device against production.
+Out of scope
+Stripe / billing work (queued for after this).
+Transcript editing or moderation UI.
+Per-timestamp deep-linking from transcript to playback (nice-to-have, future).
+Push notifications when a new recording is ready (future).
+Migrating historical recording feed cards already in production — they should be hidden by the same logic that hides future ones (no manual data cleanup required).
+Any pre-existing TypeScript errors in routes/streaming.ts and routes/storage.ts unrelated to this work.
+Steps
+Live card lifecycle — Make the live feed card clickable (deep links into the stream room while metadata.isLive is true). When the stream ends via host-end or reaper timeout, hide the card from feed queries (soft-hide via metadata flag or a status column — pick whichever matches existing feed conventions).
+Reshape the recording feed card — Stop embedding a video player. Render a teaser with title, AI summary line, duration, thumbnail (first frame or host avatar fallback), and a CTA button that navigates to the Past Streams entry. Only post this card once the recording is fully processed (playable URL + transcript both available) — defer creation in the 100ms webhook handler until both signals are present, or post the card in a "processing" state and update it when ready.
+Past Streams transcript UX — Surface the AI-generated summary, key topics, and full transcript on each Past Streams entry. Add transcript search to the existing search bar (currently title/summary/topic only). Verify the player itself works against the proxy URL — diagnose the black-box bug here since this is now the only player.
+Safe-area sweep on 100ms sub-pages — Extend the existing <style> block in the Stream page that already adds padding-top: calc(env(safe-area-inset-top) + 0.5rem) !important to known 100ms data-testid selectors. Add rules for the Virtual Backgrounds modal header and any other sub-page (settings, device picker, participant drawer) that currently slides under the notch. Audit by opening each sub-page on iOS and adding the missing selectors.
+iOS rebuild + end-to-end validation — Run pnpm run cap:bump:ios then cap:sync, push to TestFlight or local device. Verify on device: (a) live card clickable + auto-hides, (b) recording teaser card has summary and links to Past Streams, (c) Past Streams shows transcript + search works, (d) Virtual Backgrounds modal header is below the notch and X is tappable. Run typecheck-web and typecheck-mockup. Architect review.
+Architectural constraints
+Stripe / Apple / Google webhook POSTs must remain unaffected — this work touches the 100ms beam.recording.success branch only.
+The recording proxy endpoint /api/streaming/recordings/:sessionId/playback is the canonical playback URL — do not bypass it with raw R2 URLs (it handles signing/expiry).
+Feed card hide/show should use the same convention the rest of the feed uses for soft-deletion — do not invent a new pattern.
+The 100ms Virtual Backgrounds modal is rendered inside @100mslive/roomkit-react's portal — the only viable fix is extending the existing CSS injection in stream.tsx, not patching the SDK.
+Relevant files
+artifacts/api-server/src/routes/streaming.ts:165-260,1213-1280,1591-1700
+artifacts/communitas/src/components/feed/ContentCard.tsx:408-470
+artifacts/communitas/src/pages/app/feed.tsx:19-60
+artifacts/communitas/src/pages/app/stream.tsx:903-1025
+artifacts/communitas/src/pages/app/past-streams.tsx
+artifacts/communitas/src/lib/capacitor.ts
+artifacts/communitas/package.json

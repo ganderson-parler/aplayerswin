@@ -30,6 +30,10 @@ async function buildAll() {
     external: [
       "*.node",
       "sharp",
+      // ffmpeg-static resolves a path to a sibling binary using __dirname.
+      // Bundling it would break that path resolution, so leave it external
+      // and let Node resolve it from node_modules at runtime.
+      "ffmpeg-static",
       "better-sqlite3",
       "sqlite3",
       "canvas",

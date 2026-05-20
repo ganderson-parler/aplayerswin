@@ -1,0 +1,61 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git pull
+pnpm install
+pnpm --filter @workspace/communitas run cap:sync
+ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/
+remote: Enumerating objects: 18, done.
+remote: Counting objects: 100% (18/18), done.
+remote: Compressing objects: 100% (10/10), done.
+remote: Total 14 (delta 7), reused 11 (delta 4), pack-reused 0 (from 0)
+Unpacking objects: 100% (14/14), 1.29 MiB | 4.41 MiB/s, done.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   4839d99..1164c12  main       -> origin/main
+Updating 4839d99..1164c12
+error: Your local changes to the following files would be overwritten by merge:
+	package.json
+	pnpm-lock.yaml
+Please commit your changes or stash them before you merge.
+Aborting
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 29ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.5.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 976ms using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+failed to load config from /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/vite.config.ts
+error during build:
+Error: Cannot find module '../lightningcss.darwin-arm64.node'
+Require stack:
+- /Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/lightningcss@1.32.0/node_modules/lightningcss/node/index.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Module.require (node:internal/modules/cjs/loader:1463:12)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (/Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/lightningcss@1.32.0/node_modules/lightningcss/node/index.js:20:12)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:sync: `pnpm run build:mobile && npx cap sync`
+Exit status 1
+ls: artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/: No such file or directory
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

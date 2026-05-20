@@ -1,0 +1,149 @@
+Adaptive Post Boxes & Media Rendering — Implementation Reference
+This document describes how Parler handles adaptive media containers in the social feed, including aspect ratio detection, dynamic clamping, color-sampled backgrounds for vertical content, and the overall rendering pipeline.
+
+How It Works (High Level)
+Every post with media goes through this pipeline:
+
+Detect the actual aspect ratio from the loaded media (video dimensions or image natural size)
+Clamp it within acceptable bounds on mobile (16:9 max landscape, 4:5 max portrait)
+Choose a rendering mode based on orientation and device
+Extract colors from the media itself to fill empty space when needed
+The Three Rendering Modes
+Condition	Mode	How Media Fills	Background
+Standard (within bounds)	Padding-bottom box	object-cover (fills, crops edges)	None
+Vertical on desktop, or extreme vertical on mobile (taller than 3:5)	Blur sidebar	object-contain (shows full frame)	Color-sampled gradient
+Cropped on mobile (outside clamp bounds)	Padding-bottom box	object-cover	None (shows "Tap to expand" hint)
+Aspect Ratio Detection
+Detected client-side when media loads — no server preprocessing needed.
+
+Videos — uses onLoadedMetadata:
+
+const { videoWidth, videoHeight } = videoRef.current;
+setComputedRatio(videoWidth / videoHeight);
+
+Images — uses onLoad:
+
+setComputedRatio(img.naturalWidth / img.naturalHeight);
+
+An optional mediaAspectRatio field in the post data model lets the server provide a hint to reserve space before media loads (prevents layout shift).
+
+Aspect Ratio Clamping
+function getClampedAspectRatio(originalRatio, isMobile) {
+  const minRatio = 16 / 9;  // widest allowed
+  const maxRatio = 4 / 5;   // tallest allowed
+  const isVertical = originalRatio < 1;
+  if (isMobile) {
+    if (originalRatio >= minRatio) return { ratio: minRatio, isCropped: true, isVertical };
+    if (originalRatio <= maxRatio) return { ratio: maxRatio, isCropped: true, isVertical };
+    return { ratio: originalRatio, isCropped: false, isVertical };
+  }
+  return { ratio: originalRatio, isCropped: false, isVertical };
+}
+
+Mobile: Clamps between 16:9 and 4:5. Anything outside gets cropped.
+Desktop: Preserves original ratio — vertical content uses blur sidebars instead of cropping.
+Dynamic Color Extraction — Videos
+When a vertical video loads, colors are sampled from its first frame using a hidden 50x50 canvas. Five regions are sampled: four corners + center.
+
+function extractColorsFromVideo(video) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 50; canvas.height = 50;
+  ctx.drawImage(video, 0, 0, 50, 50);
+  // Sample 4 corners + center
+  const regions = [
+    { x: 5, y: 5 }, { x: 45, y: 5 },
+    { x: 5, y: 45 }, { x: 45, y: 45 },
+    { x: 25, y: 25 }
+  ];
+  // Primary = average of 4 corners (edges of the frame)
+  // Secondary = center pixel
+  // Both darkened by 0.7x for contrast
+  return { primary: "rgb(...)", secondary: "rgb(...)" };
+}
+
+Triggered on: onLoadedData (not onLoadedMetadata — pixel data isn't ready until data loads)
+
+Fallback: rgb(31, 41, 55) → rgb(17, 24, 39) (dark slate gradient)
+
+Dynamic Color Extraction — Images
+Simpler approach — averages all pixels in a 10x10 canvas:
+
+canvas.width = 10; canvas.height = 10;
+ctx.drawImage(img, 0, 0, 10, 10);
+// Average all 100 pixels, darken by 0.5x
+// Creates gradient from sampled color → near-black
+
+Key differences from video:
+
+Single color (not two-color), darkened more aggressively (0.5x vs 0.7x)
+Gradient goes from sampled color to near-black, while video uses two sampled colors
+Blur Sidebar Layout (The Visual Magic)
+Three stacked layers create the effect:
+
+┌──────────────────────────────────┐
+│  Layer 1: Gradient background    │  blur-2xl, scale-110, opacity-70
+│  ┌────────────────────────────┐  │
+│  │  Layer 2: Dark overlay     │  bg-black/20
+│  │  ┌──────────────────────┐  │  │
+│  │  │  Layer 3: Media      │  │  │  object-contain, centered
+│  │  └──────────────────────┘  │  │
+│  └────────────────────────────┘  │
+└──────────────────────────────────┘
+
+<div style={{ height: '70vh', maxHeight: '70vh' }} className="relative rounded-xl overflow-hidden">
+  {/* Blurred gradient background */}
+  <div className="absolute inset-0 blur-2xl scale-110 opacity-70 transition-all duration-500"
+       style={{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)` }} />
+  {/* Dark overlay for contrast */}
+  <div className="absolute inset-0 bg-black/20" />
+  {/* Centered media */}
+  <div className="absolute inset-0 flex items-center justify-center">
+    <div style={{ aspectRatio: computedRatio }} className="relative h-full">
+      <video className="w-full h-full object-contain" crossOrigin="anonymous" />
+    </div>
+  </div>
+</div>
+
+Critical CSS details:
+
+blur-2xl (40px) makes the gradient organic, not banded
+scale-110 prevents blur edge artifacts from peeking through
+opacity-70 keeps background subtle
+transition-all duration-500 smoothly reveals the gradient when colors load
+70vh max height prevents any post from dominating the feed
+Standard Layout (Non-Vertical)
+Classic intrinsic ratio technique:
+
+const paddingBottom = `${(1 / ratio) * 100}%`;
+<div style={{ paddingBottom }} className="relative rounded-xl overflow-hidden">
+  <video className="absolute inset-0 w-full h-full object-cover" />
+</div>
+
+Single-Active Video Coordination
+Only one video plays at a time. Uses a module-level (not React state) reference:
+
+let activeVideoRef = null;
+function registerActiveVideo(videoEl, setPlaying) {
+  if (activeVideoRef && activeVideoRef !== videoEl) {
+    activeVideoRef.pause();  // pause the previous one
+  }
+  activeVideoRef = videoEl;
+}
+
+Combined with IntersectionObserver at 50% threshold for scroll-based autoplay (muted).
+
+Key Design Decisions to Replicate
+crossOrigin="anonymous" on all media elements — required for canvas color extraction. Without it, getImageData throws a security error.
+
+Client-side detection, not server-side — handles codec quirks, rotation metadata, and edge cases at the display layer.
+
+Different darkening for video (0.7x) vs images (0.5x) — images blend toward black in a gradient, so they need more darkening to stay subtle.
+
+70vh cap — no single post takes more than 70% of the viewport.
+
+50x50 canvas for video, 10x10 for images — the sweet spot between sampling accuracy and performance.
+
+Fallback gradient always ready — if color extraction fails for any reason, you still get a clean dark background, never a broken UI.
+
+Clamp mobile, sidebar desktop — mobile screens are too narrow for sidebars, so crop instead. Desktop has room to show full content with colored sidebars.

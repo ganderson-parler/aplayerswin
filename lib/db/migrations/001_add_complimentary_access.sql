@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN IF NOT EXISTS complimentary_access BOOLEAN NOT NULL DEFAULT false;

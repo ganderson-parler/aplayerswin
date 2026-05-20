@@ -1,0 +1,211 @@
+appId: com.lionsnotsheep.brotherhood
+name: iOS TestFlight Smoke
+tags:
+  - smoke
+  - ios
+---
+# Pre-TestFlight smoke loop (task-100).
+# Logs in as the seeded test member, taps every bottom-tab destination,
+# opens the most recent DM, types and sends a message, then exits.
+# Fails loud if any tab renders a blank screen or the WebView freezes.
+
+- launchApp:
+    clearState: true
+    stopApp: true
+
+# Wait past the native splash + animated intro overlay (~2.2s on cold launch).
+- extendedWaitUntil:
+    visible: "you@example.com"
+    timeout: 30000
+
+# --- Login as smoke-only test member ---
+# These credentials are seeded by `pnpm --filter @workspace/db run seed:smoke`
+# and live at `.test` (RFC 2606 reserved) so they cannot collide with any
+# real customer account.
+- tapOn: "you@example.com"
+- inputText: "smoke-member@lionsnotsheep.test"
+- tapOn:
+    text: "••••••••"
+- inputText: "smoke!member!2026"
+- hideKeyboard
+- tapOn: "Sign in"
+
+# Home feed should render (not a blank WebView).
+- extendedWaitUntil:
+    visible:
+      text: "Home"
+    timeout: 20000
+- assertNotVisible:
+    text: "Something went wrong"
+
+# --- Walk every bottom tab and assert it renders content ---
+- tapOn: "Map"
+- extendedWaitUntil:
+    visible:
+      text: "Map"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+
+- tapOn: "More"
+- extendedWaitUntil:
+    visible:
+      text: "Directory"
+    timeout: 10000
+- tapOn: "Directory"
+- extendedWaitUntil:
+    visible:
+      text: "Directory"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+
+- tapOn: "Messages"
+- extendedWaitUntil:
+    visible:
+      text: "Messages"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+
+# --- Open the seeded DM with the smoke admin ("Smoke Admin") ---
+# We target the participant's display name (stable) rather than the message
+# preview (which mutates on every successful smoke run that sends a message).
+# Filter the conversation list first so the row is guaranteed to be in the
+# viewport even on accounts with many threads — avoids relying on scroll.
+- tapOn:
+    text: "Search conversations..."
+- inputText: "Smoke Admin"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Smoke Admin"
+    timeout: 10000
+- tapOn:
+    text: "Smoke Admin"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: "Type a message..."
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+
+# --- Type and send a message ---
+- tapOn: "Type a message..."
+- inputText: "smoke test ping"
+- hideKeyboard
+- tapOn: "Send message"
+- extendedWaitUntil:
+    visible:
+      text: "smoke test ping"
+    timeout: 10000
+
+# --- Live tab (task-102) ---
+# Live is in the More sheet. The seeded fixture guarantees one open
+# stream session, so the member sees the "A stream is live right now!"
+# banner and a Join button. We then actually join the HMS room and
+# exit again — exercising the HMSPrebuilt WebView, which is the most
+# fragile surface on iOS for safe-area / freeze regressions. The
+# smoke environment is required to have HMS room codes configured;
+# without them the room-code endpoint returns an error and this step
+# fails loud, which is the right signal.
+- tapOn: "More"
+- extendedWaitUntil:
+    visible:
+      text: "Live"
+    timeout: 10000
+- tapOn: "Live"
+- extendedWaitUntil:
+    visible:
+      text: "Live Streaming"
+    timeout: 15000
+- assertVisible:
+    text: "A stream is live right now!"
+- assertNotVisible:
+    text: "Something went wrong"
+- assertNotVisible:
+    text: "Streaming Not Available"
+- tapOn: "Join Stream"
+# HMSPrebuilt mounts inside a Suspense boundary; the "Exit" button is
+# rendered by our wrapper on top of it as soon as the room shell is
+# visible. Waiting for Exit proves the WebView did not freeze on join.
+- extendedWaitUntil:
+    visible:
+      text: "Exit"
+    timeout: 30000
+- assertNotVisible:
+    text: "Something went wrong"
+- tapOn: "Exit"
+# After exit we are routed to /app (Home). Wait for Home to come back
+# so a freeze on teardown also fails loud.
+- extendedWaitUntil:
+    visible:
+      text: "Home"
+    timeout: 15000
+
+# --- Courses tab (task-102) ---
+# Courses appears as a bottom tab once the test member is enrolled in
+# at least one active course (seeded as "Smoke Course"). Open the
+# course, open its lesson, and exercise the embedded video player so
+# we catch WebView freeze regressions on iOS — the same class of bug
+# task-100 was created for, but on the LMS surface.
+- tapOn: "Courses"
+- extendedWaitUntil:
+    visible:
+      text: "Smoke Course"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+- tapOn: "Smoke Course"
+- extendedWaitUntil:
+    visible:
+      text: "Smoke Lesson"
+    timeout: 10000
+- tapOn: "Smoke Lesson"
+- extendedWaitUntil:
+    visible:
+      text: "Mark as Complete"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+# Tap the play overlay. On native platforms VideoPlayer always renders
+# this overlay (see the `isNativePlatform` branch in VideoPlayer.tsx),
+# so a missing overlay here means the lesson WebView failed to mount
+# the video element — exactly the kind of regression smoke must catch.
+# Locate by the accessibility label set on the overlay button.
+- extendedWaitUntil:
+    visible:
+      text: "Play video"
+    timeout: 10000
+- tapOn:
+    text: "Play video"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Dismiss the native player. "Done" is the standard iOS AVPlayer
+# dismiss control. We keep this optional only because the player
+# chrome auto-hides; the post-condition below (Mark as Complete must
+# be visible again) is the real freeze-detection assertion.
+- tapOn:
+    text: "Done"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "Mark as Complete"
+    timeout: 15000
+
+# --- Visit Profile via More sheet, then exit cleanly ---
+- tapOn: "More"
+- extendedWaitUntil:
+    visible:
+      text: "Profile"
+    timeout: 10000
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible:
+      text: "Profile"
+    timeout: 15000
+- assertNotVisible:
+    text: "Something went wrong"
+
+- stopApp

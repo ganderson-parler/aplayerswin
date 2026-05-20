@@ -1,0 +1,126 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % cd ~/Documents/LNS-Brotherhood
+git pull
+pnpm install
+pnpm --filter @workspace/communitas run cap:sync
+ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/
+remote: Enumerating objects: 10, done.
+remote: Counting objects: 100% (10/10), done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 6 (delta 4), reused 6 (delta 4), pack-reused 0 (from 0)
+Unpacking objects: 100% (6/6), 2.90 KiB | 164.00 KiB/s, done.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   dca6dd5..5bf512b  main       -> origin/main
+Updating dca6dd5..5bf512b
+Fast-forward
+ ...MacBook-Air-2-LNS-Brotherhood_1776441643718.txt | 69 ++++++++++++++++++++++
+ package.json                                       |  6 +-
+ pnpm-lock.yaml                                     | 40 +++++++++++++
+ 3 files changed, 114 insertions(+), 1 deletion(-)
+ create mode 100644 attached_assets/Pasted-gregorywanderson-Gregorys-MacBook-Air-2-LNS-Brotherhood_1776441643718.txt
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1
++
+Progress: resolved 1, reused 0, downloaded 1, added 1, done
+
+optionalDependencies:
++ @tailwindcss/oxide-darwin-arm64 4.2.1
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 21ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.0, bcrypt@6.0.0,                │
+│   core-js@3.49.0, protobufjs@7.5.4.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.4s using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+vite v7.3.1 building client environment for production...
+src/components/ui/tooltip.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/sheet.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/avatar.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/label.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/dropdown-menu.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/progress.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+src/components/ui/select.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+✓ 5123 modules transformed.
+[plugin vite:reporter] 
+(!) /Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/wouter@3.9.0_react@19.1.0/node_modules/wouter/src/use-browser-location.js is dynamically imported by /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/hooks/use-push-notifications.ts but also statically imported by /Users/gregorywanderson/Documents/LNS-Brotherhood/node_modules/.pnpm/wouter@3.9.0_react@19.1.0/node_modules/wouter/src/index.js, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/capacitor.ts is dynamically imported by /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/hooks/use-push-notifications.ts but also statically imported by /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/feed/AdaptiveMedia.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/feed/ContentCard.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/feed/CreatePostForm.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/lesson/VideoPlayer.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/messaging/types.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/upload/AvatarUploader.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/components/upload/FileUploader.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/contexts/WebSocketContext.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/hooks/use-deep-links.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/hooks/use-platform-settings.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/hooks/use-push-notifications.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/billing-api.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/biometric.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/lms-api.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/native-init.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/storage-api.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/lib/streaming-api.ts, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/main.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/agents.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/billing.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/dashboard.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/email.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/inbound.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/integrations.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/members.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/roles.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/admin/streaming.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/app/map.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/app/referrals.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/app/settings.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/app/stream.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/auth/login.tsx, /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas/src/pages/checkout.tsx, dynamic import will not move module into another chunk.
+
+dist/public/index.html                                 2.40 kB │ gzip:     0.99 kB
+dist/public/assets/transaction_error-Rw4svQPC.svg      4.60 kB │ gzip:     1.57 kB
+dist/public/assets/android-perm-1-CqXZLf2l.png         7.79 kB
+dist/public/assets/ios-perm-0-CLlpr58Q.png             8.93 kB
+dist/public/assets/pdf-share-CwpFqoED.png             19.05 kB
+dist/public/assets/screen-share-BneOE-e8.png          23.33 kB
+dist/public/assets/index-andzxM6G.css                186.36 kB │ gzip:    32.59 kB
+dist/public/assets/index-2nrrUHb7.js                   0.11 kB │ gzip:     0.11 kB
+dist/public/assets/web-B6fzZ6El.js                     0.12 kB │ gzip:     0.13 kB
+dist/public/assets/index-DVXvK6kJ.js                   0.30 kB │ gzip:     0.23 kB
+dist/public/assets/index-Bw1_pkqe.js                   0.32 kB │ gzip:     0.24 kB
+dist/public/assets/index-DGDE4_0a.js                   0.33 kB │ gzip:     0.24 kB
+dist/public/assets/index-DGeR_UVZ.js                   0.35 kB │ gzip:     0.24 kB
+dist/public/assets/index-AGAo737q.js                   0.35 kB │ gzip:     0.24 kB
+dist/public/assets/index-Dxxk8tvD.js                   0.38 kB │ gzip:     0.26 kB
+dist/public/assets/web-BnAe36n7.js                     0.84 kB │ gzip:     0.40 kB
+dist/public/assets/web-B1Rofqhb.js                     1.16 kB │ gzip:     0.47 kB
+dist/public/assets/index-DLLUE7fn.js                   1.41 kB │ gzip:     0.73 kB
+dist/public/assets/web-DKTq_1IV.js                     1.56 kB │ gzip:     0.55 kB
+dist/public/assets/index-CUOnGhrO.js                   1.59 kB │ gzip:     0.71 kB
+dist/public/assets/index-BM5jjyav.js                   2.00 kB │ gzip:     0.90 kB
+dist/public/assets/HMSEffectsPlugin-B6lWw_I5.js        3.69 kB │ gzip:     1.25 kB
+dist/public/assets/web-Calul3ax.js                     8.72 kB │ gzip:     2.97 kB
+dist/public/assets/index-nS9Ml4tV.js                   9.16 kB │ gzip:     3.06 kB
+dist/public/assets/web-BpC4KduY.js                    18.52 kB │ gzip:     4.01 kB
+dist/public/assets/hls-i17-qtWv.js                   359.51 kB │ gzip:   109.62 kB
+dist/public/assets/index-BSN8AAUW.js               2,124.46 kB │ gzip:   610.07 kB
+dist/public/assets/index-7vRoL6ru.js               8,688.49 kB │ gzip: 2,337.23 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.90s
+✔ Copying web assets from public to ios/App/App/public in 10.78ms
+✔ Creating capacitor.config.json in ios/App/App in 332.25μs
+[info] Found 1 Cordova plugin for ios:
+       cordova-plugin-purchase@13.13.1
+✔ copy ios in 74.37ms
+✔ Updating iOS plugins in 7.73ms
+[info] Found 1 Cordova plugin for ios:
+       cordova-plugin-purchase@13.13.1
+[warn] @capacitor-community/keep-awake does not have a Package.swift
+[warn] Some installed packages are not compatable with SPM
+[info] Writing Package.swift
+[info] Found 12 Capacitor plugins for ios:
+       @capacitor-community/keep-awake@6.0.0
+       @capacitor/app@8.1.0
+       @capacitor/camera@8.1.0
+       @capacitor/filesystem@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/keyboard@8.0.3
+       @capacitor/push-notifications@8.0.3
+       @capacitor/splash-screen@8.0.1
+       @capacitor/status-bar@8.0.2
+       @capawesome/capacitor-file-picker@7.2.0
+       @capgo/capacitor-native-biometric@8.4.2
+       @capgo/capacitor-video-player@8.1.4
+✔ update ios in 47.65ms
+✔ copy web in 15.79ms
+✔ update web in 18.92ms
+[info] Sync finished in 0.238s
+CordovaPluginPurchase
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 

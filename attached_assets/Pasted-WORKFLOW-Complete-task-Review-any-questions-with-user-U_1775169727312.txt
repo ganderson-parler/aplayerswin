@@ -1,0 +1,38 @@
+WORKFLOW:
+Complete task → Review any questions with user → Update if needed → Document → Next task.
+
+Before starting, refresh your memory by reading:
+* replit.md — project overview, architecture, user preferences, seeded accounts
+* docs/05-FEATURES.md — build phases, feature priorities, notification types, tech debt to avoid
+* docs/04-CONTEXT.md — complete API endpoint reference (all modules)
+* docs/CHANGELOG.md — dated log of all changes (create if missing)
+* docs/01-ARCHITECTURE.md — system architecture, data model, module structure
+* docs/06-SCALABILITY.md — cursor pagination, state machine, cache, job queue patterns
+* docs/03-BUILDING_LAWS.md — 14 engineering laws and code conventions
+* docs/08-INTEGRATION_PLAYBOOK.md — HMS, Stripe, SendGrid, Anthropic, webhook integration reference
+* docs/02-BUSINESS_RULES.md — role system, content gating, entitlements, billing rules
+* docs/07-UI_DESIGN_RATIONALE.md — 6 design laws, two-shell layout, component patterns
+* docs/09-REFERRAL_PROGRAM.md — referral codes, discount ledger, admin settings
+* docs/10-DATA_MODEL.md — complete database schema (~30 tables, 9 domains)
+
+Phase 3 — Learning (LMS)
+
+1. LMS schema + API — enrollments, lesson_progress, quizzes, quiz_questions, quiz_attempts, certificates tables + all LMS endpoints
+2. Course builder admin — create courses (topics type='course'), add/reorder lessons (cards type='lesson'), manage enrolled students
+3. Quiz system — create/edit quizzes with multiple question types, auto-grading, timed attempts, passing scores
+4. Certificate system — auto-issue on 100% completion, CERT-YYYY-XXXX format, certificate viewing
+5. Member course catalog — course listing with enrollment status, lesson progress, course detail pages  
+Checklist before marking each task complete:
+* Follows existing code patterns in lib/db/src/schema/, artifacts/api-server/src/routes/, artifacts/communitas/src/
+* Has inline comments explaining complex logic
+* Updates docs/06-SCALABILITY.md if adding new performance patterns
+* Updates docs/05-FEATURES.md feature table and tech debt if applicable
+* Updates docs/04-CONTEXT.md if adding new API endpoints
+* Updates docs/CHANGELOG.md with date, description, and files changed
+* Updates docs/01-ARCHITECTURE.md if changing database schema or system patterns
+* Updates docs/08-INTEGRATION_PLAYBOOK.md if adding or modifying external service integrations
+* Updates docs/02-BUSINESS_RULES.md if adding access control or gating logic
+* Updates docs/10-DATA_MODEL.md if adding or modifying database tables
+* Updates replit.md if changing architecture, adding key files, or modifying commands
+* Runs codegen (pnpm --filter @workspace/api-spec run codegen) if API routes changed
+* Tests the feature end-to-end before marking complete

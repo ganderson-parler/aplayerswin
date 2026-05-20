@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Lions Not Sheep Brotherhood API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: feed
+    description: Unified feed, topics, cards
+  - name: users
+    description: User profiles
+  - name: admin
+    description: Admin portal
+  - name: roles
+    description: Member role system
+  - name: notifications
+    description: User notifications
+  - name: billing
+    description: Billing, checkout, and product purchases
+  - name: Storage
+    description: Object storage upload and serving endpoints.
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,8 +39,2199 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResponse"
+                required: [data]
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResponse"
+                required: [data]
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserWithProfile"
+                required: [data]
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change password
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      token:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/2fa/setup:
+    post:
+      operationId: setup2FA
+      tags: [auth]
+      summary: Generate TOTP secret
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: TOTP setup info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/TwoFactorSetup"
+                required: [data]
+
+  /auth/2fa/verify:
+    post:
+      operationId: verify2FA
+      tags: [auth]
+      summary: Verify and enable 2FA
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TwoFactorVerifyInput"
+      responses:
+        "200":
+          description: 2FA enabled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/2fa:
+    delete:
+      operationId: disable2FA
+      tags: [auth]
+      summary: Disable 2FA
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: 2FA disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/2fa/challenge:
+    post:
+      operationId: challenge2FA
+      tags: [auth]
+      summary: Verify 2FA code during login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TwoFactorChallengeInput"
+      responses:
+        "200":
+          description: Challenge passed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResponse"
+                required: [data]
+
+  /auth/verify-email:
+    get:
+      operationId: verifyEmail
+      tags: [auth]
+      summary: Verify email address via token link
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirects to the app with verification status
+
+  /auth/resend-verification:
+    post:
+      operationId: resendVerification
+      tags: [auth]
+      summary: Resend email verification link
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Verification email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/email-status:
+    get:
+      operationId: getAuthEmailStatus
+      tags: [auth]
+      summary: Public, non-enumerating transactional email health signal
+      description: |
+        Returns whether transactional email delivery is currently configured
+        and healthy. Used by the forgot-password page to show a soft hint
+        when the system already knows email is broken, so members aren't
+        left waiting indefinitely. Does not leak account information.
+      responses:
+        "200":
+          description: Email delivery status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      healthy:
+                        type: boolean
+                      configured:
+                        type: boolean
+                    required: [healthy, configured]
+                required: [data]
+
+  /billing/portal-session:
+    post:
+      operationId: createBillingPortalSession
+      tags: [billing]
+      summary: Create a Stripe Customer Portal session for self-serve recovery
+      description: |
+        Returns a one-time URL to the Stripe-hosted Customer Portal where the
+        member can update their payment method. After they update, Stripe
+        automatically retries any open invoices, restoring access via the
+        existing invoice.payment_succeeded / customer.subscription.updated
+        webhooks.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Portal session URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+                    required: [url]
+                required: [data]
+
+  /billing/cancel:
+    post:
+      operationId: cancelBillingSubscription
+      tags: [billing]
+      summary: Cancel the current Stripe subscription at period end
+      description: |
+        Sets cancel_at_period_end on the member's Stripe subscription so they
+        keep access until currentPeriodEnd, then lapses. Stripe-source only;
+        IAP subscriptions must be cancelled in the App Store / Play Store.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cancellation scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      cancelAtPeriodEnd:
+                        type: boolean
+                      currentPeriodEnd:
+                        type: string
+                        nullable: true
+                    required: [cancelAtPeriodEnd]
+                required: [data]
+
+  /billing/resume:
+    post:
+      operationId: resumeBillingSubscription
+      tags: [billing]
+      summary: Resume a cancelled (pending) Stripe subscription
+      description: |
+        Clears cancel_at_period_end on a subscription that was previously
+        cancelled but has not yet lapsed. Stripe-source only.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Subscription resumed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      cancelAtPeriodEnd:
+                        type: boolean
+                      status:
+                        type: string
+                    required: [cancelAtPeriodEnd, status]
+                required: [data]
+
+  /billing/iap/apple/notifications:
+    post:
+      operationId: appleIapNotifications
+      tags: [billing]
+      summary: Apple App Store Server Notifications v2 webhook
+      description: |
+        Public endpoint that receives Apple's signed JWS notification payloads
+        and updates the local subscription state (renew, grace period, expire,
+        refund, etc). Authentication is via JWS signature verification — no
+        bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                signedPayload:
+                  type: string
+              required: [signedPayload]
+      responses:
+        "200":
+          description: Notification processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+
+  /billing/iap/google/notifications:
+    post:
+      operationId: googleIapNotifications
+      tags: [billing]
+      summary: Google Play Real-Time Developer Notifications (Pub/Sub push)
+      description: |
+        Public endpoint that receives Pub/Sub push payloads from Google Play
+        and updates the local subscription state. Authentication is a shared
+        verification token configured in the Pub/Sub push subscription
+        (?token=... or x-goog-rtdn-token header).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Pub/Sub push envelope wrapping a base64-encoded RTDN payload.
+              properties:
+                message:
+                  type: object
+                  properties:
+                    data:
+                      type: string
+                      description: Base64-encoded JSON RTDN payload.
+                    messageId:
+                      type: string
+                    publishTime:
+                      type: string
+                      format: date-time
+                    attributes:
+                      type: object
+                      additionalProperties:
+                        type: string
+                  required: [data]
+                subscription:
+                  type: string
+              required: [message]
+      responses:
+        "200":
+          description: Notification processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                  duplicate:
+                    type: boolean
+
+  /admin/iap/health:
+    get:
+      operationId: getIapHealth
+      tags: [admin]
+      summary: Admin IAP webhook health (last event, totals, recent failures)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: IAP health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      apple:
+                        $ref: "#/components/schemas/IapPlatformHealth"
+                      google:
+                        $ref: "#/components/schemas/IapPlatformHealth"
+                      totalsLast30Days:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/IapHealthTotalRow"
+                      recent:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/IapWebhookEvent"
+
+  /email/admin/health:
+    get:
+      operationId: getEmailAdminHealth
+      tags: [email-admin]
+      summary: Admin-only detailed transactional email health
+      description: |
+        Returns detailed health for transactional email delivery, including
+        configuration status, last success/failure timestamps, last error,
+        and totals since process start. Requires admin role.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Detailed email health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      configured:
+                        type: boolean
+                      healthy:
+                        type: boolean
+                      lastSuccessAt:
+                        type: string
+                        nullable: true
+                      lastFailureAt:
+                        type: string
+                        nullable: true
+                      lastError:
+                        type: string
+                        nullable: true
+                      totalAttempts:
+                        type: integer
+                      totalFailures:
+                        type: integer
+                    required: [configured, healthy, totalAttempts, totalFailures]
+                required: [data]
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request a password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Reset email sent (if account exists)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /feed/topics:
+    get:
+      operationId: listTopics
+      tags: [feed]
+      summary: List topics
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Topics list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Topic"
+                required: [data]
+    post:
+      operationId: createTopic
+      tags: [feed]
+      summary: Create topic
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTopicInput"
+      responses:
+        "201":
+          description: Topic created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Topic"
+                required: [data]
+
+  /feed/topics/reorder:
+    post:
+      operationId: reorderTopics
+      tags: [feed]
+      summary: Reorder topics
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderTopicsInput"
+      responses:
+        "200":
+          description: Topics reordered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /feed/topics/{id}:
+    patch:
+      operationId: updateTopic
+      tags: [feed]
+      summary: Update topic
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTopicInput"
+      responses:
+        "200":
+          description: Topic updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Topic"
+                required: [data]
+    delete:
+      operationId: deleteTopic
+      tags: [feed]
+      summary: Delete topic
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Topic deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /feed:
+    get:
+      operationId: getFeed
+      tags: [feed]
+      summary: Get paginated feed
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: topicId
+          in: query
+          schema:
+            type: string
+        - name: authorId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated feed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCards"
+
+  /feed/cards:
+    post:
+      operationId: createCard
+      tags: [feed]
+      summary: Create card
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCardInput"
+      responses:
+        "201":
+          description: Card created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Card"
+                required: [data]
+
+  /feed/cards/{id}:
+    get:
+      operationId: getCard
+      tags: [feed]
+      summary: Get single card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Card detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CardDetail"
+                required: [data]
+    patch:
+      operationId: updateCard
+      tags: [feed]
+      summary: Update card
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCardInput"
+      responses:
+        "200":
+          description: Card updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Card"
+                required: [data]
+    delete:
+      operationId: deleteCard
+      tags: [feed]
+      summary: Delete card
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Card deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /feed/cards/{id}/status:
+    patch:
+      operationId: updateCardStatus
+      tags: [feed]
+      summary: Transition card status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [draft, processing, published, rejected, deleted]
+              required: [status]
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Card"
+                required: [data]
+
+  /feed/cards/{id}/like:
+    post:
+      operationId: toggleLike
+      tags: [feed]
+      summary: Toggle like on card
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Like toggled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      liked:
+                        type: boolean
+                      likeCount:
+                        type: integer
+                    required: [liked, likeCount]
+                required: [data]
+
+  /feed/cards/{id}/comments:
+    get:
+      operationId: getComments
+      tags: [feed]
+      summary: Get card comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated comments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedComments"
+    post:
+      operationId: createComment
+      tags: [feed]
+      summary: Add comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentInput"
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Comment"
+                required: [data]
+
+  /feed/cards/{id}/comments/{commentId}:
+    patch:
+      operationId: updateComment
+      tags: [feed]
+      summary: Edit own comment within window
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCommentInput"
+      responses:
+        "200":
+          description: Comment updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Comment"
+                required: [data]
+        "400":
+          description: Invalid input or edit window expired
+        "403":
+          description: Not the original author
+        "404":
+          description: Comment not found
+        "410":
+          description: Comment was soft-deleted
+        "422":
+          description: Content blocked by word filter
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  message:
+                    type: string
+                  blockedWord:
+                    type: string
+    delete:
+      operationId: deleteComment
+      tags: [feed]
+      summary: Soft-delete a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Comment deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      commentId:
+                        type: integer
+                      deletedAt:
+                        type: string
+                        format: date-time
+                    required: [commentId, deletedAt]
+                required: [data]
+        "400":
+          description: Invalid comment id
+        "403":
+          description: Caller is neither author nor admin
+        "404":
+          description: Comment not found
+        "410":
+          description: Comment is already soft-deleted
+
+  /feed/stats:
+    get:
+      operationId: getFeedStats
+      tags: [feed]
+      summary: Feed statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Feed stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/FeedStats"
+                required: [data]
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List members
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsers"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserWithProfile"
+                required: [data]
+
+  /users/map:
+    get:
+      operationId: getMapMembers
+      tags: [users]
+      summary: Get members with map coordinates
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Members with coordinates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      members:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MapMember"
+                      total:
+                        type: integer
+                    required: [members, total]
+                required: [data]
+
+  /users/me/profile:
+    patch:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update own profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileInput"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserWithProfile"
+                required: [data]
+
+  /users/me/onboarding/complete:
+    post:
+      operationId: completeOnboarding
+      tags: [users]
+      summary: Mark the new-member onboarding wizard as complete
+      description: |
+        Idempotent. Sets userProfiles.onboardingCompletedAt to now() if it
+        was previously NULL; returns the existing timestamp otherwise.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Onboarding marked complete
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      onboardingCompletedAt:
+                        type: string
+                        format: date-time
+                    required: [onboardingCompletedAt]
+                required: [data]
+
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Admin dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AdminDashboard"
+                required: [data]
+
+  /admin/members:
+    get:
+      operationId: getAdminMembers
+      tags: [admin]
+      summary: Admin member list
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: |
+            Filter by lifecycle. Default (param omitted) returns ONLY active
+            members (`is_active=true AND signup_status='active'`).
+            `active` is identical to omitting the param.
+            `inactive` returns `is_active=false`.
+            `pending` returns only `signup_status='pending_payment'`.
+            `all` is an escape hatch that disables every lifecycle filter.
+          schema:
+            type: string
+            enum: [active, inactive, pending, all]
+      responses:
+        "200":
+          description: Paginated admin members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAdminMembers"
+
+  /admin/members/pending-count:
+    get:
+      operationId: getPendingMembersCount
+      tags: [admin]
+      summary: Count of users still in pending_payment lifecycle
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Pending count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      count:
+                        type: integer
+                      sweepEligibleCount:
+                        type: integer
+                    required: [count, sweepEligibleCount]
+                required: [data]
+
+  /admin/members/pending/sweep:
+    post:
+      operationId: runPendingPaymentSweep
+      tags: [admin]
+      summary: Manually run the pending_payment 7-day sweep
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Sweep result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      processed:
+                        type: integer
+                    required: [processed]
+                required: [data]
+
+  /admin/members/{id}/pending:
+    delete:
+      operationId: deletePendingMember
+      tags: [admin]
+      summary: Hard-delete a single pending_payment account immediately
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      deleted:
+                        type: boolean
+                    required: [id, deleted]
+                required: [data]
+
+  /admin/members/{id}:
+    get:
+      operationId: getAdminMemberDetail
+      tags: [admin]
+      summary: Get detailed admin member info
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Detailed member info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AdminMemberDetail"
+                required: [data]
+    patch:
+      operationId: updateAdminMember
+      tags: [admin]
+      summary: Update member status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMemberInput"
+      responses:
+        "200":
+          description: Member updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AdminMember"
+                required: [data]
+
+  /admin/members/{id}/complimentary-access:
+    patch:
+      operationId: updateComplimentaryAccess
+      tags: [admin]
+      summary: Grant or revoke complimentary access
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                complimentaryAccess:
+                  type: boolean
+              required: [complimentaryAccess]
+      responses:
+        "200":
+          description: Complimentary access updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      complimentaryAccess:
+                        type: boolean
+                    required: [id, complimentaryAccess]
+                required: [data]
+
+  /admin/members/{id}/cancel-subscription:
+    post:
+      operationId: adminCancelMemberSubscription
+      tags: [admin]
+      summary: Cancel a member's Stripe subscription at period end
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscription scheduled to cancel at period end
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      cancelAtPeriodEnd:
+                        type: boolean
+                      currentPeriodEnd:
+                        type: string
+                        format: date-time
+                        nullable: true
+                    required: [cancelAtPeriodEnd]
+                required: [data]
+        "400":
+          description: Subscription cannot be cancelled (wrong source or state)
+        "404":
+          description: Member or subscription not found
+
+  /admin/members/{id}/resume-subscription:
+    post:
+      operationId: adminResumeMemberSubscription
+      tags: [admin]
+      summary: Resume a member's Stripe subscription that was scheduled to cancel
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscription resumed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      cancelAtPeriodEnd:
+                        type: boolean
+                      status:
+                        type: string
+                    required: [cancelAtPeriodEnd, status]
+                required: [data]
+        "400":
+          description: Subscription is not scheduled to cancel
+        "404":
+          description: Member or subscription not found
+
+  /admin/members/{id}/verify-email:
+    post:
+      operationId: adminVerifyMemberEmail
+      tags: [admin]
+      summary: Manually mark a member's email as verified
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Email marked as verified
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      emailVerified:
+                        type: boolean
+                    required: [id, emailVerified]
+                required: [data]
+
+  /admin/settings:
+    get:
+      operationId: getSettings
+      tags: [admin]
+      summary: Get app settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: App settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AppSettings"
+                required: [data]
+    patch:
+      operationId: updateSettings
+      tags: [admin]
+      summary: Update app settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsInput"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AppSettings"
+                required: [data]
+
+  /admin/activity:
+    get:
+      operationId: getAdminActivity
+      tags: [admin]
+      summary: Recent admin activity
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ActivityItem"
+                required: [data]
+
+  /roles:
+    get:
+      operationId: listRoles
+      tags: [roles]
+      summary: List roles
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Roles list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Role"
+                required: [data]
+    post:
+      operationId: createRole
+      tags: [roles]
+      summary: Create role
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleInput"
+      responses:
+        "201":
+          description: Role created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Role"
+                required: [data]
+
+  /roles/{id}:
+    patch:
+      operationId: updateRole
+      tags: [roles]
+      summary: Update role
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoleInput"
+      responses:
+        "200":
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Role"
+                required: [data]
+    delete:
+      operationId: deleteRole
+      tags: [roles]
+      summary: Delete role
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Role deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /roles/assign:
+    post:
+      operationId: assignRole
+      tags: [roles]
+      summary: Assign role to user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRoleInput"
+      responses:
+        "200":
+          description: Role assigned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /roles/unassign:
+    post:
+      operationId: unassignRole
+      tags: [roles]
+      summary: Remove role from user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRoleInput"
+      responses:
+        "200":
+          description: Role removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /roles/user/{userId}:
+    get:
+      operationId: getUserRoles
+      tags: [roles]
+      summary: Get user roles
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User roles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Role"
+                required: [data]
+
+  /roles/{id}/members:
+    get:
+      operationId: getRoleMembers
+      tags: [roles]
+      summary: List role members
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Role members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsers"
+
+  /roles/audit:
+    get:
+      operationId: getRoleAuditLog
+      tags: [roles]
+      summary: Role audit log
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Audit log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAuditLog"
+
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get user notifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/NotificationsResponse"
+                required: [data]
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Notification"
+                required: [data]
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required: [message]
+                required: [data]
+
+  /billing/product-checkout:
+    post:
+      operationId: productCheckout
+      tags: [billing]
+      summary: Create a one-time product checkout session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductCheckoutInput"
+      responses:
+        "200":
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CheckoutSession"
+                required: [data]
+
+  /billing/product-purchases:
+    get:
+      operationId: getProductPurchases
+      tags: [billing]
+      summary: Get current user's completed product purchases
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of completed purchases
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProductPurchase"
+                required: [data]
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      description: |
+        Returns a presigned GCS URL for direct upload. The client sends JSON
+        metadata here, then uploads the file directly to the returned URL.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/uploads/verify:
+    post:
+      tags: [Storage]
+      operationId: verifyUpload
+      summary: Verify an uploaded file meets size and type constraints
+      description: |
+        After uploading a file to the presigned URL, call this endpoint to verify
+        the actual file metadata in storage. Non-compliant files are deleted.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [objectPath]
+              properties:
+                objectPath:
+                  type: string
+                  description: The objectPath returned from request-url
+      responses:
+        '200':
+          description: Upload verified successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified:
+                    type: boolean
+                  size:
+                    type: number
+                  contentType:
+                    type: string
+        '400':
+          description: File violates type or size constraints (deleted from storage).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Object not found — upload may not have completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset from PUBLIC_OBJECT_SEARCH_PATHS
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity from PRIVATE_OBJECT_DIR
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
+    IapWebhookEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        platform:
+          type: string
+          enum: [apple, google]
+        eventId:
+          type: string
+        notificationType:
+          type: string
+          nullable: true
+        notificationSubtype:
+          type: string
+          nullable: true
+        userId:
+          type: integer
+          nullable: true
+        subscriptionId:
+          type: integer
+          nullable: true
+        appliedStatus:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        receivedAt:
+          type: string
+          format: date-time
+      required: [id, platform, eventId, receivedAt]
+
+    IapPlatformHealth:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        lastEventAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastNotificationType:
+          type: string
+          nullable: true
+        lastError:
+          type: string
+          nullable: true
+
+    IapHealthTotalRow:
+      type: object
+      properties:
+        platform:
+          type: string
+          enum: [apple, google]
+        total:
+          type: integer
+        errors:
+          type: integer
+      required: [platform, total, errors]
+
     HealthStatus:
       type: object
       properties:
@@ -34,3 +2240,1233 @@ components:
       required:
         - status
 
+    RegisterInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        acceptedCodeOfConductVersion:
+          type: string
+          description: Version string of the Code of Conduct the user has accepted on the signup form. Required at signup so acceptance is recorded transactionally with account creation.
+        acceptedTerms:
+          type: boolean
+          description: True if the user explicitly accepted the Terms of Use checkbox on the signup form. Required.
+      required: [email, username, password]
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    ChangePasswordInput:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+      required: [currentPassword, newPassword]
+
+    ForgotPasswordInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required: [email]
+
+    ResetPasswordInput:
+      type: object
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+      required: [token, newPassword]
+
+    TwoFactorSetup:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauthUrl:
+          type: string
+        qrCode:
+          type: string
+      required: [secret, otpauthUrl]
+
+    TwoFactorVerifyInput:
+      type: object
+      properties:
+        code:
+          type: string
+      required: [code]
+
+    TwoFactorChallengeInput:
+      type: object
+      properties:
+        tempToken:
+          type: string
+        code:
+          type: string
+      required: [tempToken, code]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserSummary"
+        requiresTwoFactor:
+          type: boolean
+        tempToken:
+          type: string
+      required: [token, user]
+
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        avatarUrl:
+          type: string
+        isActive:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+        emailVerified:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+      required: [id, email, role, isActive, createdAt]
+
+    UserWithProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        isActive:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+        emailVerified:
+          type: boolean
+        complimentaryAccess:
+          type: boolean
+          description: |
+            Server-authoritative comp flag. When true the member is fully
+            entitled and the client subscription gate (Task #259) must
+            bypass — independent of any /billing/subscription state.
+        createdAt:
+          type: string
+          format: date-time
+        profile:
+          $ref: "#/components/schemas/UserProfile"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+        courseEnrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseEnrollmentSummary"
+      required: [id, email, role, isActive, createdAt]
+
+    CourseEnrollmentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        courseId:
+          type: string
+        courseName:
+          type: string
+        status:
+          type: string
+        progress:
+          type: number
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        enrolledAt:
+          type: string
+          format: date-time
+      required: [id, courseId, courseName, status, progress, enrolledAt]
+
+    UserProfile:
+      type: object
+      properties:
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        website:
+          type: string
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        showOnMap:
+          type: boolean
+        notificationPreferences:
+          type: object
+        introVideoUrl:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+        lookingFor:
+          type: string
+        haveToOffer:
+          type: string
+        instagramUrl:
+          type: string
+        twitterUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        onboardingCompletedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    UpdateProfileInput:
+      type: object
+      properties:
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        website:
+          type: string
+        showOnMap:
+          type: boolean
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        introVideoUrl:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+        lookingFor:
+          type: string
+          maxLength: 500
+        haveToOffer:
+          type: string
+          maxLength: 500
+        instagramUrl:
+          type: string
+        twitterUrl:
+          type: string
+        linkedinUrl:
+          type: string
+
+    MapMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        username:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        createdAt:
+          type: string
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              color:
+                type: string
+                nullable: true
+      required: [id, latitude, longitude, createdAt, roles]
+
+    Topic:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [general, course, group, channel]
+        privacy:
+          type: string
+          enum: [public, private, invite_only]
+        postingRoleIds:
+          type: array
+          items:
+            type: integer
+        postingRoleNames:
+          type: array
+          items:
+            type: string
+        canPost:
+          type: boolean
+        metadata:
+          type: object
+        memberCount:
+          type: integer
+        sortOrder:
+          type: integer
+        createdBy:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, type, isActive, createdAt]
+
+    CreateTopicInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [general, course, group, channel]
+        privacy:
+          type: string
+          enum: [public, private, invite_only]
+        postingRoleIds:
+          type: array
+          items:
+            type: integer
+      required: [name]
+
+    UpdateTopicInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        privacy:
+          type: string
+          enum: [public, private, invite_only]
+        postingRoleIds:
+          type: array
+          items:
+            type: integer
+        sortOrder:
+          type: integer
+
+    ReorderTopicsInput:
+      type: object
+      properties:
+        topicIds:
+          type: array
+          items:
+            type: string
+      required: [topicIds]
+
+    Card:
+      type: object
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+        authorId:
+          type: integer
+        type:
+          type: string
+          enum: [post, lesson, event, product, live_stream, poll, recording, course]
+        title:
+          type: string
+        content:
+          type: string
+        mediaUrls:
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          enum: [public, members, paid, private]
+        status:
+          type: string
+          enum: [draft, processing, published, rejected, deleted]
+        metadata:
+          type: object
+        likeCount:
+          type: integer
+        commentCount:
+          type: integer
+        shareCount:
+          type: integer
+        viewCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        author:
+          $ref: "#/components/schemas/UserSummary"
+        topicName:
+          type: string
+        isLiked:
+          type: boolean
+        isGated:
+          type: boolean
+        gateReason:
+          type: string
+      required: [id, topicId, authorId, type, status, createdAt]
+
+    CardDetail:
+      allOf:
+        - $ref: "#/components/schemas/Card"
+        - type: object
+          properties:
+            topic:
+              $ref: "#/components/schemas/Topic"
+
+    CreateCardInput:
+      type: object
+      properties:
+        topicId:
+          type: string
+        type:
+          type: string
+          enum: [post, event, poll, product]
+        title:
+          type: string
+        content:
+          type: string
+        mediaUrls:
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          enum: [public, members, paid, private]
+        status:
+          type: string
+          enum: [draft, published]
+        metadata:
+          type: object
+      required: [topicId, type, title]
+
+    UpdateCardInput:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        mediaUrls:
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          enum: [public, members, paid, private]
+        metadata:
+          type: object
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        cardId:
+          type: string
+        authorId:
+          type: integer
+        content:
+          type: string
+        parentCommentId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        isDeleted:
+          type: boolean
+        author:
+          $ref: "#/components/schemas/UserSummary"
+      required: [id, cardId, authorId, content, createdAt]
+
+    CreateCommentInput:
+      type: object
+      properties:
+        content:
+          type: string
+        parentCommentId:
+          type: integer
+      required: [content]
+
+    UpdateCommentInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required: [content]
+
+    PaginatedCards:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Card"
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      required: [data, hasMore]
+
+    PaginatedComments:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Comment"
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      required: [data, hasMore]
+
+    PaginatedUsers:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserWithProfile"
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      required: [data, hasMore]
+
+    FeedStats:
+      type: object
+      properties:
+        totalCards:
+          type: integer
+        totalPublished:
+          type: integer
+        totalDrafts:
+          type: integer
+        totalComments:
+          type: integer
+        totalLikes:
+          type: integer
+        topicBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              topicId:
+                type: string
+              topicName:
+                type: string
+              cardCount:
+                type: integer
+            required: [topicId, topicName, cardCount]
+        typeBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+            required: [type, count]
+      required: [totalCards, totalPublished, totalDrafts, totalComments, totalLikes]
+
+    AdminDashboard:
+      type: object
+      properties:
+        totalMembers:
+          type: integer
+        activeMembers:
+          type: integer
+        totalContent:
+          type: integer
+        publishedContent:
+          type: integer
+        totalComments:
+          type: integer
+        totalLikes:
+          type: integer
+        recentSignups:
+          type: integer
+        trends:
+          type: object
+          properties:
+            members:
+              type: integer
+              nullable: true
+            content:
+              type: integer
+              nullable: true
+            comments:
+              type: integer
+              nullable: true
+            likes:
+              type: integer
+              nullable: true
+        memberGrowth:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              count:
+                type: integer
+            required: [date, count]
+        contentByType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+            required: [type, count]
+      required: [totalMembers, activeMembers, totalContent, publishedContent]
+
+    AdminMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        isActive:
+          type: boolean
+        complimentaryAccess:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+        signupStatus:
+          type: string
+          description: Signup lifecycle — `active` once the user has paid / been comped / been admin-created; `pending_payment` while a public signup waits for first payment.
+          enum: [active, pending_payment]
+        createdAt:
+          type: string
+          format: date-time
+        profile:
+          $ref: "#/components/schemas/UserProfile"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+        postCount:
+          type: integer
+        commentCount:
+          type: integer
+      required: [id, email, role, isActive, createdAt]
+
+    AdminMemberDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        isActive:
+          type: boolean
+        complimentaryAccess:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+        emailVerified:
+          type: boolean
+        signupStatus:
+          type: string
+          enum: [active, pending_payment]
+        createdAt:
+          type: string
+          format: date-time
+        profile:
+          $ref: "#/components/schemas/UserProfile"
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              slug:
+                type: string
+              type:
+                type: string
+              color:
+                type: string
+              capabilities:
+                type: array
+                items:
+                  type: string
+              isDefault:
+                type: boolean
+              isActive:
+                type: boolean
+              createdAt:
+                type: string
+                format: date-time
+              assignedBy:
+                type: string
+              assignedAt:
+                type: string
+                format: date-time
+        postCount:
+          type: integer
+        commentCount:
+          type: integer
+        lastActiveAt:
+          type: string
+          format: date-time
+          nullable: true
+        subscription:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            status:
+              type: string
+            source:
+              type: string
+            billingInterval:
+              type: string
+            stripeSubscriptionId:
+              type: string
+            stripeCustomerId:
+              type: string
+            currentPeriodEnd:
+              type: string
+              format: date-time
+              nullable: true
+            cancelledAt:
+              type: string
+              format: date-time
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+            plan:
+              type: object
+              nullable: true
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+                priceMonthly:
+                  type: integer
+                priceAnnual:
+                  type: integer
+        entitlements:
+          type: object
+          nullable: true
+          properties:
+            planLevel:
+              type: string
+            features:
+              type: object
+            limits:
+              type: object
+            source:
+              type: string
+            expiresAt:
+              type: string
+              format: date-time
+              nullable: true
+        courseEnrollments:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              courseId:
+                type: string
+              courseName:
+                type: string
+              status:
+                type: string
+              progress:
+                type: number
+              completedAt:
+                type: string
+                format: date-time
+                nullable: true
+              enrolledAt:
+                type: string
+                format: date-time
+        referral:
+          type: object
+          nullable: true
+          properties:
+            code:
+              type: string
+            clicks:
+              type: integer
+            conversions:
+              type: integer
+            totalDiscount:
+              type: number
+      required: [id, email, role, isActive, createdAt]
+
+    PaginatedAdminMembers:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminMember"
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      required: [data, hasMore]
+
+    UpdateMemberInput:
+      type: object
+      properties:
+        isActive:
+          type: boolean
+        role:
+          type: string
+          enum: [admin, member]
+
+    AppSettings:
+      type: object
+      properties:
+        id:
+          type: integer
+        appName:
+          type: string
+        primaryColor:
+          type: string
+        gradientStart:
+          type: string
+        gradientEnd:
+          type: string
+        logoUrl:
+          type: string
+        fontFamily:
+          type: string
+        enabledSections:
+          type: object
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, appName]
+
+    UpdateSettingsInput:
+      type: object
+      properties:
+        appName:
+          type: string
+        primaryColor:
+          type: string
+        gradientStart:
+          type: string
+        gradientEnd:
+          type: string
+        logoUrl:
+          type: string
+        fontFamily:
+          type: string
+        enabledSections:
+          type: object
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        userId:
+          type: integer
+        userName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, description, createdAt]
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        type:
+          type: string
+          enum: [capability, product, label, admin]
+        capabilities:
+          type: array
+          items:
+            type: string
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        autoAssignOnPurchase:
+          type: boolean
+        purchaseProductIds:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        memberCount:
+          type: integer
+      required: [id, name, type, isActive, createdAt]
+
+    CreateRoleInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [capability, product, label, admin]
+        capabilities:
+          type: array
+          items:
+            type: string
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        autoAssignOnPurchase:
+          type: boolean
+        purchaseProductIds:
+          type: array
+          items:
+            type: string
+      required: [name, type]
+
+    UpdateRoleInput:
+      type: object
+      properties:
+        name:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        autoAssignOnPurchase:
+          type: boolean
+        purchaseProductIds:
+          type: array
+          items:
+            type: string
+
+    AssignRoleInput:
+      type: object
+      properties:
+        userId:
+          type: integer
+        roleId:
+          type: integer
+      required: [userId, roleId]
+
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        roleId:
+          type: integer
+        userId:
+          type: integer
+        action:
+          type: string
+        performedBy:
+          type: integer
+        metadata:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+        roleName:
+          type: string
+        userName:
+          type: string
+        performedByName:
+          type: string
+      required: [id, action, createdAt]
+
+    PaginatedAuditLog:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogEntry"
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      required: [data, hasMore]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+          nullable: true
+        relatedId:
+          type: string
+          nullable: true
+        relatedType:
+          type: string
+          nullable: true
+        actorId:
+          type: integer
+          nullable: true
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        actor:
+          type: object
+          nullable: true
+          properties:
+            username:
+              type: string
+            firstName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+              nullable: true
+      required: [id, userId, type, title, isRead, createdAt]
+
+    NotificationsResponse:
+      type: object
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unreadCount:
+          type: integer
+      required: [notifications, unreadCount]
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Original file name.
+        size:
+          type: integer
+          minimum: 1
+          description: File size in bytes.
+        contentType:
+          type: string
+          minLength: 1
+          description: MIME type of the file (e.g. `image/jpeg`).
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+          description: Presigned GCS URL for PUT upload.
+        objectPath:
+          type: string
+          description: Normalized object path (e.g. `/objects/uploads/uuid`). Store this in your database.
+        metadata:
+          $ref: '#/components/schemas/UploadUrlRequest'
+
+    ProductCheckoutInput:
+      type: object
+      properties:
+        cardId:
+          type: string
+        successUrl:
+          type: string
+          format: uri
+        cancelUrl:
+          type: string
+          format: uri
+      required: [cardId]
+
+    CheckoutSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        url:
+          type: string
+      required: [sessionId, url]
+
+    ProductPurchase:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        cardId:
+          type: string
+        stripeSessionId:
+          type: string
+          nullable: true
+        stripePaymentIntentId:
+          type: string
+          nullable: true
+        amount:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, userId, cardId, amount, status, createdAt]
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

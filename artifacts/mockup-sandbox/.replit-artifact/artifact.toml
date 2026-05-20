@@ -15,3 +15,14 @@ BASE_PATH = "/__mockup"
 
 [services.development]
 run = "pnpm --filter @workspace/mockup-sandbox run dev"
+
+# Production: serve a tiny static stub. The mockup-sandbox is a dev-only
+# canvas / prototyping tool and should not be reachable in production,
+# but autoscale deployments require every registered artifact to define
+# a [services.production] target. Without this block the promote phase
+# intermittently failed with "No run command configured for the
+# deployment". The stub is an empty page behind an obscure path
+# (/__mockup) marked noindex.
+[services.production]
+serve = "static"
+publicDir = "artifacts/mockup-sandbox/.replit-artifact/static"

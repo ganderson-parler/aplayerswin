@@ -1,0 +1,95 @@
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % git stash
+git pull
+git stash pop
+pnpm --filter @workspace/communitas run cap:release:ios
+Saved working directory and index state WIP on main: 393b4fc Update mobile app build number and add necessary development tools
+remote: Enumerating objects: 190, done.
+remote: Counting objects: 100% (190/190), done.
+remote: Compressing objects: 100% (54/54), done.
+remote: Total 159 (delta 111), reused 147 (delta 100), pack-reused 0 (from 0)
+Receiving objects: 100% (159/159), 3.15 MiB | 6.03 MiB/s, done.
+Resolving deltas: 100% (111/111), completed with 29 local objects.
+From https://github.com/ganderson-parler/LNS-Brotherhood
+   393b4fc..b79022b  main       -> origin/main
+Updating 393b4fc..b79022b
+Fast-forward
+ .replit                                            |   2 +-
+ .../client/src/components/ObjectUploader.tsx       | 103 +++++++
+ .../client/src/hooks/use-upload.ts                 | 199 ++++++++++++++
+ .../replit_integrations/object_storage/index.ts    |  21 ++
+ .../object_storage/objectAcl.ts                    | 181 +++++++++++++
+ .../object_storage/objectStorage.ts                | 300 +++++++++++++++++++++
+ .../replit_integrations/object_storage/routes.ts   |  86 ++++++
+ NEW_APP_SETUP.md                                   |  15 +-
+ artifacts/api-server/src/lib/objectStorage.ts      |  25 +-
+ artifacts/api-server/src/routes/admin.ts           |   9 +-
+ artifacts/api-server/src/routes/storage.ts         |  30 ++-
+ artifacts/api-server/src/routes/streaming.ts       | 181 ++++++++++++-
+ artifacts/api-server/src/shared/auth.ts            |   8 +
+ artifacts/api-server/src/shared/objectOwnership.ts |  12 +
+ artifacts/communitas/MOBILE_BUILD.md               |  26 +-
+ artifacts/communitas/package.json                  |   3 +-
+ artifacts/communitas/resources/MOBILE_BUILD.md     |  26 +-
+ artifacts/communitas/scripts/ios-release.sh        |  84 ++++++
+ artifacts/communitas/scripts/ios-smoke.sh          |   2 +-
+ artifacts/communitas/src/lib/capacitor.ts          |   1 +
+ artifacts/communitas/src/lib/streaming-api.ts      |  21 ++
+ artifacts/communitas/src/pages/admin/streaming.tsx | 236 +++++++++++++++-
+ .../communitas/src/pages/app/past-streams.tsx      |  54 +++-
+ ...shot_2026-05-06_at_6.46.40_PM_1778114818879.png | Bin 0 -> 565002 bytes
+ ...shot_2026-05-07_at_2.14.37_PM_1778184994186.png | Bin 0 -> 637241 bytes
+ ...shot_2026-05-07_at_4.11.11_PM_1778191917887.png | Bin 0 -> 200346 bytes
+ attached_assets/image_1778114901142.png            | Bin 0 -> 164456 bytes
+ attached_assets/image_1778115511107.png            | Bin 0 -> 228427 bytes
+ attached_assets/image_1778115517620.png            | Bin 0 -> 228427 bytes
+ attached_assets/image_1778122245264.png            | Bin 0 -> 117879 bytes
+ attached_assets/image_1778123960374.png            | Bin 0 -> 110908 bytes
+ attached_assets/image_1778184998900.png            | Bin 0 -> 298710 bytes
+ attached_assets/image_1778188177206.png            | Bin 0 -> 168194 bytes
+ attached_assets/image_1778188843602.png            | Bin 0 -> 217544 bytes
+ attached_assets/image_1778191904527.png            | Bin 0 -> 971620 bytes
+ replit.md                                          |   2 +
+ 36 files changed, 1584 insertions(+), 43 deletions(-)
+ create mode 100644 .replit_integration_files/client/src/components/ObjectUploader.tsx
+ create mode 100644 .replit_integration_files/client/src/hooks/use-upload.ts
+ create mode 100644 .replit_integration_files/server/replit_integrations/object_storage/index.ts
+ create mode 100644 .replit_integration_files/server/replit_integrations/object_storage/objectAcl.ts
+ create mode 100644 .replit_integration_files/server/replit_integrations/object_storage/objectStorage.ts
+ create mode 100644 .replit_integration_files/server/replit_integrations/object_storage/routes.ts
+ create mode 100755 artifacts/communitas/scripts/ios-release.sh
+ create mode 100644 attached_assets/Screenshot_2026-05-06_at_6.46.40_PM_1778114818879.png
+ create mode 100644 attached_assets/Screenshot_2026-05-07_at_2.14.37_PM_1778184994186.png
+ create mode 100644 attached_assets/Screenshot_2026-05-07_at_4.11.11_PM_1778191917887.png
+ create mode 100644 attached_assets/image_1778114901142.png
+ create mode 100644 attached_assets/image_1778115511107.png
+ create mode 100644 attached_assets/image_1778115517620.png
+ create mode 100644 attached_assets/image_1778122245264.png
+ create mode 100644 attached_assets/image_1778123960374.png
+ create mode 100644 attached_assets/image_1778184998900.png
+ create mode 100644 attached_assets/image_1778188177206.png
+ create mode 100644 attached_assets/image_1778188843602.png
+ create mode 100644 attached_assets/image_1778191904527.png
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   artifacts/communitas/ios/App/CapApp-SPM/Package.swift
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (e293ba9f879a2371c290d97211cdb7dd7493031c)
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: You have uncommitted changes in the working tree.
+  Commit and push them first, then re-run this script.
+
+/Users/gregorywanderson/Documents/LNS-Brotherhood/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 LNS-Brotherhood % 
