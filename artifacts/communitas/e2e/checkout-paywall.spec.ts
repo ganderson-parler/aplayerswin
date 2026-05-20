@@ -45,10 +45,10 @@ const MOCK_PLAN = {
   features: ["Live calls", "Brotherhood community", "Weekly drops"],
   isFeatured: true,
   isActive: true,
-  appleProductIdMonthly: "com.lionsnotsheep.brotherhood.monthly",
-  appleProductIdAnnual: "com.lionsnotsheep.brotherhood.annual",
-  googleProductIdMonthly: "com.lionsnotsheep.brotherhood.monthly",
-  googleProductIdAnnual: "com.lionsnotsheep.brotherhood.annual",
+  appleProductIdMonthly: "com.lionsnotsheep.den.monthly",
+  appleProductIdAnnual: "com.lionsnotsheep.den.annual",
+  googleProductIdMonthly: "com.lionsnotsheep.den.monthly",
+  googleProductIdAnnual: "com.lionsnotsheep.den.annual",
 };
 
 const MOCK_COC = {

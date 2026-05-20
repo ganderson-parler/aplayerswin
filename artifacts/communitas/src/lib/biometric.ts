@@ -1,6 +1,6 @@
 import { isNativePlatform } from "./capacitor";
 
-const BIOMETRIC_SERVER = "com.lionsnotsheep.brotherhood";
+const BIOMETRIC_SERVER = "com.lionsnotsheep.den";
 const BIOMETRIC_OPTED_OUT_KEY = "lns_biometric_opted_out";
 const BIOMETRIC_ENABLED_KEY = "lns_biometric_enabled";
 const BIOMETRIC_AVAILABLE_KEY = "lns_biometric_available";

@@ -35,7 +35,7 @@ FLOW="$APP_DIR/maestro/smoke.yaml"
 # loopback interface — the equivalent of localhost from inside the emulator.
 # Pre-Play smoke runs should NEVER hit production by default.
 API_URL="${API_URL:-http://10.0.2.2:5000}"
-APP_ID="com.lionsnotsheep.brotherhood"
+APP_ID="com.lionsnotsheep.den"
 
 # Refuse to run the seed step against production unless the operator has very
 # explicitly opted in. Mirrors the iOS runner's guard.

@@ -12,8 +12,8 @@ export interface BrandConfig {
 
 const brandConfig: BrandConfig = {
   appName: "Lions Not Sheep",
-  bundleId: "com.lionsnotsheep.brotherhood",
-  urlScheme: "lnsbrotherhood",
+  bundleId: "com.lionsnotsheep.den",
+  urlScheme: "lnsden",
   primaryColorHsl: "0 85% 50%",
   gradientStart: "hsl(0 85% 50% / 0.10)",
   gradientEnd: "hsl(220 14% 11% / 0.30)",

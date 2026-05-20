@@ -5,7 +5,7 @@ import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settin
 
 const DISMISS_KEY = "lns_app_banner_dismissed_at";
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const BUNDLE_ID_ANDROID = "com.lionsnotsheep.brotherhood";
+const BUNDLE_ID_ANDROID = "com.lionsnotsheep.den";
 
 // TODO: replace with the 10-digit Apple App ID from App Store Connect
 // (e.g. "id1234567890") to deep-link directly to the listing. Until then,

@@ -5,10 +5,10 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 
 android {
-    namespace = "com.lionsnotsheep.brotherhood"
+    namespace = "com.lionsnotsheep.den"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.lionsnotsheep.brotherhood"
+        applicationId "com.lionsnotsheep.den"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

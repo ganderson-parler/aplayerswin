@@ -1,4 +1,4 @@
-package com.lionsnotsheep.brotherhood;
+package com.lionsnotsheep.den;
 
 import com.getcapacitor.BridgeActivity;
 
