@@ -75,7 +75,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <img
               src={logoSrc}
               alt={appName}
-              className="h-7 max-w-full mb-1"
+              className="h-8 max-w-full mb-1"
               style={{ filter: "invert(1) brightness(2)" }}
             />
             <span className="text-[10px] text-white/60 uppercase tracking-[0.15em]">Admin</span>
