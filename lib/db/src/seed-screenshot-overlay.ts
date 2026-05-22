@@ -42,7 +42,7 @@ import { db } from "./index";
 import { users, userProfiles } from "./schema/users";
 import { topics, cards } from "./schema/feed";
 import { conversations, messages } from "./schema/messaging";
-import { subscriptionPlans } from "./schema/billing";
+import { subscriptionPlans, userSubscriptions } from "./schema/billing";
 import { streamSessions } from "./schema/streaming";
 import { eq, sql } from "drizzle-orm";
 
@@ -170,15 +170,20 @@ async function getUserId(email: string): Promise<number> {
 async function ensureProfile(userId: number, bio: string) {
   // user_profiles is 1:1 with users but the row may not exist yet for a
   // fresh smoke seed. Upsert by user_id.
+  // Always stamp onboardingCompletedAt so the app's onboarding gate
+  // does not redirect the smoke member to /onboarding during screenshots.
+  const now = new Date();
   const [existing] = await db
     .select({ id: userProfiles.id })
     .from(userProfiles)
     .where(eq(userProfiles.userId, userId))
     .limit(1);
   if (existing) {
-    await db.update(userProfiles).set({ bio }).where(eq(userProfiles.id, existing.id));
+    await db.update(userProfiles)
+      .set({ bio, onboardingCompletedAt: now })
+      .where(eq(userProfiles.id, existing.id));
   } else {
-    await db.insert(userProfiles).values({ userId, bio });
+    await db.insert(userProfiles).values({ userId, bio, onboardingCompletedAt: now });
   }
 }
 
@@ -336,6 +341,33 @@ async function polishPastStreams(adminId: number) {
     .where(eq(streamSessions.recordingUrl, screenshotMarker));
 }
 
+async function polishMemberSubscription(memberId: number) {
+  const now = new Date();
+  const periodEnd = new Date(now);
+  periodEnd.setDate(periodEnd.getDate() + 30);
+  await db
+    .insert(userSubscriptions)
+    .values({
+      userId: memberId,
+      planId: 1,
+      source: "admin",
+      status: "active",
+      billingInterval: "monthly",
+      currentPeriodStart: now,
+      currentPeriodEnd: periodEnd,
+    })
+    .onConflictDoUpdate({
+      target: userSubscriptions.userId,
+      set: {
+        status: "active",
+        planId: 1,
+        source: "admin",
+        currentPeriodStart: now,
+        currentPeriodEnd: periodEnd,
+      },
+    });
+}
+
 async function polishPaywallPlans() {
   // The paywall renders every active plan ordered by sort_order. The
   // legacy seed contains "Test Plan" / "Test IAP Plan" rows (ids 5 and
@@ -359,6 +391,7 @@ async function main() {
   await polishDm(adminId, memberId);
   await polishPastStreams(adminId);
   await polishPaywallPlans();
+  await polishMemberSubscription(memberId);
   console.log("Polished:");
   console.log(`  user #${adminId}  -> ${POLISHED.admin.firstName} ${POLISHED.admin.lastName}`);
   console.log(`  user #${memberId}  -> ${POLISHED.member.firstName} ${POLISHED.member.lastName} (+ bio)`);
@@ -367,6 +400,7 @@ async function main() {
   console.log(`  dm     ${SMOKE_DM_ID}  -> ${POLISHED.dm.length}-message thread`);
   console.log(`  past   1 finished stream session inserted for /app/past-streams`);
   console.log(`  plans  Test Plan / Test IAP Plan deactivated for this run`);
+  console.log(`  sub    smoke member #${memberId} -> active subscription (plan 1, admin source)`);
   process.exit(0);
 }
 

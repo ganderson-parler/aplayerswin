@@ -16,8 +16,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const CSS_VIEWPORT = { width: 430, height: 932 } as const;
 const DEVICE_SCALE_FACTOR = 3;
-const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:80").replace(/\/$/, "");
-const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:80").replace(/\/$/, "");
+const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:8082").replace(/\/$/, "");
+// API_BASE is used for Node-side fetch calls (login, CoC accept, healthz).
+// Hit the API server directly on 8080 to avoid the Vite dev-proxy rate limiter.
+const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
 const SMOKE_MEMBER = {
   email: "smoke-member@lionsnotsheep.test",
   password: "smoke!member!2026",

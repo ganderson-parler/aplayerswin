@@ -67,8 +67,10 @@ const DEVICE_SCALE_FACTOR = 3;
 // the React app's `getApiBaseUrl()` resolves to `${window.location.origin}/`
 // on web, so requests like /api/auth/me would 404 if the page origin is the
 // Vite dev server (which doesn't proxy /api anywhere).
-const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:80").replace(/\/$/, "");
-const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:80").replace(/\/$/, "");
+const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:8082").replace(/\/$/, "");
+// API_BASE is used for Node-side fetch calls (login, CoC accept, healthz).
+// Hit the API server directly on 8080 to avoid the Vite dev-proxy rate limiter.
+const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
 
 const SMOKE_MEMBER = {
   email: "smoke-member@lionsnotsheep.test",

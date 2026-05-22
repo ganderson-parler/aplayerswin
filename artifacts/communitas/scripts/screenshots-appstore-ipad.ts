@@ -35,8 +35,10 @@ const OUT_DIR = resolve(__dirname, "..", "app-store-assets", "screenshots-ipad")
 const CSS_VIEWPORT = { width: 1024, height: 1366 } as const;
 const DEVICE_SCALE_FACTOR = 2;
 
-const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:80").replace(/\/$/, "");
-const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:80").replace(/\/$/, "");
+const WEB_BASE = (process.env.E2E_BASE_URL || "http://127.0.0.1:8082").replace(/\/$/, "");
+// API_BASE is used for Node-side fetch calls (login, CoC accept, healthz).
+// Hit the API server directly on 8080 to avoid the Vite dev-proxy rate limiter.
+const API_BASE = (process.env.E2E_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
 
 const SMOKE_MEMBER = {
   email: "smoke-member@lionsnotsheep.test",
@@ -113,7 +115,9 @@ const SCREENSHOT_HIDE_CSS = `
 async function ensureUp(label: string, url: string): Promise<void> {
   try {
     const res = await fetch(url, { method: "GET" });
-    if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+    // 404 and 429 both mean the server is up — 404 for unknown routes,
+    // 429 for rate-limited healthz when the proxy is under load.
+    if (!res.ok && res.status !== 404 && res.status !== 429) throw new Error(`HTTP ${res.status}`);
   } catch (e) {
     throw new Error(
       `${label} is not reachable at ${url}: ${(e as Error).message}.\n` +
@@ -160,6 +164,10 @@ async function acceptCodeOfConduct(token: string): Promise<void> {
 }
 
 async function newLoggedInContext(browser: Browser, token: string): Promise<BrowserContext> {
+  // Use storageState to pre-populate localStorage before any navigation.
+  // This is more reliable than addInitScript + a seeder page because it
+  // writes directly into the context's storage without requiring a live
+  // page load that could race against the React AuthProvider initializer.
   const context = await browser.newContext({
     viewport: CSS_VIEWPORT,
     deviceScaleFactor: DEVICE_SCALE_FACTOR,
@@ -170,29 +178,19 @@ async function newLoggedInContext(browser: Browser, token: string): Promise<Brow
       "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
     reducedMotion: "reduce",
     colorScheme: "dark",
-  });
-  await context.addInitScript(
-    ({ token, key }) => {
-      try {
-        window.localStorage.setItem(key, token);
-        window.localStorage.setItem("lns_intro_played", "1");
-      } catch { /* noop */ }
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: WEB_BASE,
+          localStorage: [
+            { name: TOKEN_KEY, value: token },
+            { name: "lns_intro_played", value: "1" },
+          ],
+        },
+      ],
     },
-    { token, key: TOKEN_KEY },
-  );
-  const seeder = await context.newPage();
-  try {
-    await seeder.goto(`${WEB_BASE}/`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-    await seeder.evaluate(
-      ({ token, key }) => {
-        window.localStorage.setItem(key, token);
-        window.localStorage.setItem("lns_intro_played", "1");
-      },
-      { token, key: TOKEN_KEY },
-    );
-  } finally {
-    await seeder.close();
-  }
+  });
   return context;
 }
 
