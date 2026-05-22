@@ -10,7 +10,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Shield, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useKeyboardSafeFocus } from "@/hooks/use-keyboard-safe-focus";
 import { legalApi } from "@/lib/safety-api";
 
@@ -94,18 +94,19 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left side: Visual */}
-      <div className="hidden lg:block relative w-0 flex-1 bg-muted overflow-hidden">
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to top right, var(--brand-gradient-end), hsl(var(--background)), var(--brand-gradient-start))" }} />
-        <div className="absolute inset-0 flex items-center justify-center p-12">
-          <div className="max-w-lg">
-            <div className="w-16 h-16 bg-white shadow-xl rounded-2xl flex items-center justify-center text-primary mb-8 transform -rotate-6">
-              <Shield className="w-8 h-8" />
-            </div>
-            <h1 className="text-4xl lg:text-5xl font-serif font-bold text-foreground leading-tight mb-6">
-              Step into the arena.
+      <div className="hidden lg:block relative w-0 flex-1 overflow-hidden" style={{ backgroundColor: "#000000" }}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-12 gap-10">
+          <img
+            src="/assets/lns-crest.png"
+            alt="Lions Not Sheep crest"
+            className="w-48 h-48 object-contain opacity-90 drop-shadow-2xl"
+          />
+          <div className="max-w-lg text-center">
+            <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white leading-tight mb-6">
+              Earn your place in the Den.
             </h1>
-            <p className="text-lg text-muted-foreground">
-              By joining, you'll gain access to exclusive content, private events, and a network of driven individuals who refuse to be sheep.
+            <p className="text-lg text-white/60">
+              Membership is for those who show up, do the work, and hold each other to a higher standard. No spectators. No excuses.
             </p>
           </div>
         </div>
@@ -115,9 +116,7 @@ export default function RegisterPage() {
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-[560px] xl:w-[640px]">
         <div className="mx-auto w-full max-w-md" onFocusCapture={handleInputFocus}>
           <div className="mb-10 lg:hidden flex justify-center">
-            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-primary-foreground shadow-sm">
-              <Shield className="w-7 h-7" />
-            </div>
+            <img src="/assets/lns-crest.png" alt="Lions Not Sheep crest" className="w-12 h-12 object-contain" />
           </div>
 
           <div className="mb-8 text-center lg:text-left">

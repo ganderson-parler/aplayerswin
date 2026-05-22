@@ -490,15 +490,19 @@ export default function LoginPage() {
       </div>
 
       {/* Right side: Visual */}
-      <div className="hidden lg:block relative w-0 flex-1 bg-muted overflow-hidden">
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom right, var(--brand-gradient-start), hsl(var(--background)), var(--brand-gradient-end))" }} />
-        <div className="absolute inset-0 flex items-center justify-center p-12">
-          <div className="max-w-lg">
-            <h1 className="text-4xl lg:text-5xl font-serif font-bold text-foreground leading-tight mb-6">
-              Lions lead. Sheep follow. Choose your side.
+      <div className="hidden lg:block relative w-0 flex-1 overflow-hidden" style={{ backgroundColor: "#000000" }}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-12 gap-10">
+          <img
+            src="/assets/lns-crest.png"
+            alt="Lions Not Sheep crest"
+            className="w-48 h-48 object-contain opacity-90 drop-shadow-2xl"
+          />
+          <div className="max-w-lg text-center">
+            <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white leading-tight mb-6">
+              Welcome to the Den.
             </h1>
-            <p className="text-lg text-muted-foreground">
-              Join the Den — a private community for those who refuse to settle, built on accountability, growth, and real connections.
+            <p className="text-lg text-white/60">
+              A private community built for those who lead from the front — focused on accountability, brotherhood, and relentless growth.
             </p>
           </div>
         </div>
