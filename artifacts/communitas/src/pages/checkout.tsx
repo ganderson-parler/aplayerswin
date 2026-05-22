@@ -158,7 +158,7 @@ function GuaranteeBadge({ className = "" }: { className?: string }) {
   );
 }
 
-function ValueSidebar({ plan, interval }: { plan: Plan; interval: "monthly" | "annual" }) {
+function ValueSidebar({ plan, interval, hasAnnual }: { plan: Plan; interval: "monthly" | "annual"; hasAnnual: boolean }) {
   const price = interval === "monthly" ? plan.priceMonthly : plan.priceAnnual;
 
   return (
@@ -174,6 +174,9 @@ function ValueSidebar({ plan, interval }: { plan: Plan; interval: "monthly" | "a
           <div className="text-right shrink-0 ml-3">
             <p className="text-2xl font-bold text-foreground">{formatPrice(price)}</p>
             <p className="text-xs text-muted-foreground">/{interval === "annual" ? "yr" : "mo"}</p>
+            {!hasAnnual && (
+              <p className="text-xs text-muted-foreground mt-0.5">Billed monthly</p>
+            )}
           </div>
         </div>
 
@@ -1419,7 +1422,7 @@ export default function CheckoutPage() {
 
         <div className="grid lg:grid-cols-[340px_1fr] gap-6 items-start">
           <div className="hidden lg:block sticky top-8">
-            <ValueSidebar plan={selectedPlan} interval={interval} />
+            <ValueSidebar plan={selectedPlan} interval={interval} hasAnnual={hasAnnual} />
           </div>
 
           <div className="lg:hidden">
@@ -1436,6 +1439,9 @@ export default function CheckoutPage() {
                     {formatPrice(interval === "monthly" ? selectedPlan.priceMonthly : selectedPlan.priceAnnual)}
                   </p>
                   <p className="text-xs text-muted-foreground">/{interval === "annual" ? "yr" : "mo"}</p>
+                  {!hasAnnual && (
+                    <p className="text-xs text-muted-foreground mt-0.5">Billed monthly</p>
+                  )}
                 </div>
               </div>
               {selectedPlan.features && selectedPlan.features.length > 0 && (
