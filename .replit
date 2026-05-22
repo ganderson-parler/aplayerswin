@@ -59,3 +59,5 @@ TRUST_PROXY = "1"
 VITE_STRIPE_PUBLISHABLE_KEY = "pk_live_51KMMUyGnQn47i3pYQ8hjHOCYjBn5psieQ8nZKlksT6tBqejif3KGHkjKgevljUwtPrpRJ0cmyhhs8QwpRRk9loKA002gcV3UoK"
 APNS_PRODUCTION = "ture"
 EMAIL_FROM = "support@lionsnotsheepden.com"
+
+[nix]
