@@ -245,15 +245,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <img
                   src={logoSrc}
                   alt={appName}
-                  className="h-8 max-w-full"
-  
+                  className="h-8 max-w-full self-start"
                 />
               ) : (
                 <img
                   src={logoSrc}
                   alt={appName}
-                  className="h-5 max-w-full"
-  
+                  className="h-5 max-w-full self-start"
                 />
               )}
             </Link>
@@ -374,8 +372,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <img
                   src={logoSrc}
                   alt={appName}
-                  className="h-6"
-  
+                  className="h-7 w-auto"
                 />
               )}
             </div>
