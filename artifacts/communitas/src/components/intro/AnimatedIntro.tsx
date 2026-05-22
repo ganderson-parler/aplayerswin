@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import wordmarkUrl from "@/assets/intro-wordmark.png";
+import crestUrl from "@/assets/lns-crest.png";
 
-// Splash math: wordmark is 1100px wide on a 2732px square canvas (40.26%).
-// iOS crops the splash to fill the viewport, so the wordmark renders at the
-// same fraction of the device's smaller dimension. Use vmin to match.
-const WORDMARK_VMIN = 40;
+// Crest is square — 55vmin gives a strong presence centered on screen
+// without crowding the text below it.
+const CREST_VMIN = 55;
 
 interface AnimatedIntroProps {
   onComplete: () => void;
@@ -27,7 +26,7 @@ export default function AnimatedIntro({
   }, [onMounted]);
 
   useEffect(() => {
-    const holdMs = reduceMotion ? 800 : 2200;
+    const holdMs = reduceMotion ? 800 : 2400;
     const t = window.setTimeout(() => setScriptDone(true), holdMs);
     return () => window.clearTimeout(t);
   }, [reduceMotion]);
@@ -51,19 +50,21 @@ export default function AnimatedIntro({
         transition={{ duration: 0.28, ease: "easeOut" }}
         style={overlayStyle}
       >
-        <div style={{ ...glowStyle, opacity: 0.32 }} />
         <div style={stackStyle}>
-          <img src={wordmarkUrl} alt="" style={wordmarkStyle} draggable={false} />
-          <div style={{ ...dividerStyle, opacity: 0.85, transform: "scaleX(1)" }} />
-          <div style={{ ...subtitleStyle, opacity: 0.95 }}>THE BROTHERHOOD</div>
+          <img src={crestUrl} alt="" style={crestStyle} draggable={false} />
+          <div style={{ ...dividerStyle, opacity: 0.7, transform: "scaleX(1)" }} />
+          <div style={{ ...supertitleStyle, opacity: 0.55 }}>LIONS NOT SHEEP</div>
+          <div style={{ ...titleStyle, opacity: 1 }}>THE DEN</div>
         </div>
       </motion.div>
     );
   }
 
-  // Frame 0 matches the static splash (same vignette, glow at resting
-  // intensity, wordmark at same vmin-derived size). Wordmark settles with a
-  // subtle fade+scale; divider and subtitle reveal as separate beats.
+  // Frame 0 is pure black — matches the static native splash exactly.
+  // Beat 1: crest settles in.
+  // Beat 2: divider expands center-out.
+  // Beat 3: "LIONS NOT SHEEP" fades up (subdued).
+  // Beat 4: "THE DEN" fades up (hero).
   return (
     <motion.div
       data-testid="animated-intro"
@@ -73,44 +74,37 @@ export default function AnimatedIntro({
       transition={{ duration: 0.38, ease: "easeOut" }}
       style={overlayStyle}
     >
-      <motion.div
-        initial={{ opacity: 0.32, scale: 0.96 }}
-        animate={{ opacity: [0.32, 0.6, 0.38], scale: [0.96, 1.04, 1] }}
-        transition={{ duration: 1.8, ease: "easeInOut", times: [0, 0.55, 1], delay: 0.1 }}
-        style={{ ...glowStyle, willChange: "opacity, transform" }}
-      />
-
-      <motion.div
-        aria-hidden
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: [0, 0.35, 0], scale: [0.6, 1.25, 1.55] }}
-        transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.55 }}
-        style={ringStyle}
-      />
-
       <div style={stackStyle}>
         <motion.img
-          src={wordmarkUrl}
+          src={crestUrl}
           alt=""
-          initial={{ opacity: 0.92, scale: 0.97 }}
+          initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          style={{ ...wordmarkStyle, willChange: "transform, opacity" }}
+          style={{ ...crestStyle, willChange: "transform, opacity" }}
           draggable={false}
         />
         <motion.div
           initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 0.85 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.6 }}
+          animate={{ scaleX: 1, opacity: 0.7 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.7 }}
           style={{ ...dividerStyle, transformOrigin: "center", willChange: "transform, opacity" }}
         />
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 0.95, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut", delay: 1.05 }}
-          style={{ ...subtitleStyle, willChange: "transform, opacity" }}
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 0.55, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 1.1 }}
+          style={{ ...supertitleStyle, willChange: "transform, opacity" }}
         >
-          THE BROTHERHOOD
+          LIONS NOT SHEEP
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 1.55 }}
+          style={{ ...titleStyle, willChange: "transform, opacity" }}
+        >
+          THE DEN
         </motion.div>
       </div>
     </motion.div>
@@ -121,9 +115,7 @@ const overlayStyle: React.CSSProperties = {
   position: "fixed",
   inset: 0,
   zIndex: 2147483646,
-  backgroundColor: "#111111",
-  backgroundImage:
-    "radial-gradient(ellipse at center, #1f1f1f 0%, #171717 55%, #0a0a0a 100%)",
+  backgroundColor: "#000000",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -131,56 +123,47 @@ const overlayStyle: React.CSSProperties = {
   pointerEvents: "none",
 };
 
-const glowStyle: React.CSSProperties = {
-  position: "absolute",
-  width: "70vmin",
-  height: "70vmin",
-  borderRadius: "50%",
-  background:
-    "radial-gradient(circle, rgba(168,28,28,0.55) 0%, rgba(122,26,26,0.18) 45%, rgba(0,0,0,0) 70%)",
-  filter: "blur(2px)",
-};
-
 const stackStyle: React.CSSProperties = {
   position: "relative",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  gap: "min(2.4vh, 22px)",
+  gap: "min(1.8vh, 16px)",
 };
 
-const wordmarkStyle: React.CSSProperties = {
-  width: `${WORDMARK_VMIN}vmin`,
+const crestStyle: React.CSSProperties = {
+  width: `${CREST_VMIN}vmin`,
   height: "auto",
   userSelect: "none",
   pointerEvents: "none",
-};
-
-const ringStyle: React.CSSProperties = {
-  position: "absolute",
-  width: "70vmin",
-  height: "70vmin",
-  borderRadius: "50%",
-  border: "1px solid rgba(168, 28, 28, 0.5)",
-  boxShadow: "0 0 32px rgba(168, 28, 28, 0.18) inset",
-  pointerEvents: "none",
+  marginBottom: "min(1.5vh, 10px)",
 };
 
 const dividerStyle: React.CSSProperties = {
-  width: `${WORDMARK_VMIN * 0.6}vmin`,
+  width: `${CREST_VMIN * 0.55}vmin`,
   height: 1,
   background:
-    "linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%)",
+    "linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%)",
 };
 
-const subtitleStyle: React.CSSProperties = {
-  color: "#f4f4f5",
-  fontSize: "clamp(11px, 1.9vw, 16px)",
-  fontWeight: 600,
+const supertitleStyle: React.CSSProperties = {
+  color: "#ffffff",
+  fontSize: "clamp(10px, 3vmin, 16px)",
+  fontWeight: 700,
   textTransform: "uppercase",
-  letterSpacing: "0.42em",
-  paddingLeft: "0.42em",
-  fontFamily:
-    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  letterSpacing: "0.5em",
+  paddingLeft: "0.5em",
+  fontFamily: "'Barlow Condensed', sans-serif",
+  userSelect: "none",
+};
+
+const titleStyle: React.CSSProperties = {
+  color: "#ffffff",
+  fontSize: "clamp(26px, 9vmin, 52px)",
+  fontWeight: 700,
+  textTransform: "uppercase",
+  letterSpacing: "0.55em",
+  paddingLeft: "0.55em",
+  fontFamily: "'Barlow Condensed', sans-serif",
   userSelect: "none",
 };

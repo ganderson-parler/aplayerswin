@@ -19,7 +19,7 @@ const brandConfig: BrandConfig = {
   gradientEnd: "hsl(220 14% 11% / 0.30)",
   fontFamily: "'Barlow', sans-serif",
   defaultLogoAsset: "assets/lns-logo-text.png",
-  splashBackgroundColor: "#111111",
+  splashBackgroundColor: "#000000",
 };
 
 export default brandConfig;

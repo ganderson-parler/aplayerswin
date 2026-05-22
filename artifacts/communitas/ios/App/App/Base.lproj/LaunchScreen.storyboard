@@ -19,7 +19,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" red="0.06666666666666667" green="0.06666666666666667" blue="0.06666666666666667" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstAttribute="trailing" secondItem="snD-IY-ifK" secondAttribute="trailing" id="C-trailing"/>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="leading" secondItem="ROOT-VIEW" secondAttribute="leading" id="C-leading"/>
