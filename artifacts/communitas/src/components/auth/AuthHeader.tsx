@@ -38,7 +38,6 @@ export function AuthHeader({ icon, children, className }: AuthHeaderProps) {
         src={logoSrc}
         alt={appName}
         className="h-16 lg:h-12 mb-6 max-w-full object-contain"
-        style={{ filter: "invert(1) brightness(2)" }}
       />
       {icon && <div className="mb-4">{icon}</div>}
       {children}

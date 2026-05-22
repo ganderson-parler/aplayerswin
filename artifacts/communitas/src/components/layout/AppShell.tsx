@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 src={logoSrc}
                 alt={appName}
                 className="h-7"
-                style={{ filter: "invert(1) brightness(2)" }}
+
               />
             </Link>
             <Button
@@ -246,14 +246,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   src={logoSrc}
                   alt={appName}
                   className="h-8 max-w-full"
-                  style={{ filter: "invert(1) brightness(2)" }}
+  
                 />
               ) : (
                 <img
                   src={logoSrc}
                   alt={appName}
                   className="h-5 max-w-full"
-                  style={{ filter: "invert(1) brightness(2)" }}
+  
                 />
               )}
             </Link>
@@ -375,7 +375,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   src={logoSrc}
                   alt={appName}
                   className="h-6"
-                  style={{ filter: "invert(1) brightness(2)" }}
+  
                 />
               )}
             </div>

@@ -427,7 +427,6 @@ export default function AdminSettingsPage() {
                         src={resolveLogoSrc(currentLogoUrl)}
                         alt="Current logo"
                         className="max-h-full max-w-full object-contain"
-                        style={{ filter: "invert(1) brightness(2)" }}
                       />
                     </div>
                     <div className="flex gap-2">

@@ -261,7 +261,6 @@ export default function OnboardingPage() {
           src={logoSrc}
           alt={appName}
           className="h-7 sm:h-8"
-          style={{ filter: "invert(1) brightness(2)" }}
         />
         <button
           type="button"

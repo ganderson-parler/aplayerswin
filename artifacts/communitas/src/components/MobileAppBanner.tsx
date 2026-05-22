@@ -93,7 +93,6 @@ export function MobileAppBanner() {
           src={logoSrc}
           alt={brand.appName}
           className="h-7 w-7 object-contain"
-          style={{ filter: "invert(1) brightness(2)" }}
         />
       </div>
       <div className="min-w-0 flex-1">

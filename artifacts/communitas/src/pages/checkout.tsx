@@ -125,7 +125,7 @@ function HeroSection({ logoSrc, appName }: { logoSrc: string; appName: string })
         src={logoSrc}
         alt={appName}
         className="h-14 md:h-16 mx-auto"
-        style={{ filter: "invert(1) brightness(2)" }}
+
       />
 
       <div className="space-y-3">
@@ -1358,7 +1358,7 @@ export default function CheckoutPage() {
             src={brandSettings.logoSrc}
             alt={brandSettings.appName}
             className="h-10 md:h-12 mx-auto mb-3"
-            style={{ filter: "invert(1) brightness(2)" }}
+    
           />
           <h1 className="text-2xl md:text-3xl font-bold text-foreground font-serif">
             Complete Your Membership
