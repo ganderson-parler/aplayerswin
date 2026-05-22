@@ -1188,6 +1188,21 @@ export default function CheckoutPage() {
   const [loadError, setLoadError] = useState("");
 
   const params = useMemo(() => new URLSearchParams(searchString), [searchString]);
+
+  // True when the active plan (or any plan, before one is selected) has a
+  // non-zero annual price configured. Controls toggle visibility and guards
+  // the ?interval=annual query param.
+  const hasAnnual = useMemo(() => {
+    if (selectedPlan) return (selectedPlan.priceAnnual ?? 0) > 0;
+    return plans.some((p) => (p.priceAnnual ?? 0) > 0);
+  }, [plans, selectedPlan]);
+
+  // If the user selects a plan that has no annual pricing while already on
+  // the annual tab, silently fall back to monthly.
+  useEffect(() => {
+    if (!hasAnnual && interval === "annual") setInterval("monthly");
+  }, [hasAnnual, interval]);
+
   // `?forceIosPaywall=1` makes the page render the iOS App Store
   // paywall variant in any browser. The screenshot capture script
   // (`screenshots-appstore.ts`) sets this so it can produce the still
@@ -1209,15 +1224,24 @@ export default function CheckoutPage() {
         const planParam = params.get("plan");
         const intervalParam = params.get("interval");
 
-        if (intervalParam === "annual") setInterval("annual");
-
+        let resolvedPlan: Plan | null = null;
         if (planParam) {
           const planId = parseInt(planParam);
           const found = data.find((p: Plan) => p.id === planId);
-          if (found) setSelectedPlan(found);
+          if (found) { setSelectedPlan(found); resolvedPlan = found; }
           else setLoadError("Plan not found");
         } else if (data.length === 1) {
           setSelectedPlan(data[0]);
+          resolvedPlan = data[0];
+        }
+
+        // Only honour ?interval=annual when the resolved plan (or any plan
+        // when none is pre-selected) actually has a non-zero annual price.
+        if (intervalParam === "annual") {
+          const annualAvailable = resolvedPlan
+            ? (resolvedPlan.priceAnnual ?? 0) > 0
+            : data.some((p: Plan) => (p.priceAnnual ?? 0) > 0);
+          if (annualAvailable) setInterval("annual");
         }
       } catch {
         setLoadError("Failed to load plans");
@@ -1284,9 +1308,11 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          <div className="flex justify-center mb-8">
-            <IntervalToggle interval={interval} setInterval={setInterval} />
-          </div>
+          {hasAnnual && (
+            <div className="flex justify-center mb-8">
+              <IntervalToggle interval={interval} setInterval={setInterval} />
+            </div>
+          )}
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 max-w-3xl mx-auto">
             {plans.map((plan) => {
@@ -1381,9 +1407,11 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <div className="flex justify-center mb-4">
-          <IntervalToggle interval={interval} setInterval={setInterval} size="sm" />
-        </div>
+        {hasAnnual && (
+          <div className="flex justify-center mb-4">
+            <IntervalToggle interval={interval} setInterval={setInterval} size="sm" />
+          </div>
+        )}
 
         <div className="max-w-md mx-auto mb-6">
           <FoundingMemberBanner />
