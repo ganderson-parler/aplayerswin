@@ -250,7 +250,7 @@ export default function MemberDirectory() {
               ? `We couldn't find anyone matching "${search}". Try a different name or clear filters.`
               : locationFilter
                 ? "Nobody from this area has joined yet. Try a different location or clear the filter."
-                : "Members will appear here as the brotherhood grows."
+                : "Members will appear here as the Den grows."
           }
           action={
             (search || locationFilter) ? (

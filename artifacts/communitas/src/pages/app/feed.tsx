@@ -201,7 +201,7 @@ export default function AppFeed() {
           <EmptyState
             icon={Sparkles}
             title="It's quiet here…"
-            description="Be the first to share something with the brotherhood."
+            description="Be the first to share something with the Den."
           />
         )}
       </div>

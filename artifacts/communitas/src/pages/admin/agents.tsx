@@ -373,7 +373,7 @@ export default function AdminAgentsPage() {
             <EmptyState
               icon={Bot}
               title="No agents created"
-              description="Create an agent from a template to start automating tasks for the brotherhood."
+              description="Create an agent from a template to start automating tasks for the Den."
               action={
                 <Button size="sm" onClick={() => setShowCreateAgent(true)}>
                   <Plus className="w-4 h-4 mr-1" /> New Agent

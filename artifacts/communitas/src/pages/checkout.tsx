@@ -98,7 +98,7 @@ async function confirmCheckoutWithRetry(
 const PLAN_BENEFITS: [string, string][] = [
   ["elite", "Unlock your full potential with VIP access."],
   ["pro", "Accelerate your growth with advanced resources."],
-  ["brotherhood", "Build the foundation. Start your transformation."],
+  ["den", "Build the foundation. Start your transformation."],
 ];
 
 function getPlanBenefit(planName: string): string {
@@ -134,7 +134,7 @@ function HeroSection({ logoSrc, appName }: { logoSrc: string; appName: string })
           <span className="text-primary">Start Leading.</span>
         </h1>
         <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-          Join a brotherhood of men committed to mastering every area of life.
+          Join a Den of men committed to mastering every area of life.
           No excuses. No shortcuts. Just results.
         </p>
       </div>

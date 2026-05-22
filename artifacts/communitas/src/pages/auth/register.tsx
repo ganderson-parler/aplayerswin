@@ -75,7 +75,7 @@ export default function RegisterPage() {
             setAuthToken(res.data.token);
             // Acceptance was already recorded server-side in the same
             // transaction as user creation, so the gate will not prompt.
-            toast({ title: "Welcome to the Brotherhood", description: "Your account has been created successfully." });
+            toast({ title: "Welcome to the Den", description: "Your account has been created successfully." });
             setLocation(res.data.user.role === "admin" ? "/admin" : "/app/profile");
           }
         },
@@ -216,7 +216,7 @@ export default function RegisterPage() {
                         <Link href="/legal/terms" className="text-primary underline">Terms of Use</Link>,{" "}
                         <Link href="/legal/privacy" className="text-primary underline">Privacy Policy</Link>, and{" "}
                         <Link href="/legal/code-of-conduct" className="text-primary underline">Community Code of Conduct</Link>.
-                        I understand the brotherhood has zero tolerance for objectionable content or abusive behavior.
+                        I understand the Den has zero tolerance for objectionable content or abusive behavior.
                       </FormLabel>
                       <FormMessage />
                     </div>

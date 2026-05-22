@@ -31,7 +31,7 @@ const STEP_TITLES = [
 ] as const;
 
 const STEP_HINTS = [
-  "A clear face photo helps the brotherhood recognise you.",
+  "A clear face photo helps the Den recognise you.",
   "City-level only. You choose whether other members can see you on the map.",
   "A few sentences other members will see on your profile.",
 ] as const;
@@ -153,7 +153,7 @@ export default function OnboardingPage() {
     } catch {
       // Intentionally swallowed — see comment above.
     }
-    toast({ title: "You're all set", description: "Welcome to the brotherhood." });
+    toast({ title: "You're all set", description: "Welcome to the Den." });
     setLocation(destination);
   };
 

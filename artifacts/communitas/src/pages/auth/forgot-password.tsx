@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
               Lions lead. Sheep follow. Choose your side.
             </h1>
             <p className="text-lg text-muted-foreground">
-              Join the Brotherhood — a private community for those who refuse to settle, built on accountability, growth, and real connections.
+              Join the Den — a private community for those who refuse to settle, built on accountability, growth, and real connections.
             </p>
           </div>
         </div>

@@ -8,7 +8,7 @@ export const isWeb = platform === "web";
 
 export function getApiBaseUrl(): string {
   if (isNativePlatform) {
-    const url = import.meta.env.VITE_API_URL || "https://members.lionsnotsheepbrotherhood.com";
+    const url = import.meta.env.VITE_API_URL || "https://members.lionsnotsheepden.com";
     return url.endsWith("/") ? url : `${url}/`;
   }
   const base = import.meta.env.BASE_URL || "/";

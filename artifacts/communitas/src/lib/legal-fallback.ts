@@ -25,13 +25,13 @@ export interface LegalDoc {
   publishedAt?: string;
 }
 
-const COC_BODY = `# Lions Not Sheep Brotherhood — Code of Conduct
+const COC_BODY = `# Lions Not Sheep Den — Code of Conduct
 
   ## Our Pact
-  Every member of the Lions Not Sheep Brotherhood agrees to act with honor, integrity, and brotherhood toward all other members. This Code of Conduct is the standard we hold each other to. It is not a suggestion.
+  Every member of the Lions Not Sheep Den agrees to act with honor, integrity, and respect toward all other members. This Code of Conduct is the standard we hold each other to. It is not a suggestion.
 
   ## Zero-Tolerance Policy
-  The following are grounds for immediate, permanent removal from the brotherhood, with no warning:
+  The following are grounds for immediate, permanent removal from the Den, with no warning:
   - Posting or sharing sexually explicit, pornographic, or graphic violent content of any kind.
   - Hate speech or harassment based on race, religion, ethnicity, nationality, sexual orientation, gender, or disability.
   - Threats of violence, doxxing, or stalking of any member or their family.
@@ -57,16 +57,16 @@ const COC_BODY = `# Lions Not Sheep Brotherhood — Code of Conduct
   You can delete your account at any time from Settings → Delete Account. Deletion is held for 7 days so you can change your mind by signing back in. After 7 days, your profile, posts, comments, and direct messages are permanently removed.
 
   ## Support
-  Questions, appeals, or moderation concerns: support@lionsnotsheepbrotherhood.com — we aim to respond within one business day.
+  Questions, appeals, or moderation concerns: support@lionsnotsheepden.com — we aim to respond within one business day.
 
   ## Updates
-  This Code may be updated as we grow. When it changes, every member is asked to re-accept the new version before continuing to use the brotherhood. The current version and date are shown at the top of this page.
+  This Code may be updated as we grow. When it changes, every member is asked to re-accept the new version before continuing to use the Den. The current version and date are shown at the top of this page.
 
-  — The Lions Not Sheep Brotherhood Council`;
+  — The Lions Not Sheep Den Council`;
 
-const TERMS_BODY = `# Lions Not Sheep Brotherhood — Terms of Use
+const TERMS_BODY = `# Lions Not Sheep Den — Terms of Use
 
-By creating an account or using the Lions Not Sheep Brotherhood app, you agree to these Terms of Use. If you do not agree, do not use the service.
+By creating an account or using the Lions Not Sheep Den app, you agree to these Terms of Use. If you do not agree, do not use the service.
 
 **These Terms contain a mandatory arbitration clause and a class-action waiver (Section 10). Read them carefully.**
 
@@ -121,12 +121,12 @@ If any provision of these Terms is found unenforceable, that provision will be e
 ## 15. Entire Agreement & Changes
 These Terms, together with the Privacy Policy and the Code of Conduct, are the entire agreement between you and Lions Not Sheep regarding the service. We may update these Terms from time to time; the "Last updated" date above reflects the most recent change. Your continued use of the service after a change constitutes acceptance of the updated Terms.`;
 
-const PRIVACY_BODY = `# Lions Not Sheep Brotherhood — Privacy Policy
+const PRIVACY_BODY = `# Lions Not Sheep Den — Privacy Policy
 
-Lions Not Sheep, LLC ("Lions Not Sheep," "we," "us," "our") operates the Lions Not Sheep Brotherhood mobile and web app (the "Service"). This Privacy Policy explains what we collect, how we use it, who we share it with, and the rights you have over it. By creating an account or using the Service, you agree to this Policy.
+Lions Not Sheep, LLC ("Lions Not Sheep," "we," "us," "our") operates the Lions Not Sheep Den mobile and web app (the "Service"). This Privacy Policy explains what we collect, how we use it, who we share it with, and the rights you have over it. By creating an account or using the Service, you agree to this Policy.
 
 ## What we collect
-We collect only what we need to run the brotherhood:
+We collect only what we need to run the Den:
 - **Account info** — your email, name, password (hashed, never stored in plain text), and any profile details you choose to add.
 - **Content you create** — posts, comments, direct messages, voice notes, photos, videos, course progress, and reports you submit.
 - **Payment metadata** — Stripe handles your card; we receive a transaction ID and subscription status. We never see or store your card number. App Store and Google Play subscriptions are processed by Apple and Google under their own privacy terms.

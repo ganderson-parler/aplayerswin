@@ -14,7 +14,7 @@ const APPLE_APP_ID: string | null = null;
 
 const APP_STORE_URL = APPLE_APP_ID
   ? `https://apps.apple.com/app/${APPLE_APP_ID}`
-  : "https://apps.apple.com/search?term=lions+not+sheep+brotherhood";
+  : "https://apps.apple.com/search?term=lions+not+sheep+den";
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${BUNDLE_ID_ANDROID}`;
 
 type MobilePlatform = "ios" | "android" | null;

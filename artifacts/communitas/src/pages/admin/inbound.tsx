@@ -232,7 +232,7 @@ export default function AdminInboundPage() {
             <EmptyState
               icon={Key}
               title="No API keys"
-              description="Generate an API key to let external systems push events into the brotherhood."
+              description="Generate an API key to let external systems push events into the Den."
               action={
                 <Button size="sm" onClick={() => setShowCreate(true)}>
                   <Plus className="w-4 h-4 mr-1" /> Generate Key

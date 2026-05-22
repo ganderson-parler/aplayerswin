@@ -86,7 +86,7 @@ export function CodeOfConductGate() {
         <DialogHeader>
           <DialogTitle>Updated Community Code of Conduct</DialogTitle>
           <DialogDescription>
-            Please review and accept the latest community standards to continue using the brotherhood.
+            Please review and accept the latest community standards to continue using the Den.
           </DialogDescription>
         </DialogHeader>
 

@@ -315,7 +315,7 @@ export default function BillingPage() {
                 Update payment to continue
               </h3>
               <p className="text-sm text-muted-foreground">
-                Your subscription is no longer active. Restore your payment method to regain access to the brotherhood, or sign out / delete your account.
+                Your subscription is no longer active. Restore your payment method to regain access to the Den, or sign out / delete your account.
               </p>
             </div>
           </div>

@@ -404,7 +404,7 @@ export default function AdminCoursesPage() {
             <EmptyState
               icon={BookOpen}
               title="No courses yet"
-              description="Build your first course to start teaching the brotherhood."
+              description="Build your first course to start teaching the Den."
               action={
                 <Button onClick={openCreateCourse} className="gap-2">
                   <Plus className="w-4 h-4" /> Create Course

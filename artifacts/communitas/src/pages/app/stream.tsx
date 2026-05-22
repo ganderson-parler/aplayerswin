@@ -1119,7 +1119,7 @@ export default function StreamPage() {
               </h2>
             </div>
             <p className="text-muted-foreground">
-              Go live to connect with the Brotherhood in real-time.
+              Go live to connect with the Den in real-time.
             </p>
             <div className="space-y-3">
               <div className="space-y-1.5">

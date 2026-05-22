@@ -279,7 +279,7 @@ export default function AdminReferralsPage() {
               variant="bare"
               icon={Users}
               title="No referral entries"
-              description="Entries will appear here as members invite others to the brotherhood."
+              description="Entries will appear here as members invite others to the Den."
             />
           ) : (
             <>

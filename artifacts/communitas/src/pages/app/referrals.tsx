@@ -86,7 +86,7 @@ export default function ReferralsPage() {
       <header>
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2">Refer & Earn</h1>
         <p className="text-muted-foreground">
-          Invite others to join the Brotherhood and earn discounts on your subscription.
+          Invite others to join the Den and earn discounts on your subscription.
         </p>
       </header>
 
