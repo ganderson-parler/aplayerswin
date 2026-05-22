@@ -76,6 +76,17 @@ These are the only things that change per community. Everything else stays ident
 | `ADMIN_EMAIL` | Email for the seeded admin account |
 | `ADMIN_PASSWORD` | Password for the seeded admin account |
 | `HMS_WEBHOOK_SECRET` | 100ms webhook secret for this community's room |
+| `APNS_KEY` | APNs auth key — full contents of the `.p8` file from Apple Developer |
+| `APNS_KEY_ID` | 10-character APNs key ID (shown in Apple Developer → Certificates, Identifiers & Profiles → Keys) |
+| `APNS_TEAM_ID` | 10-character Apple Developer Team ID |
+| `APPLE_BUNDLE_ID` | iOS bundle identifier (e.g. `com.lionsnotsheep.den`) — must match Xcode + App Store Connect |
+| `APNS_PRODUCTION` | `true` to route pushes through the APNs production gateway; `false` for sandbox (development builds) |
+| `FIREBASE_SERVICE_ACCOUNT` | Firebase service account JSON (for FCM Android push) — download from Firebase Console → Project Settings → Service Accounts → Generate new private key |
+| `DEFAULT_OBJECT_STORAGE_BUCKET_ID` | Auto-populated by Replit after running `setupObjectStorage()` — do **not** set manually |
+| `PUBLIC_OBJECT_SEARCH_PATHS` | Comma-separated path prefixes served without auth (e.g. `public/`) — set after object storage is provisioned |
+| `PRIVATE_OBJECT_DIR` | Path prefix for private (auth-gated) objects — set after object storage is provisioned |
+
+> **Object storage**: Do not set `DEFAULT_OBJECT_STORAGE_BUCKET_ID`, `PUBLIC_OBJECT_SEARCH_PATHS`, or `PRIVATE_OBJECT_DIR` manually. After the first boot, run `setupObjectStorage()` in the Replit code-execution sandbox — it provisions the GCS bucket and writes the correct values automatically. Setting a placeholder (e.g. `"x"`) will break storage silently.
 
 ### App Settings (set in the admin panel after first boot)
 
@@ -83,6 +94,25 @@ These are the only things that change per community. Everything else stays ident
 - 100ms room ID (create a new room in the 100ms dashboard)
 - Subscription plan names and pricing
 - Feature toggles
+
+### Logo Asset Requirements
+
+The app expects a **white-on-transparent PNG** at `artifacts/communitas/public/assets/lns-logo-text.png`. If your source logo is white text on a black background (common export from design tools), convert it with ImageMagick:
+
+```bash
+magick <source.png> -fuzz 15% -transparent black -trim +repage -resize 800x artifacts/communitas/public/assets/lns-logo-text.png
+```
+
+| Flag | Purpose |
+|------|---------|
+| `-fuzz 15%` | Tolerates near-black anti-aliasing pixels at text edges |
+| `-transparent black` | Removes the black background |
+| `-trim +repage` | Strips transparent border padding so the canvas is tight around the text |
+| `-resize 800x` | Constrains max width; height scales proportionally |
+
+The CSS across the codebase uses `w-full max-w-[180px] h-auto` (sidebars) and `h-7 w-auto` (mobile header) — these are correct **only** when the PNG canvas is tight to the text. A logo with large transparent padding will appear tiny inside those constraints.
+
+> **Do not** add `filter: invert(1) brightness(2)` to logo `<img>` tags. That was a Brotherhood-only workaround for a dark-on-light logo. All instances of that filter have been removed from this repo.
 
 ### What Does NOT Change
 

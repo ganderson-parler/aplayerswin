@@ -1,6 +1,43 @@
-# Changelog — Lions Not Sheep Brotherhood
+# Changelog — Lions Not Sheep Den
 
 All notable changes to this project are documented here. Entries are ordered newest-first.
+
+---
+
+## 2026-05-22 — LNS-Den Fork Setup: Branding, Logo, Object Storage
+
+### Summary
+
+Initial community-specific setup for the LNS-Den fork of the LNS-Brotherhood platform.
+
+**1. Community name** — Set `app_settings.app_name = 'Lions Not Sheep Den'` directly in the database. Cleared stale `logo_url` (null) so the app falls back to the static file asset.
+
+**2. Logo asset pipeline** — The source logo (`lns-logo-text_1779477667055.png`) is white text on a black background. Processed with ImageMagick to produce a white-on-transparent PNG:
+```bash
+magick <src> -fuzz 15% -transparent black -trim +repage -resize 800x <dst>
+```
+- `-fuzz 15%` — tolerates near-black anti-aliasing pixels
+- `-transparent black` — removes the black background
+- `-trim +repage` — removes transparent border padding (800×250 → 800×120 tight crop)
+- `-resize 800x` — constrains max width while preserving aspect ratio
+Output written to `artifacts/communitas/public/assets/lns-logo-text.png`.
+
+**3. CSS filter removal** — Removed `filter: invert(1) brightness(2)` from all 12 logo `<img>` tag occurrences across 7 files (AdminShell, AppShell, AuthHeader, MobileAppBanner, checkout, onboarding, admin/settings). The filter was a Brotherhood workaround for a dark-on-light logo and must not exist in the Den repo where the logo is already white-on-transparent.
+
+**4. Logo sizing** — Switched all sidebar logos from height-based (`h-8`) to width-based sizing (`w-full max-w-[180px] h-auto`) so the logo fills the sidebar real estate proportionally regardless of the trimmed file dimensions. Added `self-start` on the AppShell expanded sidebar logo to prevent flex-col from stretching it to full height. Mobile header uses `h-7 w-auto max-w-[160px]`.
+
+**5. Object storage** — Removed stale placeholder `DEFAULT_OBJECT_STORAGE_BUCKET_ID = "x"` and related secrets. Ran `setupObjectStorage()` to provision a real Replit-managed GCS bucket. API server confirmed `[active] Object Storage` on restart.
+
+### Files Changed
+- `artifacts/communitas/public/assets/lns-logo-text.png` — regenerated from source
+- `artifacts/communitas/src/components/layout/AppShell.tsx` — logo sizing + self-start
+- `artifacts/communitas/src/components/layout/AdminShell.tsx` — logo sizing (desktop + mobile drawer)
+- `artifacts/communitas/src/components/auth/AuthHeader.tsx` — filter removed
+- `artifacts/communitas/src/components/layout/MobileAppBanner.tsx` — filter removed
+- `artifacts/communitas/src/pages/checkout.tsx` — filter removed
+- `artifacts/communitas/src/pages/onboarding.tsx` — filter removed
+- `artifacts/communitas/src/pages/admin/settings.tsx` — filter removed
+- Database: `app_settings.app_name = 'Lions Not Sheep Den'`, `logo_url = NULL`
 
 ---
 
