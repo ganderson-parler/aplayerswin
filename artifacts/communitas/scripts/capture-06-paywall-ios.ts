@@ -63,7 +63,8 @@ async function main(): Promise<void> {
 
   await mkdir(OUT_DIR, { recursive: true });
   const browser = await chromium.launch({
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    executablePath: process.env.REPLIT_PLAYWRIGHT_CHROMIUM_EXECUTABLE || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+    args: ["--no-sandbox"],
   });
   const context = await browser.newContext({
     viewport: CSS_VIEWPORT,
@@ -97,7 +98,7 @@ async function main(): Promise<void> {
   await seeder.close();
 
   const page = await context.newPage();
-  const url = `${WEB_BASE}/checkout?interval=annual&forceIosPaywall=1`;
+  const url = `${WEB_BASE}/checkout?forceIosPaywall=1`;
   console.log(`navigating ${url}`);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
 

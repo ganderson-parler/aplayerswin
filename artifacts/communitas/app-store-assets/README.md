@@ -1,13 +1,12 @@
-# App Store assets — Lions Not Sheep Brotherhood v1.0
+# App Store assets — Lions Not Sheep: The Den v1.0
 
 This directory contains the marketing assets uploaded to App Store Connect for
 the iOS submission.
 
-## `screenshots/` — 6.7"/6.9" iPhone screenshots
+## `screenshots/` — 6.9" iPhone screenshots (1290×2796)
 
-Apple requires one set of screenshots per device-class slot. For v1.0 we
-upload only the 6.9" iPhone slot (1290×2796 portrait); App Store Connect
-scales it down for smaller iPhones automatically.
+Apple requires one set of screenshots per device-class slot. The 6.9" iPhone
+set covers all iPhone sizes — App Store Connect scales it down automatically.
 
 | #  | File              | Route in app          | What reviewers see                                     |
 |----|-------------------|-----------------------|--------------------------------------------------------|
@@ -16,112 +15,118 @@ scales it down for smaller iPhones automatically.
 | 03 | `03-courses.png`  | `/app/courses`        | Courses catalog with multiple enrollable courses.      |
 | 04 | `04-dms.png`      | `/app/messages`       | Direct-message thread with another member.             |
 | 05 | `05-profile.png`  | `/app/profile`        | Member profile page (avatar, bio, intro video upload). |
-| 06 | `06-paywall.png`  | `/checkout`           | Subscription paywall with plan tiers.                  |
+| 06 | `06-paywall.png`  | `/checkout`           | Subscription paywall — monthly plan.                   |
 
-All six PNGs are exactly 1290×2796, sRGB, 8-bit, non-interlaced — the format
-Apple's automated pre-flight check accepts without complaints.
+All six PNGs are exactly 1290×2796, sRGB, 8-bit, non-interlaced.
+
+## `screenshots-ipad/` — iPad Pro 12.9" screenshots (2048×2732)
+
+Apple requires a separate iPad screenshot set when an app is available on iPad.
+Upload these to the **iPad Pro (12.9-inch) Display** slot in App Store Connect.
+
+| #  | File              | Route in app          | Notes                                                  |
+|----|-------------------|-----------------------|--------------------------------------------------------|
+| 01 | `01-feed.png`     | `/app`                | Two-column desktop layout at 1024px CSS width.         |
+| 02 | `02-live.png`     | `/app/past-streams`   | Past Streams page.                                     |
+| 03 | `03-courses.png`  | `/app/courses`        | Courses catalog.                                       |
+| 04 | `04-dms.png`      | `/app/messages`       | Direct-message thread.                                 |
+| 05 | `05-profile.png`  | `/app/profile`        | Member profile.                                        |
+| 06 | `06-paywall.png`  | `/checkout`           | Subscription paywall — monthly plan.                   |
+
+All six PNGs are exactly 2048×2732, sRGB, 8-bit, non-interlaced.
 
 ## `screenshots/06-paywall-ios.png` — IAP product Review Information
 
-This PNG is **not** uploaded as an app-level screenshot. The marketing
-`06-paywall.png` (web Stripe variant) stays in the App Store listing slot;
-this iOS variant belongs in **App Store Connect → My Apps → Lions Not Sheep
-Brotherhood → Subscriptions → (each IAP product) → Review Information →
-Screenshot**.
+This PNG is **not** uploaded as an app-level screenshot. It belongs in
+**App Store Connect → My Apps → Lions Not Sheep: The Den → Subscriptions →
+(each IAP product) → Review Information → Screenshot**.
 
 Apple App Review (Guidelines 3.1.1 + 3.1.2) requires every auto-renewing
 in-app subscription product to ship with a still image of the in-app paywall
 the user sees right before purchase. The image must show:
 
-* The plan name (e.g. *Brotherhood Annual*)
+* The plan name (e.g. *Lions Den Monthly*)
 * The price and billing period
-* The standard auto-renewal disclosure language ("…automatically renews each
-  year at $X unless auto-renew is turned off at least 24 hours before…")
+* The standard auto-renewal disclosure language
 * A **Restore Purchases** button
 * Functional **Terms of Use** and **Privacy Policy** links
 
-The capture script renders the iOS variant of `/checkout` in a desktop
-browser via the `?forceIosPaywall=1` URL escape hatch (see
-`src/pages/checkout.tsx → CheckoutPage`) so we can produce the still without
-needing a Mac + Xcode + provisioned device. The same `screenshots:appstore`
-npm script writes it alongside the other six.
+Upload `06-paywall-ios.png` to the Review Information Screenshot slot for the
+monthly IAP product.
 
-Upload the same `06-paywall-ios.png` to **both** the monthly and the annual
-IAP product Review Information slot — one image satisfies the requirement
-for both since the paywall layout is identical and the price/period swap is
-covered by the prose in App Store Connect.
+## `screenshots-marketing/` — Overlaid iPhone shots (upload-ready)
+
+Same six iPhone shots with a branded header composited on top:
+- Red accent bar + "LIONS NOT SHEEP — THE DEN" label
+- Per-screen headline and subtext (e.g. "Your Den. Your Feed.")
+These are the files to drag into App Store Connect's screenshot slots.
+
+## `screenshots-marketing-ipad/` — Overlaid iPad shots (upload-ready)
+
+Same six iPad shots with the same branded header, scaled to 2048×2732.
 
 ## How to regenerate
 
-The screenshots are produced by a deterministic Playwright script that drives
-the same Vite dev server the iOS WebView ships with, signs in as the
-`smoke-member@lionsnotsheep.test` fixture user, and captures each route at
-exactly 1290×2796 (430×932 CSS px × 3× DPR).
+Both the API server and the web dev server must be running (they normally are
+via the Replit workflows).
 
-Prerequisites — both the API server and the web dev server must be running.
-They normally are via the Replit workflows; if not, start them:
+### Full run (iPhone + iPad + overlays — recommended)
 
 ```bash
-pnpm --filter @workspace/api-server run dev
-pnpm --filter @workspace/communitas run dev
+pnpm --filter @workspace/communitas run screenshots:all
 ```
 
-Then capture:
+This runs all three steps in sequence:
+1. Seeds DB + captures iPhone shots → `screenshots/`
+2. Captures iPad shots (no re-seed) → `screenshots-ipad/`
+3. Composites overlays for both → `screenshots-marketing/` + `screenshots-marketing-ipad/`
+
+### Step by step
 
 ```bash
+# 1. iPhone shots (includes DB seed)
 pnpm --filter @workspace/communitas run screenshots:appstore
+
+# 2. iPad shots (assumes seed already ran)
+pnpm --filter @workspace/communitas run screenshots:appstore:ipad
+
+# 3. Marketing overlays for both
+pnpm --filter @workspace/communitas run screenshots:overlay
+
+# IAP paywall shot only (fast re-capture, no re-seed)
+pnpm --filter @workspace/communitas run screenshots:appstore:paywall-ios
 ```
 
-This npm script does two things in one shot:
+### Viewport details
 
-1. Runs `pnpm --filter @workspace/db run seed:screenshots`, which:
-   - Re-applies the canonical smoke fixture (`seed-smoke-fixtures.ts`),
-     guaranteeing deterministic ids/relations.
-   - Then runs `seed-screenshot-overlay.ts` on top to swap the fixture's
-     internal-only strings (`Smoke Admin`, `Smoke Course`, `Test Plan`, …)
-     for App-Store-safe display copy (`James Carter`, `Foundations of
-     Leadership`, real plan tiers).
-2. Runs `scripts/screenshots-appstore.ts`, which signs in as the smoke
-   member and captures the six PNGs.
+| Slot | CSS viewport | DPR | Physical pixels |
+|---|---|---|---|
+| iPhone 6.9" | 430×932 | 3× | 1290×2796 |
+| iPad Pro 12.9" | 1024×1366 | 2× | 2048×2732 |
 
-The capture script is fully idempotent — re-running overwrites in place. If
-you need to re-shoot only a subset, edit the `PLAN` array at the top of
-`artifacts/communitas/scripts/screenshots-appstore.ts`.
-
-> **Important — running Maestro after taking screenshots:** the overlay
-> renames smoke fixture rows that Maestro's selectors at
-> `artifacts/communitas/maestro/smoke.yaml` look for by literal text. The
-> `cap:smoke:ios` script already re-runs `seed:smoke` before each Maestro
-> flow, so this is automatic — but if you're invoking Maestro by hand, run
+> **Note — running Maestro after screenshots:** the overlay seeds rename
+> smoke fixture rows. The `cap:smoke:ios` script already re-runs `seed:smoke`
+> before each Maestro flow, but if you invoke Maestro by hand, run
 > `ALLOW_SMOKE_SEED=1 NODE_ENV=development pnpm --filter @workspace/db run seed:smoke`
-> first to restore the canonical strings.
+> first to restore canonical strings.
 
-## Known caveats (acceptable for v1.0)
+## Known caveats
 
-- **Smoke member email hidden in capture only.** The profile page renders
-  the demo account email (`smoke-member@lionsnotsheep.test`) at runtime
-  for legitimate use, but the screenshot script injects a CSS rule that
-  hides the specific `<p>` element during capture so reviewers see only
-  the display name + handle. We do not rename `users.email` because login
-  depends on it; the rule is scoped to the exact tailwind class chain
-  used in `profile.tsx` so it does not bleed into other pages.
-- **Past Streams populated by the overlay.** The smoke fixture seeds an
-  *active* session for the home-feed live banner. The screenshot overlay
-  additionally inserts one *finished* `stream_sessions` row (with
-  `recording_url`, `summary_text`, `key_topics`, `action_items`) plus a
-  hidden title-carrier `cards` row, so `/app/past-streams` renders a real
-  recording instead of the empty state.
-- **No status bar / device frame.** App Store Connect overlays its own
-  iPhone bezel and status bar on screenshots, so we render the app's own
-  safe-area padding (which is 0 in a desktop browser) and let Apple's
-  pipeline do the framing.
+- **Smoke member email hidden in capture only.** The profile screenshot hides
+  the `smoke-member@lionsnotsheep.test` email via injected CSS. The `users.email`
+  column is not renamed because login depends on it.
+- **Past Streams populated by the overlay.** The screenshot overlay inserts one
+  finished `stream_sessions` row so `/app/past-streams` renders a real recording.
+- **No status bar / device frame.** App Store Connect overlays its own bezel and
+  status bar; we render with 0 safe-area insets and let Apple's pipeline frame it.
 
 ## Upload checklist for App Store Connect
 
-1. Sign in to https://appstoreconnect.apple.com → My Apps → Lions Not Sheep
-   Brotherhood → 1.0 Prepare for Submission.
-2. Under **App Previews and Screenshots → iPhone 6.9" Display**, drop the six
-   PNGs from this directory in numeric order (01 first, 06 last).
-3. Verify Apple's pre-flight check passes (green checkmarks on each upload).
-4. No other screenshot slots need to be filled for v1.0 — Apple uses the
-   6.9" set for every iPhone size.
+1. Sign in → My Apps → Lions Not Sheep: The Den → 1.0 Prepare for Submission.
+2. **iPhone 6.9" Display** — drop the six PNGs from `screenshots-marketing/` in
+   order (01 first, 06 last).
+3. **iPad Pro (12.9-inch) Display** — drop the six PNGs from
+   `screenshots-marketing-ipad/` in order.
+4. **Subscriptions → (Monthly IAP) → Review Information → Screenshot** — upload
+   `screenshots/06-paywall-ios.png`.
+5. Verify Apple's pre-flight check passes (green checkmarks on each upload).

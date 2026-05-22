@@ -170,7 +170,7 @@ const PLAN: ShotPlan[] = [
   // hatch so we don't need a Mac + provisioned device.
   {
     file: "06-paywall-ios",
-    path: "/checkout?interval=annual&forceIosPaywall=1",
+    path: "/checkout?forceIosPaywall=1",
     // The plan picker renders the heading "Complete Your Membership" only
     // after a plan is chosen, so on first paint we wait for any plan card
     // (h3.font-serif) to appear and then click into it via the prepare

@@ -25,8 +25,10 @@
     "e2e:ui": "playwright test --ui",
     "e2e:install": "playwright install --with-deps chromium",
     "screenshots:appstore": "ALLOW_SMOKE_SEED=1 NODE_ENV=development pnpm --filter @workspace/db run seed:screenshots && tsx scripts/screenshots-appstore.ts",
+    "screenshots:appstore:ipad": "tsx scripts/screenshots-appstore-ipad.ts",
     "screenshots:appstore:paywall-ios": "tsx scripts/capture-06-paywall-ios.ts",
     "screenshots:overlay": "tsx scripts/overlay-appstore-screenshots.ts",
+    "screenshots:all": "pnpm run screenshots:appstore && pnpm run screenshots:appstore:ipad && pnpm run screenshots:overlay",
     "test": "tsx --test src/lib/end-stream-flow.test.ts src/lib/roomkit-safe-area.test.ts"
   },
   "devDependencies": {
