@@ -426,11 +426,11 @@ async function captureOne(page: Page, plan: ShotPlan): Promise<string> {
 
   // Wait for the route's primary content marker.
   try {
-    await page.locator(plan.ready).first().waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(plan.ready).first().waitFor({ state: "visible", timeout: 3_000 });
   } catch {
     // Don't hard-fail — some pages render variants without the ideal
     // selector. Log it and continue so we still capture *something*.
-    console.warn(`     (warn) ready selector "${plan.ready}" not visible within 15s`);
+    console.warn(`     (warn) ready selector "${plan.ready}" not visible within 3s — capturing anyway`);
   }
 
   if (plan.prepare) {

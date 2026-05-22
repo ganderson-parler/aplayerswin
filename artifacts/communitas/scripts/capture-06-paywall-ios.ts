@@ -119,7 +119,10 @@ async function main(): Promise<void> {
   await page
     .locator('[data-testid="button-restore-purchases-checkout"]')
     .first()
-    .waitFor({ state: "visible", timeout: 15_000 });
+    .waitFor({ state: "visible", timeout: 15_000 })
+    .catch(() => {
+      console.warn("     (warn) restore-purchases button not visible within 15s — capturing anyway");
+    });
 
   // Hide the EmailVerificationBanner / toasts as the main script does.
   await page.addStyleTag({
