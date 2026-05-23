@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, and, sql, isNull, isNotNull, lt } from "drizzle-orm";
+import { eq, desc, asc, and, sql, isNull, isNotNull, lt } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   streamSessions, breakoutSessions, cards, topics, users, appSettings,
@@ -2260,7 +2260,10 @@ router.post("/streaming/webhook", async (req, res) => {
     authenticated: true,
   });
 
-  if (type === "beam.recording.success") {
+  // 100ms uses "beam.recording.success" for HLS-beam recordings and
+  // "stream.recording.success" for composite/server-side recordings. Both
+  // carry the same payload shape, so handle them identically.
+  if (type === "beam.recording.success" || type === "stream.recording.success") {
     // 100ms posts the R2 object key in `recording_path` (or `recording_paths[]`)
     // when storage is configured to S3-compatible (R2). Older payloads only
     // include a presigned URL — fall back to that for legacy/unmigrated
@@ -2432,8 +2435,30 @@ router.post("/streaming/webhook", async (req, res) => {
           sessionId: candidates[0].id,
           hmsSessionId: peerJoinHmsSessionId,
         });
+      } else if (candidates.length === 0) {
+        // No active session row exists — the live was started directly from
+        // the 100ms prebuilt or dashboard rather than the Den admin panel.
+        // Auto-create a minimal row so the recording webhook can bind to it.
+        const [adminUser] = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.role, "admin"))
+          .orderBy(asc(users.id))
+          .limit(1);
+        if (adminUser) {
+          const [created] = await db
+            .insert(streamSessions)
+            .values({ startedBy: adminUser.id, hmsSessionId: peerJoinHmsSessionId })
+            .returning({ id: streamSessions.id });
+          console.log("[hms-webhook] auto-created stream_sessions on peer.join (no active row)", {
+            sessionId: created?.id,
+            hmsSessionId: peerJoinHmsSessionId,
+          });
+        } else {
+          console.warn("[hms-webhook] peer.join: no admin user found, cannot auto-create session row");
+        }
       } else {
-        console.log("[hms-webhook] peer.join binding skipped", {
+        console.log("[hms-webhook] peer.join binding skipped (ambiguous)", {
           hmsSessionId: peerJoinHmsSessionId,
           candidateCount: candidates.length,
         });
