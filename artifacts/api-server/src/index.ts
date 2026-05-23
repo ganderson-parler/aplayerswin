@@ -543,6 +543,13 @@ async function main() {
     await syncAdminRoleBadges(logger);
 
     try {
+      const { fixOrphanRecordingSession } = await import("./routes/streaming");
+      await fixOrphanRecordingSession();
+    } catch (err) {
+      logger.warn({ err }, "fixOrphanRecordingSession skipped");
+    }
+
+    try {
       const { ensureContentFilterReady } = await import("./lib/content-filter");
       await ensureContentFilterReady();
       logger.info("Content filter word list loaded from database");

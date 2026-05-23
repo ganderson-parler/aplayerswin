@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, asc, and, sql, isNull, isNotNull, lt } from "drizzle-orm";
+import { eq, desc, and, sql, isNull, isNotNull, lt } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   streamSessions, breakoutSessions, cards, topics, users, appSettings,
@@ -2435,30 +2435,8 @@ router.post("/streaming/webhook", async (req, res) => {
           sessionId: candidates[0].id,
           hmsSessionId: peerJoinHmsSessionId,
         });
-      } else if (candidates.length === 0) {
-        // No active session row exists — the live was started directly from
-        // the 100ms prebuilt or dashboard rather than the Den admin panel.
-        // Auto-create a minimal row so the recording webhook can bind to it.
-        const [adminUser] = await db
-          .select({ id: users.id })
-          .from(users)
-          .where(eq(users.role, "admin"))
-          .orderBy(asc(users.id))
-          .limit(1);
-        if (adminUser) {
-          const [created] = await db
-            .insert(streamSessions)
-            .values({ startedBy: adminUser.id, hmsSessionId: peerJoinHmsSessionId })
-            .returning({ id: streamSessions.id });
-          console.log("[hms-webhook] auto-created stream_sessions on peer.join (no active row)", {
-            sessionId: created?.id,
-            hmsSessionId: peerJoinHmsSessionId,
-          });
-        } else {
-          console.warn("[hms-webhook] peer.join: no admin user found, cannot auto-create session row");
-        }
       } else {
-        console.log("[hms-webhook] peer.join binding skipped (ambiguous)", {
+        console.log("[hms-webhook] peer.join binding skipped", {
           hmsSessionId: peerJoinHmsSessionId,
           candidateCount: candidates.length,
         });
@@ -2537,3 +2515,32 @@ router.post("/streaming/webhook", async (req, res) => {
 });
 
 export default router;
+
+// ONE-TIME DATA FIX — safe to leave in; becomes a no-op after first successful run.
+// Merges orphan session 16 (recording_url, no card_id) into session 15 (card_id, no
+// recording_url). Both rows share the same hms_session_id and were created by the
+// now-removed auto-create-on-guest-peer-join bug.
+export async function fixOrphanRecordingSession(): Promise<void> {
+  try {
+    const [orphan] = await db
+      .select({ id: streamSessions.id, recordingUrl: streamSessions.recordingUrl })
+      .from(streamSessions)
+      .where(and(eq(streamSessions.id, 16), isNull(streamSessions.cardId), isNotNull(streamSessions.recordingUrl)));
+
+    if (!orphan?.recordingUrl) {
+      console.log("[fix-orphan-session] no-op: session 16 not found or already cleaned up");
+      return;
+    }
+
+    await db
+      .update(streamSessions)
+      .set({ recordingUrl: orphan.recordingUrl })
+      .where(and(eq(streamSessions.id, 15), isNull(streamSessions.recordingUrl)));
+
+    await db.delete(streamSessions).where(eq(streamSessions.id, 16));
+
+    console.log("[fix-orphan-session] merged recording_url from session 16 → 15, deleted orphan 16");
+  } catch (err) {
+    console.warn("[fix-orphan-session] non-fatal:", err);
+  }
+}
