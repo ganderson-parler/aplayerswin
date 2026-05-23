@@ -3,6 +3,7 @@ import { useGetMe, useLogout, setAuthTokenGetter, getGetMeQueryKey, type UserWit
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { unregisterPushToken } from "@/hooks/use-push-notifications";
+import { suppressNextBiometricAutoAttempt } from "@/lib/biometric";
 
 interface AuthContextType {
   user: UserWithProfile | null;
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const handleLogout = async () => {
     await unregisterPushToken();
+    suppressNextBiometricAutoAttempt();
     // NOTE: do NOT call deleteBiometricCredentials() here. Logout is the
     // moment the user MOST wants Face ID available on the next sign-in;
     // wiping the keychain entry on every logout was the root cause of the

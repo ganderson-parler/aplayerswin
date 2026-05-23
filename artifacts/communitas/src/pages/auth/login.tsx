@@ -22,6 +22,7 @@ import {
   deleteBiometricCredentials,
   isBiometricEnabled,
   hasBiometricOptedOut,
+  consumeBiometricAutoSuppressed,
   setBiometricOptedOut,
   onBiometricStateChange,
   getCachedBiometricAvailability,
@@ -170,7 +171,7 @@ export default function LoginPage() {
                 description: `Signed in with ${biometryType || biometryLabel}.`,
               });
               recordBiometricLoginOutcome(trigger, "success");
-              setLocation(res.data.user.role === "admin" ? "/admin" : "/app");
+              setLocation("/app");
             }
           },
           onError: async (error: any) => {
@@ -218,10 +219,12 @@ export default function LoginPage() {
     };
   }, []);
 
-  // Auto-attempt biometric login once on mount.
+  // Auto-attempt biometric login once on mount — but not immediately after
+  // a voluntary logout (the user explicitly chose to sign out).
   useEffect(() => {
     if (!isNativePlatform || biometricLoginAttempted) return;
     setBiometricLoginAttempted(true);
+    if (consumeBiometricAutoSuppressed()) return;
     void runBiometricLogin("auto");
   }, [biometricLoginAttempted, runBiometricLogin]);
 
@@ -294,7 +297,7 @@ export default function LoginPage() {
             } else {
               setAuthToken(res.data.token);
               toast({ title: "Verification successful", description: "Successfully logged in." });
-              setLocation(res.data.user.role === "admin" ? "/admin" : "/app");
+              setLocation("/app");
             }
           }
         },

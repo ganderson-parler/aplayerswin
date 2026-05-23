@@ -252,6 +252,30 @@ export function clearBiometricOptedOut(): void {
   notifyBiometricStateChange();
 }
 
+const BIOMETRIC_SUPPRESS_AUTO_KEY = "lns_biometric_suppress_auto";
+
+/** Call during voluntary logout so the login page does not immediately
+ *  re-authenticate the user with Face ID / Touch ID on the next render. */
+export function suppressNextBiometricAutoAttempt(): void {
+  try {
+    sessionStorage.setItem(BIOMETRIC_SUPPRESS_AUTO_KEY, "1");
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Reads and clears the suppress flag in one shot. Returns true if the
+ *  auto-attempt should be skipped this render cycle. */
+export function consumeBiometricAutoSuppressed(): boolean {
+  try {
+    const set = sessionStorage.getItem(BIOMETRIC_SUPPRESS_AUTO_KEY) === "1";
+    sessionStorage.removeItem(BIOMETRIC_SUPPRESS_AUTO_KEY);
+    return set;
+  } catch {
+    return false;
+  }
+}
+
 /** Record an auto-attempt or manual-attempt outcome from login.tsx so the
  * diagnostic dump can show why the silent biometric login flow exited. */
 export function recordBiometricLoginOutcome(
