@@ -5,6 +5,7 @@ import {
   useUpdateAdminMember,
   useUpdateComplimentaryAccess,
   useAdminVerifyMemberEmail,
+  useAdminUpdateMemberEmail,
   useAdminCancelMemberSubscription,
   useAdminResumeMemberSubscription,
   useListRoles,
@@ -38,7 +39,7 @@ import {
   ArrowLeft, Shield, ShieldOff, UserX, UserCheck, Loader2,
   CreditCard, Copy, Check, BookOpen, Users, MessageSquare,
   FileText, Calendar, Clock, ExternalLink, ShieldCheck, Tag,
-  Plus, X, Gift, MailCheck, XCircle, RotateCw,
+  Plus, X, Gift, MailCheck, XCircle, RotateCw, Pencil,
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -76,9 +77,13 @@ export default function AdminMemberDetailPage() {
   const resumeSubMutation = useAdminResumeMemberSubscription();
   const assignRoleMutation = useAssignRole();
   const unassignRoleMutation = useUnassignRole();
+  const updateEmailMutation = useAdminUpdateMemberEmail();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [roleToAssign, setRoleToAssign] = useState<string>("");
   const [confirmCancelSubOpen, setConfirmCancelSubOpen] = useState(false);
+  const [editingEmail, setEditingEmail] = useState(false);
+  const [emailInput, setEmailInput] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const member: AdminMemberDetail | undefined = data?.data;
   const allRoles: Role[] = assertArray<Role>(rolesData?.data, "/admin/roles");
@@ -114,6 +119,28 @@ export default function AdminMemberDetailPage() {
         },
         onError: () => {
           toast({ variant: "destructive", description: "Failed to update role." });
+        },
+      }
+    );
+  };
+
+  const handleUpdateEmail = () => {
+    const trimmed = emailInput.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError("Enter a valid email address");
+      return;
+    }
+    setEmailError(null);
+    updateEmailMutation.mutate(
+      { id: memberId, data: { email: trimmed } },
+      {
+        onSuccess: () => {
+          toast({ description: "Email updated. Address is now unverified — use Verify Email if needed." });
+          setEditingEmail(false);
+          invalidateAllMemberQueries(queryClient, memberId);
+        },
+        onError: (e: any) => {
+          setEmailError(e?.message || "Failed to update email.");
         },
       }
     );
@@ -262,7 +289,39 @@ export default function AdminMemberDetailPage() {
             <div className="flex flex-col sm:flex-row sm:items-start gap-3 justify-between">
               <div>
                 <h1 className="text-2xl font-serif font-bold text-foreground">{displayName}</h1>
-                <p className="text-muted-foreground text-sm mt-0.5">{member.email}</p>
+                {editingEmail ? (
+                  <div className="mt-1 space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="email"
+                        className="h-7 rounded border border-border bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary w-56"
+                        value={emailInput}
+                        onChange={(e) => { setEmailInput(e.target.value); setEmailError(null); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleUpdateEmail(); if (e.key === "Escape") setEditingEmail(false); }}
+                        autoFocus
+                        disabled={updateEmailMutation.isPending}
+                      />
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-green-600 hover:text-green-700" onClick={handleUpdateEmail} disabled={updateEmailMutation.isPending}>
+                        {updateEmailMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground" onClick={() => { setEditingEmail(false); setEmailError(null); }} disabled={updateEmailMutation.isPending}>
+                        <X className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                    {emailError && <p className="text-xs text-destructive">{emailError}</p>}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <p className="text-muted-foreground text-sm">{member.email}</p>
+                    <button
+                      onClick={() => { setEmailInput(member.email); setEmailError(null); setEditingEmail(true); }}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      title="Edit email"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
                 {member.username && (
                   <p className="text-muted-foreground text-xs mt-0.5">@{member.username}</p>
                 )}

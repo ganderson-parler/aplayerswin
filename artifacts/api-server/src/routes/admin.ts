@@ -427,6 +427,35 @@ router.post("/admin/members/:id/verify-email", requireAuth, requireRole("admin")
   });
 });
 
+router.patch("/admin/members/:id/email", requireAuth, requireRole("admin"), async (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+  if (isNaN(userId)) return error(res, "Invalid ID", 400);
+
+  const parsed = z.object({ email: z.string().email() }).safeParse(req.body);
+  if (!parsed.success) return error(res, "Valid email address required", 400);
+
+  const newEmail = parsed.data.email.toLowerCase();
+
+  const [conflict] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, newEmail))
+    .limit(1);
+  if (conflict && conflict.id !== userId) {
+    return error(res, "That email address is already in use by another account", 409);
+  }
+
+  const [user] = await db
+    .update(users)
+    .set({ email: newEmail, emailVerified: false, emailVerificationToken: null, emailVerificationTokenExpiresAt: null })
+    .where(eq(users.id, userId))
+    .returning();
+
+  if (!user) return error(res, "User not found", 404);
+
+  return ok(res, { id: user.id, email: user.email, emailVerified: user.emailVerified });
+});
+
 router.get("/app/settings", async (_req, res) => {
   let [settings] = await db.select().from(appSettings).limit(1);
   if (!settings) {

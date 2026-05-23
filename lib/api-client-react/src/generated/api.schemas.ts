@@ -1277,6 +1277,16 @@ export type AdminVerifyMemberEmail200 = {
   data: AdminVerifyMemberEmail200Data;
 };
 
+export type AdminUpdateMemberEmail200Data = {
+  id: number;
+  email: string;
+  emailVerified: boolean;
+};
+
+export type AdminUpdateMemberEmail200 = {
+  data: AdminUpdateMemberEmail200Data;
+};
+
 export type GetSettings200 = {
   data: AppSettings;
 };

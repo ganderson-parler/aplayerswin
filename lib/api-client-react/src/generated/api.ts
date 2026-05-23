@@ -19,6 +19,7 @@ import type {
 import type {
   AdminCancelMemberSubscription200,
   AdminResumeMemberSubscription200,
+  AdminUpdateMemberEmail200,
   AdminVerifyMemberEmail200,
   AppleIapNotifications200,
   AppleIapNotificationsBody,
@@ -4807,6 +4808,92 @@ export const useAdminVerifyMemberEmail = <
   TContext
 > => {
   return useMutation(getAdminVerifyMemberEmailMutationOptions(options));
+};
+
+export const getAdminUpdateMemberEmailUrl = (id: number) => {
+  return `/api/admin/members/${id}/email`;
+};
+
+export const adminUpdateMemberEmail = async (
+  id: number,
+  data: { email: string },
+  options?: RequestInit,
+): Promise<AdminUpdateMemberEmail200> => {
+  return customFetch<AdminUpdateMemberEmail200>(
+    getAdminUpdateMemberEmailUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...(options?.headers ?? {}) },
+      body: JSON.stringify(data),
+    },
+  );
+};
+
+export const getAdminUpdateMemberEmailMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateMemberEmail>>,
+    TError,
+    { id: number; data: { email: string } },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateMemberEmail>>,
+  TError,
+  { id: number; data: { email: string } },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateMemberEmail"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateMemberEmail>>,
+    { id: number; data: { email: string } }
+  > = (props) => {
+    const { id, data } = props ?? {};
+    return adminUpdateMemberEmail(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateMemberEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateMemberEmail>>
+>;
+
+export type AdminUpdateMemberEmailMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a member's email address (admin only)
+ */
+export const useAdminUpdateMemberEmail = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateMemberEmail>>,
+    TError,
+    { id: number; data: { email: string } },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateMemberEmail>>,
+  TError,
+  { id: number; data: { email: string } },
+  TContext
+> => {
+  return useMutation(getAdminUpdateMemberEmailMutationOptions(options));
 };
 
 /**
