@@ -116,7 +116,7 @@ function AuthRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (user) {
-    return <Redirect to={user.role === "admin" ? "/admin" : "/app"} />;
+    return <Redirect to="/app" />;
   }
 
   return <>{children}</>;

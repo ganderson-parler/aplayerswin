@@ -78,7 +78,7 @@ export default function LoginPage() {
     role: string,
     credentials?: { email: string; password: string }
   ) => {
-    const redirect = role === "admin" ? "/admin" : "/app";
+    const redirect = "/app";
 
     // Sign the user in immediately so they never get stuck staring at a
     // dialog if biometric enrollment fails.
