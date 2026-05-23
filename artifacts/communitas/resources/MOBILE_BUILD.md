@@ -226,6 +226,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 5     | 2026-05-23 | TODO: describe this build                                             |
 | 1.0       | 4     | 2026-05-23 | Biometric auto-login suppressed after voluntary logout; admin redirect cleanup; image cropping fixes. |
 | 1.0       | 3     | 2026-05-23 | TODO: describe this build                                             |
 | 1.0       | 2     | 2026-05-23 | TODO: describe this build                                             |
