@@ -129,7 +129,7 @@ export function AvatarUploader({
   const handleNativePick = useCallback(async () => {
     if (state === "uploading" || state === "cropping") return;
     try {
-      const result = await pickNativePhoto({ allowEditing: true });
+      const result = await pickNativePhoto({ allowEditing: false });
       if (!result) return;
 
       const maxBytes = MAX_SIZE_MB * 1024 * 1024;
@@ -146,7 +146,9 @@ export function AvatarUploader({
         return;
       }
 
-      handleUpload(result.file, result.file.name);
+      setSelectedFileName(result.file.name);
+      setCropImageSrc(URL.createObjectURL(result.file));
+      setState("cropping");
     } catch (err) {
       if (err instanceof PermissionDeniedError) {
         setErrorMsg(err.message);
@@ -155,7 +157,7 @@ export function AvatarUploader({
       }
       setState("error");
     }
-  }, [state, handleUpload]);
+  }, [state]);
 
   const handleAvatarClick = useCallback(() => {
     if (state === "uploading" || state === "cropping") return;
