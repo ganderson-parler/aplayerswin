@@ -73,11 +73,18 @@ Members join The Den, subscribe, consume content (feed, courses, live streams), 
 
 Follow this exact sequence every time. Do not deviate.
 
-### 1. Code is ready in Replit → push to GitHub
+### 1. Code is ready in Replit → verify push landed on GitHub
 
 ```bash
-# In Replit shell
+# In Replit shell — Replit auto-commits but does NOT always auto-push.
+# Always verify manually:
 git push origin main
+
+# If rejected (non-fast-forward), Mac has unpushed commits — do Step 5 first,
+# then come back and pull+push here:
+#   git fetch origin main
+#   git merge origin/main -m "merge: sync"
+#   git push origin main
 ```
 
 ### 2. Mac pulls and runs the release script
@@ -85,7 +92,7 @@ git push origin main
 ```bash
 cd ~/lns-den
 git pull origin main
-pnpm install   # picks up any lockfile changes
+pnpm install --force   # --force ensures postinstall runs and fixes native binaries
 pnpm --filter @workspace/communitas run cap:release:ios
 ```
 
