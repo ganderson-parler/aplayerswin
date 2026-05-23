@@ -226,17 +226,10 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 4     | 2026-05-23 | Biometric auto-login suppressed after voluntary logout; admin redirect cleanup; image cropping fixes. |
 | 1.0       | 3     | 2026-05-23 | TODO: describe this build                                             |
 | 1.0       | 2     | 2026-05-23 | TODO: describe this build                                             |
-| 1.0       | 105   | 2026-05-08 | TODO: describe this build                                             |
-| 1.0       | 104   | 2026-05-08 | TODO: describe this build                                             |
-| 1.0       | 103   | 2026-05-08 | Video composer preview, upload progress bars, touch-aware player controls. |
-| 1.0       | 102   | 2026-05-08 | Video loading shimmer; buffering spinner; native video error toast.   |
-
-| 1.0       | 101   | 2026-05-07 | TODO: describe this build                                             |
-| 1.0       | 46    | 2026-05-03 | TODO: describe this build                                             |
-| 1.0       | 43    | 2026-04-30 | Initial App Store Connect upload.                                     |
-| 1.0       | 44    | 2026-05-01 | Re-archive so App Store Connect picks up the new App Icon (task 254). |
+| 1.0       | 1     | 2026-05-23 | Initial App Store Connect upload (Den — fresh build sequence).        |
 
 To bump, run the one-command script:
 
