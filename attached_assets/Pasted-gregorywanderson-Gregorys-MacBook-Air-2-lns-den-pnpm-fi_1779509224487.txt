@@ -1,0 +1,90 @@
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % pnpm --filter @workspace/communitas run cap:release:ios
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+    git ok — branch 'main' is in sync with origin
+==> bumping iOS build number
+
+> @workspace/communitas@0.0.0 cap:bump:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> tsx scripts/bump-ios-build.ts
+
+bump-ios-build: CURRENT_PROJECT_VERSION 2 -> 3
+bump-ios-build: prepended row to MOBILE_BUILD.md (2026-05-23)
+
+Next steps (on your Mac):
+  1. Edit the new row in artifacts/communitas/resources/MOBILE_BUILD.md
+     and replace 'TODO: describe this build' with a real note.
+  2. VITE_API_URL=https://den.lionsnotsheepden.com \
+       pnpm --filter @workspace/communitas run cap:sync
+  3. pnpm --filter @workspace/communitas exec cap open ios
+  4. In Xcode: select 'Any iOS Device (arm64)' -> Product -> Archive
+  5. Distribute App -> App Store Connect -> Upload
+==> syncing web bundle to native (VITE_API_URL=https://members.lionsnotsheepbrotherhood.com)
+
+> @workspace/communitas@0.0.0 cap:sync /Users/gregorywanderson/lns-den/artifacts/communitas
+> pnpm run build:mobile && npx cap sync
+
+
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/lns-den/artifacts/communitas
+> VITE_API_URL="${VITE_API_URL:-https://den.lionsnotsheepden.com}" VITE_COMMIT_SHA="$(git rev-parse HEAD 2>/dev/null || echo dev)" BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+failed to load config from /Users/gregorywanderson/lns-den/artifacts/communitas/vite.config.ts
+error during build:
+Error: Cannot find module '../lightningcss.darwin-arm64.node'
+Require stack:
+- /Users/gregorywanderson/lns-den/node_modules/.pnpm/lightningcss@1.32.0/node_modules/lightningcss/node/index.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Module.require (node:internal/modules/cjs/loader:1463:12)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (/Users/gregorywanderson/lns-den/node_modules/.pnpm/lightningcss@1.32.0/node_modules/lightningcss/node/index.js:20:12)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % git pull origin main
+pnpm install
+pnpm --filter @workspace/communitas run cap:release:ios
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 21ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.1, bcrypt@6.0.0,                │
+│   core-js@3.49.0, ffmpeg-static@5.3.0, protobufjs@7.6.0, sharp@0.32.6,       │
+│   sharp@0.33.5.                                                              │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 939ms using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: You have uncommitted changes in the working tree:
+    artifacts/communitas/ios/App/App.xcodeproj/project.pbxproj
+    artifacts/communitas/resources/MOBILE_BUILD.md
+
+  Commit and push them first, then re-run this script.
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 
