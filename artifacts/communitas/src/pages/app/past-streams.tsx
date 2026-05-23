@@ -494,6 +494,7 @@ export default function PastStreamsPage() {
                         <video
                           key={`video-${item.id}`}
                           controls
+                          controlsList="nodownload"
                           autoPlay
                           playsInline
                           preload="metadata"
