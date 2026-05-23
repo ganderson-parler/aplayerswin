@@ -1,0 +1,79 @@
+~/workspace$ git pull --rebase origin main
+git push origin main
+From https://github.com/ganderson-parler/lns-den
+ * branch            main       -> FETCH_HEAD
+Auto-merging .npmrc
+CONFLICT (add/add): Merge conflict in .npmrc
+Auto-merging .replit
+CONFLICT (add/add): Merge conflict in .replit
+Auto-merging artifacts/api-server/.replit-artifact/artifact.toml
+CONFLICT (add/add): Merge conflict in artifacts/api-server/.replit-artifact/artifact.toml
+Auto-merging artifacts/api-server/build.mjs
+CONFLICT (add/add): Merge conflict in artifacts/api-server/build.mjs
+Auto-merging artifacts/api-server/package.json
+CONFLICT (add/add): Merge conflict in artifacts/api-server/package.json
+Auto-merging artifacts/api-server/src/app.ts
+CONFLICT (add/add): Merge conflict in artifacts/api-server/src/app.ts
+Auto-merging artifacts/api-server/src/index.ts
+CONFLICT (add/add): Merge conflict in artifacts/api-server/src/index.ts
+Auto-merging artifacts/api-server/src/routes/index.ts
+CONFLICT (add/add): Merge conflict in artifacts/api-server/src/routes/index.ts
+Auto-merging artifacts/api-server/tsconfig.json
+CONFLICT (add/add): Merge conflict in artifacts/api-server/tsconfig.json
+Auto-merging artifacts/mockup-sandbox/.replit-artifact/artifact.toml
+CONFLICT (add/add): Merge conflict in artifacts/mockup-sandbox/.replit-artifact/artifact.toml
+Auto-merging artifacts/mockup-sandbox/package.json
+CONFLICT (add/add): Merge conflict in artifacts/mockup-sandbox/package.json
+Auto-merging artifacts/mockup-sandbox/vite.config.ts
+CONFLICT (add/add): Merge conflict in artifacts/mockup-sandbox/vite.config.ts
+Auto-merging lib/api-client-react/src/custom-fetch.ts
+CONFLICT (add/add): Merge conflict in lib/api-client-react/src/custom-fetch.ts
+Auto-merging lib/api-client-react/src/generated/api.schemas.ts
+CONFLICT (add/add): Merge conflict in lib/api-client-react/src/generated/api.schemas.ts
+Auto-merging lib/api-client-react/src/generated/api.ts
+CONFLICT (add/add): Merge conflict in lib/api-client-react/src/generated/api.ts
+Auto-merging lib/api-client-react/src/index.ts
+CONFLICT (add/add): Merge conflict in lib/api-client-react/src/index.ts
+Auto-merging lib/api-spec/openapi.yaml
+CONFLICT (add/add): Merge conflict in lib/api-spec/openapi.yaml
+Auto-merging lib/api-spec/package.json
+CONFLICT (add/add): Merge conflict in lib/api-spec/package.json
+Auto-merging lib/api-zod/src/generated/api.ts
+CONFLICT (add/add): Merge conflict in lib/api-zod/src/generated/api.ts
+Auto-merging lib/api-zod/src/generated/types/healthStatus.ts
+CONFLICT (add/add): Merge conflict in lib/api-zod/src/generated/types/healthStatus.ts
+Auto-merging lib/api-zod/src/generated/types/index.ts
+CONFLICT (add/add): Merge conflict in lib/api-zod/src/generated/types/index.ts
+Auto-merging lib/api-zod/src/index.ts
+CONFLICT (add/add): Merge conflict in lib/api-zod/src/index.ts
+Auto-merging lib/db/package.json
+CONFLICT (add/add): Merge conflict in lib/db/package.json
+Auto-merging lib/db/src/schema/index.ts
+CONFLICT (add/add): Merge conflict in lib/db/src/schema/index.ts
+Auto-merging package.json
+CONFLICT (add/add): Merge conflict in package.json
+Auto-merging pnpm-lock.yaml
+CONFLICT (add/add): Merge conflict in pnpm-lock.yaml
+Auto-merging pnpm-workspace.yaml
+CONFLICT (add/add): Merge conflict in pnpm-workspace.yaml
+Auto-merging replit.md
+CONFLICT (add/add): Merge conflict in replit.md
+Auto-merging scripts/post-merge.sh
+CONFLICT (add/add): Merge conflict in scripts/post-merge.sh
+Auto-merging tsconfig.json
+CONFLICT (add/add): Merge conflict in tsconfig.json
+error: could not apply 1de22a6... Initial commit
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply 1de22a6... # Initial commit
+To https://github.com/ganderson-parler/lns-den
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/ganderson-parler/lns-den'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+~/workspace$ 

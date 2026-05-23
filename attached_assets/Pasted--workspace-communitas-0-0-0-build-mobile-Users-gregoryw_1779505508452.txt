@@ -1,0 +1,24 @@
+@workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/lns-den/artifacts/communitas
+> VITE_API_URL="${VITE_API_URL:-https://den.lionsnotsheepden.com}" VITE_COMMIT_SHA="$(git rev-parse HEAD 2>/dev/null || echo dev)" BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+(node:18324) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+vite v7.3.3 building client environment for production...
+✓ 2 modules transformed.
+✗ Build failed in 33ms
+error during build:
+Source phase import "vite/modulepreload-polyfill" in "index.html" must be external. Source phase imports are only supported for external modules. Use the "external" option to mark this module as external.
+    at getRollupError (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/parseAst.js:406:41)
+    at error (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/parseAst.js:402:42)
+    at file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:22017:24
+    at async Promise.all (index 0)
+    at async ModuleLoader.fetchStaticDependencies (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:22015:34)
+    at async Promise.all (index 0)
+    at async ModuleLoader.fetchModuleDependencies (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:21988:9)
+    at async ModuleLoader.fetchModule (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:21976:13)
+    at async Promise.all (index 0)
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:sync: `pnpm run build:mobile && npx cap sync`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 
