@@ -113,6 +113,17 @@ In Xcode:
 3. Confirm build number incremented
 4. Product → Archive → Distribute App → App Store Connect → Upload
 
+### App Store Connect — App Icon (manual upload required)
+
+Apple requires the 1024×1024 icon to be uploaded separately in App Store Connect under **App Information → App Icon**. It must be a PNG with no alpha channel and no rounded corners (Apple applies rounding itself).
+
+Source file (already sized correctly):
+```
+artifacts/communitas/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+```
+
+Pull this file from the repo after any `cap:release:ios` run and upload it to App Store Connect before submitting for review.
+
 ### 4. After Archive — push pbxproj back to GitHub
 
 ```bash
