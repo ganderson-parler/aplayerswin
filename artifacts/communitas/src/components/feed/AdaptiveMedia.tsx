@@ -244,7 +244,7 @@ function AdaptiveImage({
           crossOrigin="anonymous"
           onLoad={handleLoad}
           onError={onError}
-          className={`absolute inset-0 w-full h-full ${isPortrait ? "object-contain" : "object-cover"}`}
+          className="absolute inset-0 w-full h-full object-contain"
         />
       </div>
     </ImageLightbox>

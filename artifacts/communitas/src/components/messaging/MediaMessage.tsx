@@ -58,7 +58,7 @@ export function MediaMessage({ type, mediaUrl, content, shareRef, senderName }: 
           <img
             src={mediaUrl}
             alt={content || "Shared image"}
-            className="max-w-[280px] max-h-[300px] rounded-lg object-cover"
+            className="max-w-[280px] w-full h-auto rounded-lg block"
             loading="lazy"
           />
         </ImageLightbox>
