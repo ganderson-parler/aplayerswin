@@ -803,49 +803,69 @@ function NativeCheckoutForm({
         throw new Error("No offer available for this product.");
       }
 
-      const verifyHandler = async (receipt: any) => {
-        const txn = receipt.transactions?.[0];
-        if (!txn) return;
-
-        if (effectiveIsIOS) {
-          const txId = txn.transactionId || txn.nativePurchase?.transactionIdentifier;
-          if (!txId) throw new Error("No transaction ID available from App Store.");
-          await billingApi.verifyAppleIap({ transactionId: txId, productId });
-        } else {
-          const token = txn.purchaseToken || txn.nativePurchase?.purchaseToken;
-          if (!token) throw new Error("No purchase token available from Google Play.");
-          await billingApi.verifyGoogleIap({
-            purchaseToken: token,
-            productId,
-            orderId: txn.nativePurchase?.orderId,
-          });
-        }
-
-        await store.finish(receipt);
-      };
-
-      store.when().approved(verifyHandler);
+      toast({ description: "Opening App Store checkout…" });
 
       await new Promise<void>((resolve, reject) => {
-        const cleanup = () => {
-          store.off(verifyHandler);
+        const verifyHandler = async (receipt: any) => {
+          const txn = receipt.transactions?.[0];
+          if (!txn) return;
+          try {
+            if (effectiveIsIOS) {
+              const txId = txn.transactionId || txn.nativePurchase?.transactionIdentifier;
+              if (!txId) throw new Error("No transaction ID available from App Store.");
+              await billingApi.verifyAppleIap({ transactionId: txId, productId });
+            } else {
+              const token = txn.purchaseToken || txn.nativePurchase?.purchaseToken;
+              if (!token) throw new Error("No purchase token available from Google Play.");
+              await billingApi.verifyGoogleIap({
+                purchaseToken: token,
+                productId,
+                orderId: txn.nativePurchase?.orderId,
+              });
+            }
+            await store.finish(receipt);
+          } catch (verifyErr: any) {
+            reject(verifyErr);
+          }
         };
 
-        store.when()
-          .finished(() => { cleanup(); resolve(); })
-          .cancelled(() => { cleanup(); reject(new Error("Purchase was cancelled.")); });
+        const finishedHandler = () => {
+          store.off(verifyHandler);
+          store.off(finishedHandler);
+          store.off(cancelledHandler);
+          resolve();
+        };
 
-        store.order(offer).then(
-          (err: any) => { if (err) { cleanup(); reject(new Error(err.message || "Purchase failed")); } }
-        );
+        const cancelledHandler = () => {
+          store.off(verifyHandler);
+          store.off(finishedHandler);
+          store.off(cancelledHandler);
+          reject(new Error("Purchase cancelled."));
+        };
+
+        store.when().approved(verifyHandler);
+        store.when().finished(finishedHandler);
+        store.when().cancelled(cancelledHandler);
+
+        store.order(offer).then((err: any) => {
+          if (err) {
+            store.off(verifyHandler);
+            store.off(finishedHandler);
+            store.off(cancelledHandler);
+            reject(new Error(err.message || String(err.code) || "Purchase failed"));
+          }
+        });
       });
 
       setLocation("/onboarding");
     } catch (err: any) {
-      if (err.message?.includes("cancelled")) {
+      const msg: string = err?.message || "Something went wrong";
+      if (msg.toLowerCase().includes("cancel")) {
+        toast({ description: "Purchase cancelled — tap Subscribe to try again." });
         setErrorMsg("");
       } else {
-        setErrorMsg(err.message || "Something went wrong");
+        setErrorMsg(msg);
+        toast({ variant: "destructive", description: msg });
       }
     } finally {
       setSubmitting(false);
