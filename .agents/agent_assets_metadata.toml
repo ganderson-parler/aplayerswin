@@ -6,3 +6,9 @@ id = "xNA-sPUHUd40ZpEcrHXsi"
 uri = "file://artifacts/communitas/public/assets/lns-logo-text.png"
 type = "image"
 title = "LNS Den Logo — white on transparent (fixed)"
+
+[[outputs]]
+id = "yhJndcQh7iGTclb2_JKdV"
+uri = "file://attached_assets/Den_Checkout_640x920.png"
+type = "image"
+title = "IAP Review Screenshot (640×920)"
