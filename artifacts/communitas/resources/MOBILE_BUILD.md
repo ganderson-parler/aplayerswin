@@ -226,6 +226,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 2     | 2026-05-23 | TODO: describe this build                                             |
 | 1.0       | 105   | 2026-05-08 | TODO: describe this build                                             |
 | 1.0       | 104   | 2026-05-08 | TODO: describe this build                                             |
 | 1.0       | 103   | 2026-05-08 | Video composer preview, upload progress bars, touch-aware player controls. |
