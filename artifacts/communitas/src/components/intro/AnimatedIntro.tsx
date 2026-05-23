@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import crestUrl from "@/assets/lns-crest.png";
-
-// Crest is square — 55vmin gives a strong presence centered on screen
-// without crowding the text below it.
-const CREST_VMIN = 55;
 
 interface AnimatedIntroProps {
   onComplete: () => void;
@@ -26,7 +21,7 @@ export default function AnimatedIntro({
   }, [onMounted]);
 
   useEffect(() => {
-    const holdMs = reduceMotion ? 800 : 2400;
+    const holdMs = reduceMotion ? 800 : 2200;
     const t = window.setTimeout(() => setScriptDone(true), holdMs);
     return () => window.clearTimeout(t);
   }, [reduceMotion]);
@@ -39,7 +34,7 @@ export default function AnimatedIntro({
     return () => window.clearTimeout(t);
   }, [scriptDone, holdForReadiness, reduceMotion, onComplete]);
 
-  // Reduced motion: render final composition; only cross-fade overlay on exit.
+  // Reduced motion: render final composition; only cross-fade on exit.
   if (reduceMotion) {
     return (
       <motion.div
@@ -51,7 +46,6 @@ export default function AnimatedIntro({
         style={overlayStyle}
       >
         <div style={stackStyle}>
-          <img src={crestUrl} alt="" style={crestStyle} draggable={false} />
           <div style={{ ...dividerStyle, opacity: 0.7, transform: "scaleX(1)" }} />
           <div style={{ ...supertitleStyle, opacity: 0.55 }}>LIONS NOT SHEEP</div>
           <div style={{ ...titleStyle, opacity: 1 }}>THE DEN</div>
@@ -60,11 +54,10 @@ export default function AnimatedIntro({
     );
   }
 
-  // Frame 0 is pure black — matches the static native splash exactly.
-  // Beat 1: crest settles in.
-  // Beat 2: divider expands center-out.
-  // Beat 3: "LIONS NOT SHEEP" fades up (subdued).
-  // Beat 4: "THE DEN" fades up (hero).
+  // Frame 0: pure black — matches the static native splash exactly.
+  // Beat 1: divider expands center-out.
+  // Beat 2: "LIONS NOT SHEEP" fades up (subdued).
+  // Beat 3: "THE DEN" fades up (hero).
   return (
     <motion.div
       data-testid="animated-intro"
@@ -75,25 +68,16 @@ export default function AnimatedIntro({
       style={overlayStyle}
     >
       <div style={stackStyle}>
-        <motion.img
-          src={crestUrl}
-          alt=""
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          style={{ ...crestStyle, willChange: "transform, opacity" }}
-          draggable={false}
-        />
         <motion.div
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 0.7 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.7 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
           style={{ ...dividerStyle, transformOrigin: "center", willChange: "transform, opacity" }}
         />
         <motion.div
           initial={{ opacity: 0, y: 5 }}
           animate={{ opacity: 0.55, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut", delay: 1.1 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 0.6 }}
           style={{ ...supertitleStyle, willChange: "transform, opacity" }}
         >
           LIONS NOT SHEEP
@@ -101,7 +85,7 @@ export default function AnimatedIntro({
         <motion.div
           initial={{ opacity: 0, y: 5 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut", delay: 1.55 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 1.05 }}
           style={{ ...titleStyle, willChange: "transform, opacity" }}
         >
           THE DEN
@@ -131,16 +115,8 @@ const stackStyle: React.CSSProperties = {
   gap: "min(1.8vh, 16px)",
 };
 
-const crestStyle: React.CSSProperties = {
-  width: `${CREST_VMIN}vmin`,
-  height: "auto",
-  userSelect: "none",
-  pointerEvents: "none",
-  marginBottom: "min(1.5vh, 10px)",
-};
-
 const dividerStyle: React.CSSProperties = {
-  width: `${CREST_VMIN * 0.55}vmin`,
+  width: "clamp(120px, 30vmin, 260px)",
   height: 1,
   background:
     "linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%)",
