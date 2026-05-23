@@ -110,7 +110,7 @@
   },
   "dependencies": {
     "@100mslive/react-sdk": "0.11.2",
-    "@100mslive/roomkit-react": "^0.4.2",
+    "@100mslive/roomkit-react": "0.4.2",
     "@capacitor-community/keep-awake": "^6.0.0",
     "@capacitor-community/photoviewer": "^8.0.0",
     "@capacitor/android": "^8.3.1",

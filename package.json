@@ -18,6 +18,9 @@
     "overrides": {
       "sharp": "^0.33.5"
     },
+    "patchedDependencies": {
+      "@100mslive/roomkit-react@0.4.2": "patches/@100mslive__roomkit-react@0.4.2.patch"
+    },
     "packageExtensions": {
       "lightningcss": {
         "optionalDependencies": {

@@ -147,6 +147,29 @@ If both sides changed the build number (e.g., a manual Xcode bump and a Replit b
 
 ---
 
+## 100ms iOS notch fix is a pnpm patch
+
+Every sub-page of the 100ms prebuilt UI (Chat, Participants, Virtual Background, Polls Create, Polls List, Room Details) renders inside internal Stitches-styled components (`Wrapper3` and `Container3`) that have no `env(safe-area-inset-top)` padding by default. On iPhones with a Dynamic Island or notch the sub-page header clips behind the status bar.
+
+The fix is a pnpm patch on `@100mslive/roomkit-react@0.4.2` at `patches/@100mslive__roomkit-react@0.4.2.patch`. It makes four edits to both `dist/index.js` and `dist/index.cjs.js`:
+
+| Edit | Component | What it fixes |
+|------|-----------|---------------|
+| 1 | `Wrapper3` `@lg` | `paddingTop: "calc($10 + env(safe-area-inset-top))"` — Chat / Participants / Room Details header |
+| 2 | `Wrapper3` `@md` | `paddingTop: "calc($6 + env(safe-area-inset-top))"` — same pane at medium breakpoint |
+| 3 | `Container3` | `paddingTop: "env(safe-area-inset-top)"` — Polls create inner pane |
+| 4 | VB `SidePaneComponent` inline css | Re-declares `paddingTop` **after** the `p:` shorthand so Stitches doesn't wipe the fix out on the Virtual Backgrounds sub-page |
+
+Edit #4 is critical — three TestFlight builds shipped with it missing before it was caught.
+
+**The patch is wired into root `package.json` under `pnpm.patchedDependencies`** and applied automatically on every `pnpm install`. The version is pinned to exactly `0.4.2` in `artifacts/communitas/package.json` (no caret) — the patch targets compiled dist line numbers that will not match any other version.
+
+**Regression guard:** `artifacts/communitas/src/lib/roomkit-safe-area.test.ts` checks all four edits are present in the installed dist. Run with `pnpm --filter @workspace/communitas run test`. If the patch ever drops (e.g. after a bad merge), this test fails before a broken bundle can ship.
+
+**Never bump `@100mslive/roomkit-react` past `0.4.2`** without first verifying the patch still applies and all tests pass.
+
+---
+
 ## Gotchas
 
 - **`VITE_API_URL` must be set for every mobile build** — it's baked into the JS bundle at build time. Default is `https://den.lionsnotsheepden.com`. Missing it silently points the app at the wrong host.

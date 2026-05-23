@@ -1,0 +1,42 @@
+The patch file alone is NOT enough — there are 3 things needed
+What the patch actually does
+It modifies the compiled dist files inside the @100mslive/roomkit-react npm package directly (both dist/index.js and dist/index.cjs.js) to add env(safe-area-inset-top) padding to three internal components:
+
+Component	What it fixes
+Wrapper3 @lg	Chat / Participants / Room Details side pane header clipping under notch
+Wrapper3 @md	Same pane at medium breakpoint
+Container3	Polls "create poll" inner pane clipping
+VB override	Virtual Backgrounds pane — re-declares paddingTop after the p: shorthand so Stitches doesn't wipe the fix out
+That last one (VB override) is critical — three TestFlight builds shipped with it missing.
+
+The 3 things the other agent needs
+1. The patch file — copy patches/@100mslive__roomkit-react@0.4.2.patch to the same path in the Den repo.
+
+2. Wire it in package.json — the root package.json must have this pnpm section or the patch is never applied when someone runs pnpm install:
+
+"pnpm": {
+  "patchedDependencies": {
+    "@100mslive/roomkit-react@0.4.2": "patches/@100mslive__roomkit-react@0.4.2.patch"
+  }
+}
+
+3. Run pnpm install — pnpm reads the patchedDependencies block at install time and applies the patch to the resolved package. Without this step the patch file exists in the repo but does nothing.
+
+Critical version dependency
+The patch targets exactly @100mslive/roomkit-react@0.4.2. It patches compiled dist output — line numbers must match exactly. If the Den app uses a different version, the patch will fail to apply and pnpm install will throw an error. Confirm the Den repo uses ^0.4.2 (which resolves to 0.4.2) before trying.
+
+Bonus: verification tools (worth copying too)
+We also have two things that catch regressions if someone ever bumps the package past 0.4.2:
+
+scripts/verify-roomkit-patch.sh — a shell script that inspects the installed dist files and confirms all 4 safe-area edits are present. It's wired into the iOS release script as a gate so a broken patch can never ship.
+artifacts/communitas/src/lib/roomkit-safe-area.test.ts — a Node test that does the same check programmatically. Run with pnpm test in the communitas package.
+These are optional but strongly recommended — this exact bug silently regressed 3 builds before we added them.
+
+Summary for the other agent
+1. Copy  patches/@100mslive__roomkit-react@0.4.2.patch  → same path in Den repo
+2. Add pnpm.patchedDependencies block to root package.json
+3. Run pnpm install  (pnpm applies the patch automatically)
+4. Optionally copy the verify script + test file
+5. Confirm @100mslive/roomkit-react version is exactly 0.4.2
+
+That's it — what took days to diagnose is a 5-minute apply once you know where all the pieces go.

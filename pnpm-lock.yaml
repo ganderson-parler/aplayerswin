@@ -75,6 +75,11 @@ overrides:
 
 packageExtensionsChecksum: sha256-xisptVMM23a1VYTkcamsLfG2tZ3iM/AMZ32T12kbLZc=
 
+patchedDependencies:
+  '@100mslive/roomkit-react@0.4.2':
+    hash: 0eee86ee61c67b04eeec6c13b0c106adf1bb94e291b1e0f2cc5fa9ae8d949ab4
+    path: patches/@100mslive__roomkit-react@0.4.2.patch
+
 importers:
 
   .:
@@ -265,8 +270,8 @@ importers:
         specifier: 0.11.2
         version: 0.11.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@100mslive/roomkit-react':
-        specifier: ^0.4.2
-        version: 0.4.4(@100mslive/hms-video-store@0.13.4(react@19.1.0))(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react@19.1.0)
+        specifier: 0.4.2
+        version: 0.4.2(patch_hash=0eee86ee61c67b04eeec6c13b0c106adf1bb94e291b1e0f2cc5fa9ae8d949ab4)(@100mslive/hms-video-store@0.13.2(react@19.1.0))(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react@19.1.0)
       '@capacitor-community/keep-awake':
         specifier: ^6.0.0
         version: 6.0.0(@capacitor/core@8.3.4)
@@ -880,16 +885,16 @@ importers:
 
 packages:
 
-  '@100mslive/hls-player@0.4.4':
-    resolution: {integrity: sha512-gGtGU0W+LHrCiOQIJBvi23Kubng83HqdPL6GmfnkfTgmvgq6CVaq3F8whUBMr6SUZ9AtR+DRIPcZcjAQg6TbMw==}
+  '@100mslive/hls-player@0.4.2':
+    resolution: {integrity: sha512-+Al5oHAZak0WmctZlh13l9cCj8vetlNw75uQcIhzFRJ1suotKEizB7HVZETbiewmKBjHAnmYJU/VkhtSIi/zew==}
 
-  '@100mslive/hls-stats@0.5.4':
-    resolution: {integrity: sha512-3ZJqVMZw13IfK9wH/JuMQugwR6T+t5E/ErEAE+0XoKOIe0x6hsFbTmFl/S/tHF0p0fkimkID3lQEM/CloLQL0w==}
+  '@100mslive/hls-stats@0.5.2':
+    resolution: {integrity: sha512-XAsq6E5A1arb8teIRoitDT1AcjjgtZHeXCLUehZCNgRu2RRgjFQPBRZPf53Ds6d4iwsPFeUc6qY+ECH47YU1GQ==}
     peerDependencies:
       hls.js: 1.4.12
 
-  '@100mslive/hms-noise-cancellation@0.1.0':
-    resolution: {integrity: sha512-EA5vf/DHgnBb0ZAvzlp54MvWFdeEra1OGwrnZtk9bbQKKcGwrwJwdct9OyQo5ubFmafUowkujLJ9Drg1CBol7w==}
+  '@100mslive/hms-noise-cancellation@0.0.2':
+    resolution: {integrity: sha512-Bdj4PNuNJGsT0boCA6TPX6/6mRXAM5DQtR1mnRNLFBypqghQ4A6OtTYq2XYD7TuBoIEspT/KdzygnBitCMn+tw==}
     peerDependencies:
       '@100mslive/hms-video-store': '>= 0.11.3'
 
@@ -897,23 +902,19 @@ packages:
     resolution: {integrity: sha512-yfNY3KXRaqD/mgnQaEHo+RTs4ZT3e6Fwdzc7m0oHT4YNUTJEerJdekSjKj1kLJLi9RvoOzkP10q8TpUbHQThpw==}
     engines: {node: '>=12'}
 
-  '@100mslive/hms-video-store@0.13.4':
-    resolution: {integrity: sha512-QUcCx2ePv/Uj9iN0k+JCPA1xeLLB2fweZZkqYsKJYlln7H+01yFCKuTwn2tRo0wTrg20Uw/u9QvTjKfkdALreg==}
-    engines: {node: '>=12'}
-
-  '@100mslive/hms-virtual-background@1.14.4':
-    resolution: {integrity: sha512-syN2QlMc+osVQCk/pI5OaPl03Kl+ii9tmdCOV1TaRttDM10ANNZKL63GuEKCVL/cm9egTkGrT6psv0aI3wkjGA==}
+  '@100mslive/hms-virtual-background@1.14.2':
+    resolution: {integrity: sha512-0SdjZv1xe9z0LUrQ102ndNVNHWIB8KSd8Uv9LJzX2EieK4/iITdSv53JAJJ85JgP1iYj6GvC9xwZpBfdkqMLJQ==}
     peerDependencies:
-      '@100mslive/hms-video-store': 0.13.4
+      '@100mslive/hms-video-store': 0.13.2
 
-  '@100mslive/hms-whiteboard@0.1.4':
-    resolution: {integrity: sha512-tLbdpPdvNGJFJT1I677TuhbKs1bzku7nJH5GGbRcacCVYNdttaQAfzC5FMI5uwWFUqK/zBNQLe0A5DsjVqH/Zg==}
+  '@100mslive/hms-whiteboard@0.1.2':
+    resolution: {integrity: sha512-OQob5sHoEPghHOT06+ReBAVj+UM/zXH7N2MM156GVis1LdZrO2HMMYVU33hse6aZRb7DONaQb25WYf38PTBGFA==}
     peerDependencies:
       react: '>=17.0.2 <19.0.0'
       react-dom: '>=17.0.2 <19.0.0'
 
-  '@100mslive/react-icons@0.11.4':
-    resolution: {integrity: sha512-G6vOqtISohOPA5f/M4ySRs9ypT0vf7wwkcpN3jnl/DP2MQA767GiH7pqgxM9WvbFOuSHUwuNF4CELWPAXFHxhg==}
+  '@100mslive/react-icons@0.11.2':
+    resolution: {integrity: sha512-wf3PbVdRvOSeC11oL436wdWwEqOlJ+1ktIxwtpGduZ4LLPUtsjeM4XTzIUQxy+NQ60BlCv02N7vhktuUgFJj0g==}
     peerDependencies:
       react: '>=17.0.0 <19.0.0'
 
@@ -922,13 +923,8 @@ packages:
     peerDependencies:
       react: '>=16.8 <19.0.0'
 
-  '@100mslive/react-sdk@0.11.4':
-    resolution: {integrity: sha512-/2rQ+9sgB99HyIKBrmBp6k69bTBATXpCcnxlDyAx1NLn07Ub5QGU2kLv+z6RlZr9s+EGx5FKTeeJHQdBh0QSiw==}
-    peerDependencies:
-      react: '>=16.8 <19.0.0'
-
-  '@100mslive/roomkit-react@0.4.4':
-    resolution: {integrity: sha512-kzR5F32YiHkdbRiIidIvzpALfuahdQbDOwREfaGUiSsFM4KkU/fVxb+5+Xh+6Md5YgKkNqcRo0jCwCgPDFV8GQ==}
+  '@100mslive/roomkit-react@0.4.2':
+    resolution: {integrity: sha512-5ynI9HorSyWl0eGm/7i31/SdZunOwp/yz2umSxNoEwm4nJJ3mwFryu34ejwxUsCr63tKSbvxgvZ8NkRhsb/RDg==}
     peerDependencies:
       react: '>=17.0.2 <19.0.0'
 
@@ -7980,19 +7976,19 @@ packages:
 
 snapshots:
 
-  '@100mslive/hls-player@0.4.4':
+  '@100mslive/hls-player@0.4.2':
     dependencies:
-      '@100mslive/hls-stats': 0.5.4(hls.js@1.4.12)
+      '@100mslive/hls-stats': 0.5.2(hls.js@1.4.12)
       eventemitter2: 6.4.9
       hls.js: 1.4.12
 
-  '@100mslive/hls-stats@0.5.4(hls.js@1.4.12)':
+  '@100mslive/hls-stats@0.5.2(hls.js@1.4.12)':
     dependencies:
       hls.js: 1.4.12
 
-  '@100mslive/hms-noise-cancellation@0.1.0(@100mslive/hms-video-store@0.13.4(react@19.1.0))':
+  '@100mslive/hms-noise-cancellation@0.0.2(@100mslive/hms-video-store@0.13.2(react@19.1.0))':
     dependencies:
-      '@100mslive/hms-video-store': 0.13.4(react@19.1.0)
+      '@100mslive/hms-video-store': 0.13.2(react@19.1.0)
 
   '@100mslive/hms-video-store@0.13.2(react@19.1.0)':
     dependencies:
@@ -8008,23 +8004,9 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@100mslive/hms-video-store@0.13.4(react@19.1.0)':
+  '@100mslive/hms-virtual-background@1.14.2(@100mslive/hms-video-store@0.13.2(react@19.1.0))':
     dependencies:
-      eventemitter2: 6.4.9
-      immer: 9.0.21
-      lodash.isequal: 4.5.0
-      reselect: 4.0.0
-      sdp-transform: 2.15.0
-      ua-parser-js: 2.0.9
-      uuid: 8.3.2
-      webrtc-adapter: 8.2.4
-      zustand: 3.5.7(react@19.1.0)
-    transitivePeerDependencies:
-      - react
-
-  '@100mslive/hms-virtual-background@1.14.4(@100mslive/hms-video-store@0.13.4(react@19.1.0))':
-    dependencies:
-      '@100mslive/hms-video-store': 0.13.4(react@19.1.0)
+      '@100mslive/hms-video-store': 0.13.2(react@19.1.0)
       '@mediapipe/selfie_segmentation': 0.1.1675465747
       '@tensorflow-models/body-segmentation': 1.0.2(@mediapipe/selfie_segmentation@0.1.1675465747)(@tensorflow/tfjs-backend-webgl@3.21.0(@tensorflow/tfjs-core@3.21.0))(@tensorflow/tfjs-converter@3.21.0(@tensorflow/tfjs-core@3.21.0))(@tensorflow/tfjs-core@3.21.0)
       '@tensorflow/tfjs-backend-webgl': 3.21.0(@tensorflow/tfjs-core@3.21.0)
@@ -8038,7 +8020,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@100mslive/hms-whiteboard@0.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@18.3.1(react@19.1.0))(react@19.1.0)':
+  '@100mslive/hms-whiteboard@0.1.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@18.3.1(react@19.1.0))(react@19.1.0)':
     dependencies:
       '@protobuf-ts/grpcweb-transport': 2.11.1
       '@protobuf-ts/runtime': 2.11.1
@@ -8050,9 +8032,18 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@100mslive/react-icons@0.11.4(react@19.1.0)':
+  '@100mslive/react-icons@0.11.2(react@19.1.0)':
     dependencies:
       react: 19.1.0
+
+  '@100mslive/react-sdk@0.11.2(react-dom@18.3.1(react@19.1.0))(react@19.1.0)':
+    dependencies:
+      '@100mslive/hms-video-store': 0.13.2(react@19.1.0)
+      react: 19.1.0
+      react-resize-detector: 7.1.2(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
+      zustand: 3.7.2(react@19.1.0)
+    transitivePeerDependencies:
+      - react-dom
 
   '@100mslive/react-sdk@0.11.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
     dependencies:
@@ -8063,23 +8054,14 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
-  '@100mslive/react-sdk@0.11.4(react-dom@18.3.1(react@19.1.0))(react@19.1.0)':
+  '@100mslive/roomkit-react@0.4.2(patch_hash=0eee86ee61c67b04eeec6c13b0c106adf1bb94e291b1e0f2cc5fa9ae8d949ab4)(@100mslive/hms-video-store@0.13.2(react@19.1.0))(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react@19.1.0)':
     dependencies:
-      '@100mslive/hms-video-store': 0.13.4(react@19.1.0)
-      react: 19.1.0
-      react-resize-detector: 7.1.2(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
-      zustand: 3.7.2(react@19.1.0)
-    transitivePeerDependencies:
-      - react-dom
-
-  '@100mslive/roomkit-react@0.4.4(@100mslive/hms-video-store@0.13.4(react@19.1.0))(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react@19.1.0)':
-    dependencies:
-      '@100mslive/hls-player': 0.4.4
-      '@100mslive/hms-noise-cancellation': 0.1.0(@100mslive/hms-video-store@0.13.4(react@19.1.0))
-      '@100mslive/hms-virtual-background': 1.14.4(@100mslive/hms-video-store@0.13.4(react@19.1.0))
-      '@100mslive/hms-whiteboard': 0.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
-      '@100mslive/react-icons': 0.11.4(react@19.1.0)
-      '@100mslive/react-sdk': 0.11.4(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
+      '@100mslive/hls-player': 0.4.2
+      '@100mslive/hms-noise-cancellation': 0.0.2(@100mslive/hms-video-store@0.13.2(react@19.1.0))
+      '@100mslive/hms-virtual-background': 1.14.2(@100mslive/hms-video-store@0.13.2(react@19.1.0))
+      '@100mslive/hms-whiteboard': 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
+      '@100mslive/react-icons': 0.11.2(react@19.1.0)
+      '@100mslive/react-sdk': 0.11.2(react-dom@18.3.1(react@19.1.0))(react@19.1.0)
       '@100mslive/types-prebuilt': 0.12.12
       '@emoji-mart/data': 1.2.1
       '@emoji-mart/react': 1.1.1(emoji-mart@5.6.0)(react@19.1.0)
