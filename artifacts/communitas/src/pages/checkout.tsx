@@ -638,10 +638,33 @@ function NativeCheckoutForm({
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState("");
+  const [appleStorePrice, setAppleStorePrice] = useState<string | null>(null);
   const { toast } = useToast();
 
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
+
+  useEffect(() => {
+    if (!effectiveIsIOS || !isNativePlatform) return;
+    const productId = interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual;
+    if (!productId) return;
+    const cdv = (window as any).CdvPurchase;
+    if (!cdv?.store) return;
+    const store = cdv.store;
+    const platform = cdv.Platform.APPLE_APPSTORE;
+    store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
+    store.initialize([platform])
+      .then(() => store.update())
+      .then(() => {
+        const product = store.get(productId, platform);
+        const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
+        if (pricingPhase?.price) {
+          const suffix = interval === "monthly" ? "/mo" : "/yr";
+          setAppleStorePrice(`${pricingPhase.price}${suffix}`);
+        }
+      })
+      .catch(() => {});
+  }, [effectiveIsIOS, interval, plan.appleProductIdMonthly, plan.appleProductIdAnnual]);
 
   // Apple App Review 1.2 / 5.1.1(v): legal acceptance must be sent with the
   // registration payload, and the server records the CoC acceptance in the
@@ -680,7 +703,7 @@ function NativeCheckoutForm({
   }, [isLoggedIn]);
 
   const price = interval === "monthly" ? plan.priceMonthly : plan.priceAnnual;
-  const priceLabel = `${formatPrice(price)}/${interval === "annual" ? "yr" : "mo"}`;
+  const priceLabel = appleStorePrice ?? `${formatPrice(price)}/${interval === "annual" ? "yr" : "mo"}`;
   const storeName = effectiveIsIOS ? "App Store" : "Google Play";
   const periodLabel = interval === "annual" ? "year" : "month";
 
