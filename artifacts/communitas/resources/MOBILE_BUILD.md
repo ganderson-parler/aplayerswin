@@ -121,7 +121,7 @@ This section captures hard-won lessons from getting the first iOS Archive workin
 git clone <repo>
 cd <repo>
 pnpm install
-VITE_API_URL=https://members.lionsnotsheepbrotherhood.com pnpm --filter @workspace/communitas run cap:sync
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:sync
 pnpm --filter @workspace/communitas exec cap open ios
 ```
 
@@ -275,7 +275,7 @@ On your Mac, in this order:
 ```bash
 # 1. From repo root, sync the latest web bundle into ios/App/.
 #    (Equivalent to `npx cap sync ios` run from artifacts/communitas/.)
-VITE_API_URL=https://members.lionsnotsheepbrotherhood.com \
+VITE_API_URL=https://den.lionsnotsheepden.com \
   pnpm --filter @workspace/communitas run cap:sync
 
 # 2. Open the Xcode project.
@@ -479,10 +479,10 @@ Set the following environment variables on the API server:
 For the mobile build, **always set `VITE_API_URL`** to your production API URL. It gets baked into the JS bundle at build time:
 
 ```bash
-VITE_API_URL=https://members.lionsnotsheepbrotherhood.com pnpm --filter @workspace/communitas run cap:sync
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:sync
 ```
 
-The hardcoded fallback in `src/lib/capacitor.ts` is `https://members.lionsnotsheepbrotherhood.com` — do not rely on it; pass the env var explicitly so The Den (and any other deployment) builds correctly.
+The hardcoded fallback in `src/lib/capacitor.ts` is `https://den.lionsnotsheepden.com` — do not rely on it; pass the env var explicitly so The Den (and any other deployment) builds correctly.
 
 ## Status Bar
 

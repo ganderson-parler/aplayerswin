@@ -163,7 +163,7 @@ function main(): void {
     "  1. Edit the new row in artifacts/communitas/resources/MOBILE_BUILD.md",
   );
   console.log("     and replace 'TODO: describe this build' with a real note.");
-  console.log("  2. VITE_API_URL=https://members.lionsnotsheepbrotherhood.com \\");
+  console.log("  2. VITE_API_URL=https://den.lionsnotsheepden.com \\");
   console.log("       pnpm --filter @workspace/communitas run cap:sync");
   console.log("  3. pnpm --filter @workspace/communitas exec cap open ios");
   console.log(

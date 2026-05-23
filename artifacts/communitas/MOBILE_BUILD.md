@@ -4,7 +4,7 @@
 
 `VITE_API_URL` is a **build-time** environment variable. It is embedded into the JavaScript bundle when `build:mobile` runs, and `getApiBaseUrl()` on native iOS reads it to know which server to call. **Web is unaffected** — it uses `window.location.origin` at runtime. iOS uses only the compiled-in value.
 
-The `build:mobile` script already defaults this to `https://members.lionsnotsheepbrotherhood.com`:
+The `build:mobile` script already defaults this to `https://den.lionsnotsheepden.com`:
 
 ```bash
 # Default — points at production (correct for App Store / TestFlight builds)
