@@ -73,6 +73,8 @@ catalogs:
 overrides:
   sharp: ^0.33.5
 
+packageExtensionsChecksum: sha256-xisptVMM23a1VYTkcamsLfG2tZ3iM/AMZ32T12kbLZc=
+
 importers:
 
   .:
