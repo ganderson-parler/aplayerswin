@@ -4,7 +4,7 @@ import Capacitor
 import AVFoundation
 import os.log
 
-private let audioLog = OSLog(subsystem: "com.lionsnotsheep.brotherhood", category: "audio-session")
+private let audioLog = OSLog(subsystem: "com.lionsnotsheep.den", category: "audio-session")
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
