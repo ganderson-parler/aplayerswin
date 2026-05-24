@@ -810,7 +810,16 @@ function NativeCheckoutForm({
       toast({ description: "Opening App Store checkout…" });
 
       await new Promise<void>((resolve, reject) => {
+        // iOS 18.3–18.5 bug: StoreKit fires the `cancelled` event after the
+        // purchase succeeds because Apple shows an email opt-in dialog that
+        // the plugin misreads as a cancellation. Guard against this by
+        // tracking whether `approved` has already fired. If it has, the
+        // purchase went through and any subsequent `cancelled` event is
+        // spurious — we let the `finished` event resolve the promise instead.
+        let approvedFired = false;
+
         const verifyHandler = async (receipt: any) => {
+          approvedFired = true;
           const txn = receipt.transactions?.[0];
           if (!txn) return;
           try {
@@ -843,6 +852,13 @@ function NativeCheckoutForm({
         };
 
         const cancelledHandler = () => {
+          // If approved already fired, the purchase succeeded — this cancelled
+          // event is the iOS 18.3–18.5 email dialog false positive. Ignore it
+          // and let verifyHandler + finishedHandler complete the flow.
+          if (approvedFired) {
+            console.warn("[IAP] cancelled event ignored — approved already fired (iOS 18.3–18.5 email dialog bug)");
+            return;
+          }
           store.off(verifyHandler);
           store.off(finishedHandler);
           store.off(cancelledHandler);
