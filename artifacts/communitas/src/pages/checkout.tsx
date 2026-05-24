@@ -653,7 +653,7 @@ function NativeCheckoutForm({
     const store = cdv.store;
     const platform = cdv.Platform.APPLE_APPSTORE;
     store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
-    store.initialize([platform])
+    store.initialize([{ platform, options: { needAppReceipt: false } }])
       .then(() => store.update())
       .then(() => {
         const product = store.get(productId, platform);
@@ -790,7 +790,11 @@ function NativeCheckoutForm({
         platform,
       }]);
 
-      await store.initialize([platform]);
+      await store.initialize(
+        effectiveIsIOS
+          ? [{ platform, options: { needAppReceipt: false } }]
+          : [platform],
+      );
       await store.update();
 
       const storeProduct = store.get(productId, platform);
@@ -811,7 +815,9 @@ function NativeCheckoutForm({
           if (!txn) return;
           try {
             if (effectiveIsIOS) {
-              const txId = txn.transactionId || txn.nativePurchase?.transactionIdentifier;
+              const txId = txn.transactionId
+                || txn.nativePurchase?.transactionIdentifier
+                || txn.nativePurchase?.originalTransactionId;
               if (!txId) throw new Error("No transaction ID available from App Store.");
               await billingApi.verifyAppleIap({ transactionId: txId, productId });
             } else {

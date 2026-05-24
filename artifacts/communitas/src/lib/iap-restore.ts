@@ -34,6 +34,7 @@ export interface RestoreResult {
 // resolution path on web builds, and we only need a few fields here.
 interface CdvNativePurchase {
   transactionIdentifier?: string;
+  originalTransactionId?: string;
   purchaseToken?: string;
   orderId?: string;
 }
@@ -61,9 +62,14 @@ interface CdvIError {
   message?: string;
 }
 
+interface CdvStoreInitOption {
+  platform: string;
+  options?: { needAppReceipt?: boolean };
+}
+
 interface CdvStore {
   register(products: CdvProductRegistration[]): void;
-  initialize(platforms: string[]): Promise<void>;
+  initialize(platforms: Array<string | CdvStoreInitOption>): Promise<void>;
   when(): CdvWhenChain;
   restorePurchases(): Promise<CdvIError | undefined | void>;
   finish?(txn: CdvTransaction): Promise<void> | void;
@@ -116,7 +122,11 @@ export async function restoreIapPurchases(
   );
 
   try {
-    await store.initialize([platform]);
+    await store.initialize(
+      isIOS
+        ? [{ platform, options: { needAppReceipt: false } }]
+        : [platform],
+    );
   } catch (err) {
     console.warn("restoreIapPurchases: store.initialize failed", err);
   }
@@ -139,7 +149,9 @@ export async function restoreIapPurchases(
 
       if (isIOS) {
         const txId =
-          txn.transactionId ?? txn.nativePurchase?.transactionIdentifier;
+          txn.transactionId
+          ?? txn.nativePurchase?.transactionIdentifier
+          ?? txn.nativePurchase?.originalTransactionId;
         if (!txId) return;
         await billingApi.verifyAppleIap({ transactionId: txId, productId });
       } else {
