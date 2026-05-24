@@ -852,17 +852,32 @@ function NativeCheckoutForm({
         };
 
         const cancelledHandler = () => {
-          // If approved already fired, the purchase succeeded — this cancelled
-          // event is the iOS 18.3–18.5 email dialog false positive. Ignore it
-          // and let verifyHandler + finishedHandler complete the flow.
+          // iOS 18.3–18.5 bug: StoreKit fires `cancelled` after the purchase
+          // succeeds because Apple shows an email opt-in dialog that the plugin
+          // misreads as a cancellation. Guard against this in two ways:
+          //
+          // 1. If `approved` already fired → cancel is definitely spurious.
+          //    Ignore immediately; verifyHandler + finishedHandler complete.
+          //
+          // 2. If `approved` hasn't arrived yet → wait a 400ms grace window
+          //    in case the event ordering is `cancelled` then `approved`.
+          //    Only reject as a genuine cancellation if no approved transaction
+          //    appears within that window.
           if (approvedFired) {
-            console.warn("[IAP] cancelled event ignored — approved already fired (iOS 18.3–18.5 email dialog bug)");
+            console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
             return;
           }
-          store.off(verifyHandler);
-          store.off(finishedHandler);
-          store.off(cancelledHandler);
-          reject(new Error("Purchase cancelled."));
+
+          setTimeout(() => {
+            if (approvedFired) {
+              console.warn("[IAP] cancelled ignored after grace period — approved fired within 400ms (iOS 18.3–18.5 bug)");
+              return;
+            }
+            store.off(verifyHandler);
+            store.off(finishedHandler);
+            store.off(cancelledHandler);
+            reject(new Error("Purchase cancelled."));
+          }, 400);
         };
 
         store.when().approved(verifyHandler);
