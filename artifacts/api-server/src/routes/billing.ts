@@ -1271,66 +1271,19 @@ async function generateAppleJWT(): Promise<string> {
   return jwt;
 }
 
-// Resolves the configured Apple IAP environment in canonical "Production" /
-// "Sandbox" form. Accepts the historical APPLE_IAP_ENVIRONMENT (lowercase
-// "sandbox"/"production") and the newer APPLE_IAP_ENV alias to avoid
-// false environment-mismatch errors when only one var is set.
+const APPLE_PRODUCTION_API = "https://api.storekit.itunes.apple.com";
+const APPLE_SANDBOX_API = "https://api.storekit-sandbox.itunes.apple.com";
+
+// Apple error code returned (sometimes as HTTP 200) when a transaction ID
+// belongs to the other environment (sandbox vs production).
+const APPLE_TRANSACTION_NOT_FOUND_CODE = 4040010;
+
 function getAppleEnvironment(): "Production" | "Sandbox" {
-  const raw = (process.env.APPLE_IAP_ENV || process.env.APPLE_IAP_ENVIRONMENT || "Production").trim().toLowerCase();
+  const raw = (process.env.APPLE_IAP_ENV || process.env.APPLE_IAP_ENVIRONMENT || "").trim().toLowerCase();
   return raw === "sandbox" ? "Sandbox" : "Production";
 }
 
-function getAppleApiBaseUrl(): string {
-  return getAppleEnvironment() === "Sandbox"
-    ? "https://api.storekit-sandbox.itunes.apple.com"
-    : "https://api.storekit.itunes.apple.com";
-}
-
-async function verifyAppleTransaction(transactionId: string): Promise<{
-  valid: boolean;
-  productId?: string;
-  originalTransactionId?: string;
-  environment?: string;
-  expiresDate?: number;
-  bundleId?: string;
-}> {
-  const jwt = await generateAppleJWT();
-  const baseUrl = getAppleApiBaseUrl();
-
-  const response = await fetch(`${baseUrl}/inApps/v1/subscriptions/${transactionId}`, {
-    headers: { Authorization: `Bearer ${jwt}` },
-  });
-
-  if (!response.ok) {
-    if (response.status === 404) return { valid: false };
-    const errText = await response.text();
-    console.error("Apple API error:", response.status, errText);
-    return { valid: false };
-  }
-
-  const data = await response.json() as any;
-
-  if (!data.data || data.data.length === 0) {
-    return { valid: false };
-  }
-
-  const latestGroup = data.data[0];
-  const lastTransactions = latestGroup?.lastTransactions;
-  if (!lastTransactions || lastTransactions.length === 0) {
-    return { valid: false };
-  }
-
-  const latest = lastTransactions[0];
-  const signedInfo = latest.signedTransactionInfo;
-
-  if (!signedInfo) {
-    return { valid: false };
-  }
-
-  const jose = await import("jose");
-  const { X509Certificate } = await import("node:crypto");
-
-  const APPLE_ROOT_CA_G3_PEM = `-----BEGIN CERTIFICATE-----
+const APPLE_ROOT_CA_G3_PEM = `-----BEGIN CERTIFICATE-----
 MIICQzCCAcmgAwIBAgIILcX8iNLFS5UwCgYIKoZIzj0EAwMwZzEbMBkGA1UEAwwS
 QXBwbGUgUm9vdCBDQSAtIEczMSYwJAYDVQQLDB1BcHBsZSBDZXJ0aWZpY2F0aW9u
 IEF1dGhvcml0eTETMBEGA1UECgwKQXBwbGUgSW5jLjELMAkGA1UEBhMCVVMwHhcN
@@ -1345,6 +1298,73 @@ MGUCMQCD6cHEFl4aXTQY2e3v9GwOAEZLuN+yRhHFD/3meoyhpmvOwgPUnPWTxnS4
 at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
 6BgD56KyKA==
 -----END CERTIFICATE-----`;
+
+type AppleVerifyResult = {
+  valid: boolean;
+  productId?: string;
+  originalTransactionId?: string;
+  environment?: string;
+  expiresDate?: number;
+  bundleId?: string;
+};
+
+/**
+ * Returns true when the Apple API response indicates the transaction belongs
+ * to the OTHER environment (sandbox txn hit production, or vice-versa).
+ * Apple returns this either as HTTP 404 or as HTTP 200 with errorCode 4040010.
+ */
+async function isAppleTransactionNotFound(response: Response): Promise<boolean> {
+  if (response.status === 404) return true;
+  if (response.status === 200) return false;
+  if (response.headers.get("content-type")?.includes("application/json")) {
+    try {
+      const body = await response.clone().json() as any;
+      if (body?.errorCode === APPLE_TRANSACTION_NOT_FOUND_CODE) return true;
+    } catch {
+      // ignore parse errors
+    }
+  }
+  return false;
+}
+
+/**
+ * Attempt to verify a single Apple transaction ID against one base URL.
+ * Returns null if the transaction was not found on this environment
+ * (caller should retry with the other environment URL).
+ */
+async function verifyAppleTransactionAtUrl(
+  transactionId: string,
+  jwt: string,
+  baseUrl: string,
+): Promise<AppleVerifyResult | null> {
+  const response = await fetch(`${baseUrl}/inApps/v1/subscriptions/${transactionId}`, {
+    headers: { Authorization: `Bearer ${jwt}` },
+  });
+
+  if (!response.ok) {
+    if (await isAppleTransactionNotFound(response)) return null;
+    const errText = await response.text();
+    console.error(`Apple API error (${baseUrl}):`, response.status, errText);
+    return { valid: false };
+  }
+
+  const data = await response.json() as any;
+
+  // errorCode 4040010 can arrive as HTTP 200
+  if (data?.errorCode === APPLE_TRANSACTION_NOT_FOUND_CODE) return null;
+
+  if (!data.data || data.data.length === 0) return { valid: false };
+
+  const latestGroup = data.data[0];
+  const lastTransactions = latestGroup?.lastTransactions;
+  if (!lastTransactions || lastTransactions.length === 0) return { valid: false };
+
+  const latest = lastTransactions[0];
+  const signedInfo = latest.signedTransactionInfo;
+  if (!signedInfo) return { valid: false };
+
+  const jose = await import("jose");
+  const { X509Certificate } = await import("node:crypto");
 
   const protectedHeader = jose.decodeProtectedHeader(signedInfo);
   const x5c = protectedHeader.x5c;
@@ -1390,9 +1410,7 @@ at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
 
   let claims: any;
   try {
-    const result = await jose.jwtVerify(signedInfo, leafKey, {
-      algorithms: ["ES256"],
-    });
+    const result = await jose.jwtVerify(signedInfo, leafKey, { algorithms: ["ES256"] });
     claims = result.payload;
   } catch (verifyErr) {
     console.error("Apple JWS signature verification failed:", verifyErr);
@@ -1413,6 +1431,52 @@ at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
     expiresDate: claims.expiresDate ? Number(claims.expiresDate) : undefined,
     bundleId: claims.bundleId as string,
   };
+}
+
+/**
+ * Verify an Apple transaction ID against the App Store Server API.
+ *
+ * Strategy:
+ *   1. If APPLE_IAP_ENV=sandbox is explicitly set, try sandbox only (dev/test override).
+ *   2. Otherwise try production first (fast path for real subscribers).
+ *   3. If production returns "not found" (HTTP 404 or errorCode 4040010), automatically
+ *      retry against sandbox — this is the path Apple's App Review team takes because
+ *      reviewers always purchase with sandbox Apple IDs.
+ *
+ * Both environments use the same JWS verification so no logic changes are needed there.
+ */
+async function verifyAppleTransaction(transactionId: string): Promise<AppleVerifyResult> {
+  const jwt = await generateAppleJWT();
+  const forcedEnv = getAppleEnvironment();
+
+  if (forcedEnv === "Sandbox") {
+    console.log(`[Apple IAP] Verifying txn ${transactionId} against Sandbox (forced via env)`);
+    const result = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_SANDBOX_API);
+    return result ?? { valid: false };
+  }
+
+  console.log(`[Apple IAP] Verifying txn ${transactionId} against Production`);
+  const productionResult = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_PRODUCTION_API);
+
+  if (productionResult !== null) {
+    if (productionResult.valid) {
+      console.log(`[Apple IAP] Verified in Production environment (${productionResult.environment})`);
+    }
+    return productionResult;
+  }
+
+  console.log(`[Apple IAP] Txn ${transactionId} not found in Production — retrying against Sandbox (App Review / sandbox account)`);
+  const sandboxResult = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_SANDBOX_API);
+
+  if (sandboxResult === null) {
+    console.error(`[Apple IAP] Txn ${transactionId} not found in Production or Sandbox — invalid transaction`);
+    return { valid: false };
+  }
+
+  if (sandboxResult.valid) {
+    console.log(`[Apple IAP] Verified in Sandbox environment (${sandboxResult.environment}) — App Review / sandbox purchase`);
+  }
+  return sandboxResult;
 }
 
 function matchPlanByAppleProductId(plans: any[], productId: string): { plan: any; billingInterval: "monthly" | "annual" } | null {
