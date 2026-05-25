@@ -784,17 +784,12 @@ function NativeCheckoutForm({
       const store = cdv.store;
       const platform = effectiveIsIOS ? cdv.Platform.APPLE_APPSTORE : cdv.Platform.GOOGLE_PLAY;
 
-      store.register([{
-        id: productId,
-        type: cdv.ProductType.PAID_SUBSCRIPTION,
-        platform,
-      }]);
-
-      // Do NOT call store.initialize() here — the page-load useEffect already
-      // initialized the store and fetched the product. Calling it a second time
-      // causes cordova-plugin-purchase to replay stale `cancelled` events from
-      // previous sessions, which fires the cancel toast before the payment
-      // sheet even appears.
+      // Do NOT call store.register(), store.initialize(), or store.update()
+      // here — the page-load useEffect already handles all three. Re-calling
+      // any of them triggers cordova-plugin-purchase to replay stale
+      // `cancelled` events from previous sessions (synchronously or via
+      // microtask), which fires the cancel toast before the payment sheet
+      // even appears. Just go straight to store.get() and store.order().
 
       const storeProduct = store.get(productId, platform);
       if (!storeProduct) {
