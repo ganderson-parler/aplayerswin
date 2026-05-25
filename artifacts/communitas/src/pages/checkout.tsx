@@ -947,15 +947,44 @@ function NativeCheckoutForm({
         store.when().finished(finishedHandler);
         store.when().cancelled(cancelledHandler);
 
-        orderCalledAt = Date.now();
-        store.order(offer).then((err: any) => {
-          if (err) {
+        // Wrap store.order() in a retry helper so that an immediate
+        // PAYMENT_CANCELLED failure (path B — returned directly by
+        // store.order() before any event fires) is treated as a stale
+        // transaction rather than a genuine rejection. Stale cancelled
+        // transactions cause store.order() to fail within ~100-300 ms;
+        // finish them from localTransactions, wait 300 ms for StoreKit
+        // to clear its queue, then retry once. Handlers stay registered
+        // across the retry so approve/finish/cancel events still work.
+        let orderAttempt = 0;
+        const doOrder = () => {
+          orderAttempt++;
+          orderCalledAt = Date.now();
+          store.order(offer).then((err: any) => {
+            if (!err) return; // no error — wait for event handlers
+            const elapsed = Date.now() - orderCalledAt;
+            const looksStale =
+              elapsed < 800 &&
+              ((err.message ?? "").toLowerCase().includes("cancel") ||
+                err.code === 1001);
+            if (looksStale && orderAttempt === 1) {
+              console.warn(
+                "[IAP] store.order() failed immediately — draining stale transactions and retrying",
+                err.message ?? err.code,
+              );
+              const txns: any[] = (store as any).localTransactions ?? [];
+              txns.forEach((t: any) => {
+                try { store.finish(t); } catch { /* best-effort */ }
+              });
+              setTimeout(doOrder, 300);
+              return;
+            }
             store.off(verifyHandler);
             store.off(finishedHandler);
             store.off(cancelledHandler);
             reject(new Error(err.message || String(err.code) || "Purchase failed"));
-          }
-        });
+          });
+        };
+        doOrder();
       });
 
       setLocation("/onboarding");
