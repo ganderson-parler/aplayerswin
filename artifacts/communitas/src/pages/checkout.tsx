@@ -959,6 +959,7 @@ function NativeCheckoutForm({
         const doOrder = () => {
           orderAttempt++;
           orderCalledAt = Date.now();
+          console.warn("[IAP] store.order() called at", orderCalledAt, "attempt", orderAttempt);
           store.order(offer).then((err: any) => {
             if (!err) return; // no error — wait for event handlers
             const elapsed = Date.now() - orderCalledAt;
