@@ -674,24 +674,26 @@ function NativeCheckoutForm({
     if (!storeInitialized.current) {
       storeInitialized.current = true;
 
-      // Register a drain listener BEFORE initialize() so that any stale
-      // cancelled transactions in StoreKit's persistent queue are immediately
-      // finished (acknowledged) as the queue is processed. Without this,
-      // unfinished cancelled transactions cause store.order() to fail
-      // immediately with PAYMENT_CANCELLED on the next purchase attempt
-      // — even though the user never touched a payment sheet.
-      const drainCancelled = (transaction: any) => {
-        try { store.finish(transaction); } catch { /* best-effort */ }
-      };
-      store.when().cancelled(drainCancelled);
-
+      // store.when().cancelled() only exists AFTER store.initialize() has
+      // run and wired up the plugin internals. Calling it before initialize()
+      // crashes in production builds where when() returns a bare object
+      // without .cancelled() attached yet. Register the drain listener
+      // inside .then() — after initialize() — where it is guaranteed to
+      // exist. store.update() then re-delivers any unfinished cancelled
+      // transactions from StoreKit's persistent queue; store.finish() on
+      // each one clears the queue so store.order() doesn't fail immediately
+      // with PAYMENT_CANCELLED on the next purchase attempt.
       store.initialize([{ platform, options: { needAppReceipt: false } }])
         .then(() => {
-          store.off(drainCancelled);
-          return store.update();
+          const drainCancelled = (transaction: any) => {
+            try { store.finish(transaction); } catch { /* best-effort */ }
+          };
+          store.when().cancelled(drainCancelled);
+          return store.update()
+            .then(() => { store.off(drainCancelled); updatePrice(); })
+            .catch(() => { store.off(drainCancelled); });
         })
-        .then(() => updatePrice())
-        .catch(() => { store.off(drainCancelled); });
+        .catch(() => {});
     } else {
       // Already initialized — just refresh the price display.
       store.update()

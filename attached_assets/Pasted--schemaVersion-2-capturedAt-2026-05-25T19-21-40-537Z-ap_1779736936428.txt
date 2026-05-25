@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "capturedAt": "2026-05-25T19:21:40.537Z",
+  "app": {
+    "name": "Lions Not Sheep",
+    "id": "com.lionsnotsheep.den",
+    "build": "14",
+    "version": "1.0"
+  },
+  "device": {
+    "platform": "ios",
+    "model": "iPhone16,1",
+    "operatingSystem": "ios",
+    "osVersion": "26.5",
+    "manufacturer": "Apple",
+    "webViewVersion": "26.5",
+    "isVirtual": false
+  },
+  "nativeContext": {
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "notificationAuthorizationStatus": "authorized",
+    "notificationAlertStyle": "banner",
+    "notificationBadgeEnabled": true,
+    "version": "1.0",
+    "preferredLocalizations": [
+      "en"
+    ],
+    "notificationCriticalAlertEnabled": false,
+    "isTestFlight": true,
+    "bundleId": "com.lionsnotsheep.den",
+    "deviceModelIdentifier": "iPhone16,1",
+    "preferredLanguages": [
+      "en-US",
+      "ru-RU"
+    ],
+    "freeDiskMB": 160348.4375,
+    "systemName": "iOS",
+    "build": "14",
+    "thermalState": "nominal",
+    "notificationLockScreenEnabled": true,
+    "notificationSoundEnabled": true,
+    "isSimulator": false,
+    "deviceName": "iPhone",
+    "processUptimeSeconds": -0.0000010728836059570312,
+    "physicalMemoryMB": 7679.984375,
+    "microphonePermission": "undetermined",
+    "systemVersion": "26.5",
+    "displayName": "Lions Not Sheep",
+    "lowPowerMode": false
+  },
+  "buildChannel": "TestFlight (sandbox receipt)",
+  "commitSha": "d54d122f9559",
+  "testFlight": true,
+  "locale": "en-US",
+  "timeZone": "America/Mazatlan",
+  "network": {
+    "online": true,
+    "apiBaseUrl": "https://den.lionsnotsheepden.com/",
+    "pingMs": 134
+  },
+  "context": {
+    "href": "capacitor://localhost/app/settings",
+    "pathname": "/app/settings",
+    "baseUrl": "/",
+    "documentVisibility": "visible",
+    "pageLoadAt": "2026-05-25T19:18:35.885Z",
+    "appUptimeSeconds": 185,
+    "bootStartedAt": "2026-05-25T19:18:35.900Z",
+    "timeSinceBootMs": 184648,
+    "timeSinceBootSeconds": 185,
+    "lastBackgroundedAt": "2026-05-25T19:19:16.528Z"
+  },
+  "storage": {
+    "localStorageWorking": true,
+    "authTokenPresent": true,
+    "hasIntroPlayed": false,
+    "biometricEnabled": true,
+    "biometricOptedOut": false,
+    "biometricAvailableCached": true,
+    "lastBiometricEvent": {
+      "ts": "2026-05-25T19:19:12.292Z",
+      "action": "enroll_success"
+    },
+    "estQuotaMB": 9830,
+    "estUsageMB": 0
+  },
+  "account": {
+    "signedIn": true,
+    "userId": "3",
+    "email": "greg84003@gmail.com",
+    "primaryRole": "admin",
+    "roles": []
+  },
+  "permissions": {
+    "microphone": "undetermined",
+    "camera": "prompt",
+    "notifications": "granted",
+    "biometric": "available (Face ID)"
+  },
+  "audio": {
+    "category": "AVAudioSessionCategoryPlayback",
+    "outputs": [
+      {
+        "portName": "Speaker",
+        "portType": "Speaker"
+      }
+    ],
+    "playerRate": 0,
+    "categoryOptions": 0,
+    "secondaryAudioShouldBeSilencedHint": false,
+    "playerCurrentURL": "",
+    "isTestFlight": true,
+    "isOtherAudioPlaying": false,
+    "inputs": [],
+    "buildChannel": "TestFlight (sandbox receipt)",
+    "outputVolume": 0.45000001788139343,
+    "microphonePermission": "undetermined",
+    "playerHasItem": false,
+    "mode": "AVAudioSessionModeSpokenAudio",
+    "lastLaunchConfigure": "ok|AVAudioSessionCategoryPlayback|AVAudioSessionModeSpokenAudio",
+    "playerIsPlaying": false,
+    "pluginReachable": true
+  },
+  "realtime": {
+    "status": "connected",
+    "lastConnectedAt": 1779736895539,
+    "lastDisconnectedAt": 1779736892295,
+    "lastCloseCode": 1006,
+    "reconnectCount": 1,
+    "endpoint": "wss://den.lionsnotsheepden.com/api/ws?token=<redacted>"
+  },
+  "push": {
+    "hasToken": true,
+    "tokenPrefix": "159C6382",
+    "tokenLength": 64,
+    "lastReceivedAt": null,
+    "lastReceivedTitle": null,
+    "lastActionAt": null,
+    "registrationError": null
+  },
+  "streaming": {
+    "enabled": false,
+    "reason": "VITE_HMS_TEMPLATE_ID not configured",
+    "lastRoomCode": null,
+    "lastJoinedAt": null,
+    "pluginReachable": true
+  },
+  "nativeErrors": [],
+  "errors": [],
+  "supportSession": {
+    "sessionId": "3c20965a-7b5a-448e-b05b-c370b26ae64d"
+  }
+}
