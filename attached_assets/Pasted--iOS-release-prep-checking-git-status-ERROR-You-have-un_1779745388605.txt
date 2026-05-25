@@ -1,0 +1,55 @@
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: You have uncommitted changes in the working tree:
+    artifacts/communitas/resources/MOBILE_BUILD.md
+
+  Commit and push them first, then re-run this script.
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % git add artifacts/communitas/resources/MOBILE_BUILD.md artifacts/communitas/src/pages/checkout.tsx
+git commit -m "fix(iap): register cancelledHandler only after store.order() accepts — build 20"
+git push origin main
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:release:ios
+[main fc2e681] fix(iap): register cancelledHandler only after store.order() accepts — build 20
+ Committer: Gregory W Anderson <gregorywanderson@Gregorys-MacBook-Air-2.local>
+Your name and email address were configured automatically based
+on your username and hostname. Please check that they are accurate.
+You can suppress this message by setting them explicitly:
+
+    git config --global user.name "Your Name"
+    git config --global user.email you@example.com
+
+After doing this, you may fix the identity used for this commit with:
+
+    git commit --amend --reset-author
+
+ 1 file changed, 1 insertion(+)
+To https://github.com/ganderson-parler/lns-den.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/ganderson-parler/lns-den.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: Local branch 'main' is out of sync with origin/main.
+         Behind: 1 commit(s). Ahead: 2 commit(s).
+
+  If you have unpushed commits: git push gh main
+  If you need to pull:          git pull
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 
