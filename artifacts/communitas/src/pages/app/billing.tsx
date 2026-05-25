@@ -284,7 +284,6 @@ export default function BillingPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-foreground mb-2">Membership</h1>
           <p className="text-muted-foreground">Manage your subscription and unlock premium features.</p>
         </div>
         {isStoreNative && (
