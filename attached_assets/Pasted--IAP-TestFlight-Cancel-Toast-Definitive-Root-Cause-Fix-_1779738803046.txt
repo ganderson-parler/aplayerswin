@@ -1,0 +1,146 @@
+# IAP TestFlight Cancel Toast — Definitive Root Cause & Fix
+
+## Context
+
+In TestFlight (not sandbox), tapping Subscribe on the checkout page immediately shows
+"Purchase cancelled — tap Subscribe to try again" before the Apple payment sheet ever
+appears.
+
+---
+
+## Confirmed Root Cause (from Xcode log)
+
+The Xcode console reveals the exact initialization sequence inside `store.initialize()`:
+
+```
+To Native Cordova ->  InAppPurchase setup
+To Native Cordova ->  InAppPurchase canMakePayments
+To Native Cordova ->  InAppPurchase getStorefront
+To Native Cordova ->  InAppPurchase load          ← fetches product pricing
+To Native Cordova ->  InAppPurchase processPendingTransactions   ← THIS IS THE PROBLEM
+To Native Cordova ->  InAppPurchase appStoreReceipt
+```
+
+`processPendingTransactions` runs **inside** `store.initialize()` — before JavaScript's
+`.then()` callback ever runs. StoreKit re-delivers any unfinished transaction from a
+previous session right here. The `cancelled` event fires at this point, but NO
+`store.when()` handler is registered yet (they're added later in `handleNativePurchase`),
+so the event is lost. **The transaction stays unfinished in StoreKit's payment queue.**
+
+Then the user fills out the form (keyboard events visible in the log — this takes well
+over 3 seconds). By the time Subscribe is tapped, any drain handler timeout has already
+expired. `store.order()` triggers StoreKit to re-process the queue, the unfinished stale
+transaction is re-delivered, `cancelledHandler` fires, and the toast shows.
+
+### Why all previous fixes failed
+
+| Approach | Why it fails |
+|---|---|
+| Skip `store.register()` on re-tap | Wrong root cause — the problem is `processPendingTransactions`, not register |
+| Drain handler before `store.initialize()` | `.cancelled()` method doesn't exist before init → production crash |
+| Drain handler inside `.then()` after init | Events already fired during `processPendingTransactions`, handler registered too late |
+| 3-second drain window | User takes >3 s to fill the form; window expires before Subscribe is tapped |
+| `orderStarted` flag | Set synchronously — always `true` by the time any async event fires; never guards anything |
+
+### Why sandbox works fine
+
+Sandbox IAP uses an ephemeral StoreKit environment. There are no unfinished transactions
+from previous sessions. The payment queue is always clean.
+
+---
+
+## The Fix
+
+The fix must live entirely inside `cancelledHandler` in `handleNativePurchase`. This is
+the only place where we can intercept the stale event at the moment it actually causes
+harm.
+
+### Key insight — timing
+
+StoreKit re-delivers the stale transaction **within ~100–300 ms** of `store.order()`
+being called (queue processing is immediate). The Apple payment sheet cannot appear in
+less than ~300–500 ms, and a user cannot interact with it before it appears. Therefore:
+
+> Any `cancelled` event that fires within **800 ms** of `store.order()` being called
+> is physically impossible to be a genuine user cancellation.
+
+800 ms is a conservative threshold; in practice stale events arrive in <200 ms.
+
+### Change — add `orderCalledAt` timing guard to `cancelledHandler`
+
+In `handleNativePurchase`, record the timestamp just before `store.order()` is called.
+In `cancelledHandler`, if the event fires within 800 ms of that timestamp, finish the
+transaction (to remove it from the queue permanently) and return without rejecting.
+
+```typescript
+// Inside the await new Promise(...) block in handleNativePurchase:
+
+let orderCalledAt = 0;  // set just before store.order()
+
+const cancelledHandler = (transaction?: any) => {
+  if (transaction) {
+    store.finish(transaction);
+  }
+
+  // Stale-transaction guard: StoreKit re-delivers unfinished cancelled
+  // transactions from previous sessions within milliseconds of store.order().
+  // A genuine user cancellation cannot arrive this quickly — the Apple payment
+  // sheet must animate in (~300–500 ms) before the user can even see it.
+  // 800 ms is a conservative window; stale events consistently arrive < 200 ms.
+  if (orderCalledAt > 0 && (Date.now() - orderCalledAt) < 800) {
+    console.warn("[IAP] cancelled ignored — fired within 800ms of order, stale transaction from previous session");
+    return;
+  }
+
+  // iOS 18.3–18.5 bug guard (unchanged)
+  if (approvedFired) {
+    console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
+    return;
+  }
+
+  store.off(cancelledHandler);
+
+  setTimeout(() => {
+    if (approvedFired) { return; }
+    store.off(verifyHandler);
+    store.off(finishedHandler);
+    reject(new Error("Purchase cancelled."));
+  }, 400);
+};
+
+store.when().approved(verifyHandler);
+store.when().finished(finishedHandler);
+store.when().cancelled(cancelledHandler);
+
+orderCalledAt = Date.now();   // ← set immediately before store.order()
+store.order(offer).then((err: any) => { ... });
+```
+
+### What to do with the existing drain handler in the useEffect
+
+Keep it — it's harmless and provides a belt-and-suspenders finish for any stale events
+that fire in the window between `initialize()` and when `cancelledHandler` is registered.
+But it is **not** the primary fix.
+
+---
+
+## File to Change
+
+- `artifacts/communitas/src/pages/checkout.tsx`
+  - Inside `handleNativePurchase`, the `await new Promise(...)` block (~line 852)
+  - Add `let orderCalledAt = 0;` alongside `let approvedFired = false;`
+  - Add the 800 ms guard at the top of `cancelledHandler`
+  - Move `orderCalledAt = Date.now()` to right before `store.order(offer)`
+
+---
+
+## Verification
+
+1. Build to a device via Xcode (direct install, not TestFlight) so you can see the console.
+2. Open the checkout page — initialization runs, `processPendingTransactions` fires.
+3. Fill the form and tap Subscribe — Xcode console should show the
+   `[IAP] cancelled ignored — fired within 800ms` warning, and the Apple payment
+   sheet should appear without a toast.
+4. Tap Cancel on the Apple sheet — the "Purchase cancelled" toast should still appear
+   (genuine cancellation fires well after 800 ms).
+5. Re-test in sandbox — full purchase flow should complete normally.

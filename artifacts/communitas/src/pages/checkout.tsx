@@ -685,6 +685,19 @@ function NativeCheckoutForm({
       // with PAYMENT_CANCELLED on the next purchase attempt.
       store.initialize([{ platform, options: { needAppReceipt: false } }])
         .then(() => {
+          // Belt-and-suspenders drain: directly finish any stale cancelled
+          // transactions already sitting in localTransactions. They were
+          // delivered during processPendingTransactions (inside initialize())
+          // before any handler was registered, so they remain unfinished in
+          // StoreKit's persistent queue. The primary guard is the 800 ms
+          // timing check in cancelledHandler; this clears the queue so the
+          // stale event may not even re-fire when store.order() is called.
+          const localTxns: any[] = (store as any).localTransactions ?? [];
+          localTxns.forEach((t: any) => {
+            if (t.state === "cancelled") {
+              try { store.finish(t); } catch { /* best-effort */ }
+            }
+          });
           const drainCancelled = (transaction: any) => {
             try { store.finish(transaction); } catch { /* best-effort */ }
           };
@@ -847,10 +860,14 @@ function NativeCheckoutForm({
         // purchase went through and any subsequent `cancelled` event is
         // spurious — we let the `finished` event resolve the promise instead.
         let approvedFired = false;
-        // orderStarted is set to true synchronously before store.order() is
-        // called. Any cancelled event that fires before this point is a stale
-        // event replayed during store.register() and must be ignored.
-        let orderStarted = false;
+        // Timestamp set immediately before store.order() is called.
+        // Stale cancelled transactions from previous sessions are re-delivered
+        // by StoreKit within ~100–300 ms of store.order() (queue processing is
+        // synchronous/immediate). The Apple payment sheet cannot appear in under
+        // ~300–500 ms and the user cannot interact with it before it does, so
+        // any cancelled event that arrives within 800 ms of store.order() is
+        // physically impossible to be a genuine user cancellation.
+        let orderCalledAt = 0;
 
         const verifyHandler = async (receipt: any) => {
           approvedFired = true;
@@ -886,22 +903,20 @@ function NativeCheckoutForm({
         };
 
         const cancelledHandler = (transaction?: any) => {
-          // Finish the transaction immediately so StoreKit removes it from
-          // the persistent queue. This prevents the same stale event from
-          // re-firing on the next store.order() call.
+          // Always finish the transaction so StoreKit removes it from the
+          // persistent queue, whether it is stale or genuine.
           if (transaction) {
             try { store.finish(transaction); } catch { /* best-effort */ }
           }
 
-          // NOTE: orderStarted is set synchronously before store.order() is
-          // called, so ALL async events (including those triggered by
-          // store.order() itself) will see orderStarted=true. The flag only
-          // guards against synchronous replays during store.when() registration,
-          // which never actually occur — the real protection is the drainCancelled
-          // handler in the page-load useEffect that finishes stale transactions
-          // before store.order() is ever called.
-          if (!orderStarted) {
-            console.warn("[IAP] cancelled ignored — fired before store.order()");
+          // Stale-transaction guard: StoreKit re-delivers any unfinished
+          // cancelled transaction from a previous session within ~100–300 ms
+          // of store.order() being called. A genuine user cancellation requires
+          // the Apple payment sheet to animate in (~300–500 ms) before the user
+          // can even see it, let alone tap Cancel. 800 ms is a conservative
+          // threshold — stale events consistently arrive in under 200 ms.
+          if (orderCalledAt > 0 && (Date.now() - orderCalledAt) < 800) {
+            console.warn("[IAP] cancelled ignored — fired within 800 ms of store.order(), stale transaction from previous session");
             return;
           }
 
@@ -909,7 +924,7 @@ function NativeCheckoutForm({
           // successful purchase because Apple shows an email opt-in dialog that
           // the plugin misreads as a cancellation. If `approved` already fired
           // the purchase went through — ignore this spurious cancel. If not yet,
-          // wait a 400ms grace window: a real user cancellation will not be
+          // wait a 400 ms grace window: a real user cancellation will not be
           // followed by an `approved` event within that window.
           if (approvedFired) {
             console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
@@ -918,7 +933,7 @@ function NativeCheckoutForm({
 
           setTimeout(() => {
             if (approvedFired) {
-              console.warn("[IAP] cancelled ignored after grace period — approved fired within 400ms (iOS 18.3–18.5 bug)");
+              console.warn("[IAP] cancelled ignored after grace period — approved fired within 400 ms (iOS 18.3–18.5 bug)");
               return;
             }
             store.off(verifyHandler);
@@ -932,7 +947,7 @@ function NativeCheckoutForm({
         store.when().finished(finishedHandler);
         store.when().cancelled(cancelledHandler);
 
-        orderStarted = true;
+        orderCalledAt = Date.now();
         store.order(offer).then((err: any) => {
           if (err) {
             store.off(verifyHandler);
