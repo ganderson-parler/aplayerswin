@@ -1,0 +1,89 @@
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % cd ~/lns-den
+git pull origin main
+pnpm install
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:release:ios
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+   ╭─────────────────────────────────────────╮
+   │                                         │
+   │   Update available! 10.33.0 → 11.3.0.   │
+   │   Changelog: https://pnpm.io/v/11.3.0   │
+   │    To update, run: pnpm add -g pnpm     │
+   │                                         │
+   ╰─────────────────────────────────────────╯
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 19ms
+. postinstall$ node scripts/fix-lightningcss.cjs
+└─ Done in 41ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.1, bcrypt@6.0.0,                │
+│   core-js@3.49.0, ffmpeg-static@5.3.0, protobufjs@7.6.0, sharp@0.33.5.       │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.2s using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: You have uncommitted changes in the working tree:
+    artifacts/communitas/resources/MOBILE_BUILD.md
+
+  Commit and push them first, then re-run this script.
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % git add artifacts/communitas/resources/MOBILE_BUILD.md
+git commit -m "chore: sync build notes"
+git push origin main
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:release:ios
+[main 4379bc6] chore: sync build notes
+ Committer: Gregory W Anderson <gregorywanderson@Gregorys-MacBook-Air-2.local>
+Your name and email address were configured automatically based
+on your username and hostname. Please check that they are accurate.
+You can suppress this message by setting them explicitly:
+
+    git config --global user.name "Your Name"
+    git config --global user.email you@example.com
+
+After doing this, you may fix the identity used for this commit with:
+
+    git commit --amend --reset-author
+
+ 1 file changed, 1 insertion(+)
+To https://github.com/ganderson-parler/lns-den.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/ganderson-parler/lns-den.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: Local branch 'main' is out of sync with origin/main.
+         Behind: 3 commit(s). Ahead: 1 commit(s).
+
+  If you have unpushed commits: git push gh main
+  If you need to pull:          git pull
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 
