@@ -644,76 +644,14 @@ function NativeCheckoutForm({
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
 
-  // Guard so store.initialize() runs only once per component mount.
-  // Re-renders from interval switching should only call store.update()
-  // (price refresh), not store.initialize() (full queue reprocessing).
-  // Re-processing the queue on every render is what re-delivers stale
-  // cancelled transactions and causes store.order() to fail immediately.
-  const storeInitialized = useRef(false);
-
-  useEffect(() => {
-    if (!effectiveIsIOS || !isNativePlatform) return;
-    const productId = interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual;
-    if (!productId) return;
-    const cdv = (window as any).CdvPurchase;
-    if (!cdv?.store) return;
-    const store = cdv.store;
-    const platform = cdv.Platform.APPLE_APPSTORE;
-
-    const updatePrice = () => {
-      const product = store.get(productId, platform);
-      const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
-      if (pricingPhase?.price) {
-        const suffix = interval === "monthly" ? "/mo" : "/yr";
-        setAppleStorePrice(`${pricingPhase.price}${suffix}`);
-      }
-    };
-
-    store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
-
-    if (!storeInitialized.current) {
-      storeInitialized.current = true;
-
-      // store.when().cancelled() only exists AFTER store.initialize() has
-      // run and wired up the plugin internals. Calling it before initialize()
-      // crashes in production builds where when() returns a bare object
-      // without .cancelled() attached yet. Register the drain listener
-      // inside .then() — after initialize() — where it is guaranteed to
-      // exist. store.update() then re-delivers any unfinished cancelled
-      // transactions from StoreKit's persistent queue; store.finish() on
-      // each one clears the queue so store.order() doesn't fail immediately
-      // with PAYMENT_CANCELLED on the next purchase attempt.
-      store.initialize([{ platform, options: { needAppReceipt: false } }])
-        .then(() => {
-          // Belt-and-suspenders drain: directly finish any stale cancelled
-          // transactions already sitting in localTransactions. They were
-          // delivered during processPendingTransactions (inside initialize())
-          // before any handler was registered, so they remain unfinished in
-          // StoreKit's persistent queue. The primary guard is the 800 ms
-          // timing check in cancelledHandler; this clears the queue so the
-          // stale event may not even re-fire when store.order() is called.
-          const localTxns: any[] = (store as any).localTransactions ?? [];
-          localTxns.forEach((t: any) => {
-            if (t.state === "cancelled") {
-              try { store.finish(t); } catch { /* best-effort */ }
-            }
-          });
-          const drainCancelled = (transaction: any) => {
-            try { store.finish(transaction); } catch { /* best-effort */ }
-          };
-          store.when().cancelled(drainCancelled);
-          return store.update()
-            .then(() => { store.off(drainCancelled); updatePrice(); })
-            .catch(() => { store.off(drainCancelled); });
-        })
-        .catch(() => {});
-    } else {
-      // Already initialized — just refresh the price display.
-      store.update()
-        .then(() => updatePrice())
-        .catch(() => {});
-    }
-  }, [effectiveIsIOS, interval, plan.appleProductIdMonthly, plan.appleProductIdAnnual]);
+  // StoreKit is intentionally NOT initialized on page mount.
+  // store.initialize() triggers processPendingTransactions which re-delivers
+  // any unfinished cancelled transaction from a previous session. Initializing
+  // early (before the user taps Subscribe) means the stale event is delivered
+  // with no way to distinguish it from a genuine cancellation. Instead, we
+  // initialize lazily inside handleNativePurchase, immediately before registering
+  // event handlers, so orderCalledAt is always set before cancelledHandler is
+  // registered — making the 800ms stale-event guard reliable.
 
   // Apple App Review 1.2 / 5.1.1(v): legal acceptance must be sent with the
   // registration payload, and the server records the CoC acceptance in the
@@ -833,40 +771,24 @@ function NativeCheckoutForm({
       const store = cdv.store;
       const platform = effectiveIsIOS ? cdv.Platform.APPLE_APPSTORE : cdv.Platform.GOOGLE_PLAY;
 
-      // Do NOT call store.register(), store.initialize(), or store.update()
-      // here — the page-load useEffect already handles all three. Re-calling
-      // any of them triggers cordova-plugin-purchase to replay stale
-      // `cancelled` events from previous sessions (synchronously or via
-      // microtask), which fires the cancel toast before the payment sheet
-      // even appears. Just go straight to store.get() and store.order().
-
-      const storeProduct = store.get(productId, platform);
-      if (!storeProduct) {
-        throw new Error("Could not load product from store. Please try again.");
-      }
-
-      const offer = storeProduct.getOffer();
-      if (!offer) {
-        throw new Error("No offer available for this product.");
-      }
-
       toast({ description: "Opening App Store checkout…" });
 
+      // Lazy StoreKit initialization — the root fix for the stale-transaction
+      // cancel toast. store.initialize() fires processPendingTransactions
+      // internally, re-delivering any unfinished cancelled transaction from a
+      // previous session. When initialization happened at page mount (useEffect),
+      // the stale event arrived before any handler was registered, leaving the
+      // transaction unfinished. On Subscribe tap, store.order() caused StoreKit
+      // to re-deliver it, cancelledHandler fired, and the toast appeared.
+      //
+      // Fix: initialize here, on Subscribe tap. We set orderCalledAt = Date.now()
+      // BEFORE registering cancelledHandler. Any stale event that replays when
+      // the handler registers fires with elapsed ~0 ms — well inside the 800 ms
+      // guard — and is silently discarded. Genuine user cancellations arrive
+      // >800 ms later (after the payment sheet animates in).
+
       await new Promise<void>((resolve, reject) => {
-        // iOS 18.3–18.5 bug: StoreKit fires the `cancelled` event after the
-        // purchase succeeds because Apple shows an email opt-in dialog that
-        // the plugin misreads as a cancellation. Guard against this by
-        // tracking whether `approved` has already fired. If it has, the
-        // purchase went through and any subsequent `cancelled` event is
-        // spurious — we let the `finished` event resolve the promise instead.
         let approvedFired = false;
-        // Timestamp set immediately before store.order() is called.
-        // Stale cancelled transactions from previous sessions are re-delivered
-        // by StoreKit within ~100–300 ms of store.order() (queue processing is
-        // synchronous/immediate). The Apple payment sheet cannot appear in under
-        // ~300–500 ms and the user cannot interact with it before it does, so
-        // any cancelled event that arrives within 800 ms of store.order() is
-        // physically impossible to be a genuine user cancellation.
         let orderCalledAt = 0;
 
         const verifyHandler = async (receipt: any) => {
@@ -903,89 +825,97 @@ function NativeCheckoutForm({
         };
 
         const cancelledHandler = (transaction?: any) => {
-          // Always finish the transaction so StoreKit removes it from the
-          // persistent queue, whether it is stale or genuine.
           if (transaction) {
             try { store.finish(transaction); } catch { /* best-effort */ }
           }
 
-          // Stale-transaction guard: StoreKit re-delivers any unfinished
-          // cancelled transaction from a previous session within ~100–300 ms
-          // of store.order() being called. A genuine user cancellation requires
-          // the Apple payment sheet to animate in (~300–500 ms) before the user
-          // can even see it, let alone tap Cancel. 800 ms is a conservative
-          // threshold — stale events consistently arrive in under 200 ms.
-          if (orderCalledAt > 0 && (Date.now() - orderCalledAt) < 800) {
-            console.warn("[IAP] cancelled ignored — fired within 800 ms of store.order(), stale transaction from previous session");
+          // Stale-transaction guard: orderCalledAt is set immediately before
+          // this handler is registered (inside the store.initialize .then()).
+          // Any cancelled event within 800 ms is a stale transaction from
+          // processPendingTransactions — not a genuine user cancellation.
+          // The Apple payment sheet takes 300–500 ms to animate in; the user
+          // cannot tap Cancel before it appears.
+          if ((Date.now() - orderCalledAt) < 800) {
+            console.warn("[IAP] cancelled ignored — fired " + (Date.now() - orderCalledAt) + "ms after handler registration; stale transaction");
             return;
           }
 
-          // Guard (iOS 18.3–18.5 bug): StoreKit fires `cancelled` after a
-          // successful purchase because Apple shows an email opt-in dialog that
-          // the plugin misreads as a cancellation. If `approved` already fired
-          // the purchase went through — ignore this spurious cancel. If not yet,
-          // wait a 400 ms grace window: a real user cancellation will not be
-          // followed by an `approved` event within that window.
+          // iOS 18.3–18.5 bug: StoreKit fires `cancelled` after a successful
+          // purchase due to an email opt-in dialog the plugin misreads as a
+          // cancellation. If `approved` already fired, ignore this event.
           if (approvedFired) {
             console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
             return;
           }
 
+          store.off(cancelledHandler);
           setTimeout(() => {
             if (approvedFired) {
-              console.warn("[IAP] cancelled ignored after grace period — approved fired within 400 ms (iOS 18.3–18.5 bug)");
+              console.warn("[IAP] cancelled ignored after grace period — approved fired within 400 ms");
               return;
             }
             store.off(verifyHandler);
             store.off(finishedHandler);
-            store.off(cancelledHandler);
             reject(new Error("Purchase cancelled."));
           }, 400);
         };
 
-        store.when().approved(verifyHandler);
-        store.when().finished(finishedHandler);
-        store.when().cancelled(cancelledHandler);
-
-        // Wrap store.order() in a retry helper so that an immediate
-        // PAYMENT_CANCELLED failure (path B — returned directly by
-        // store.order() before any event fires) is treated as a stale
-        // transaction rather than a genuine rejection. Stale cancelled
-        // transactions cause store.order() to fail within ~100-300 ms;
-        // finish them from localTransactions, wait 300 ms for StoreKit
-        // to clear its queue, then retry once. Handlers stay registered
-        // across the retry so approve/finish/cancel events still work.
-        let orderAttempt = 0;
-        const doOrder = () => {
-          orderAttempt++;
-          orderCalledAt = Date.now();
-          console.warn("[IAP] store.order() called at", orderCalledAt, "attempt", orderAttempt);
-          store.order(offer).then((err: any) => {
-            if (!err) return; // no error — wait for event handlers
-            const elapsed = Date.now() - orderCalledAt;
-            const looksStale =
-              elapsed < 800 &&
-              ((err.message ?? "").toLowerCase().includes("cancel") ||
-                err.code === 1001);
-            if (looksStale && orderAttempt === 1) {
-              console.warn(
-                "[IAP] store.order() failed immediately — draining stale transactions and retrying",
-                err.message ?? err.code,
-              );
-              const txns: any[] = (store as any).localTransactions ?? [];
-              txns.forEach((t: any) => {
-                try { store.finish(t); } catch { /* best-effort */ }
-              });
-              setTimeout(doOrder, 300);
+        store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
+        store.initialize([{ platform, options: { needAppReceipt: false } }])
+          .then(() => {
+            const storeProduct = store.get(productId, platform);
+            if (!storeProduct) {
+              reject(new Error("Could not load product from store. Please try again."));
               return;
             }
-            store.off(verifyHandler);
-            store.off(finishedHandler);
-            store.off(cancelledHandler);
-            reject(new Error(err.message || String(err.code) || "Purchase failed"));
+            const offer = storeProduct.getOffer();
+            if (!offer) {
+              reject(new Error("No offer available for this product."));
+              return;
+            }
+
+            // Set orderCalledAt BEFORE registering cancelledHandler so that
+            // any stale event replay fires with elapsed ~0 ms and is caught
+            // by the 800 ms guard.
+            orderCalledAt = Date.now();
+            console.warn("[IAP] store initialized, handlers registering at", orderCalledAt);
+
+            store.when().approved(verifyHandler);
+            store.when().finished(finishedHandler);
+            store.when().cancelled(cancelledHandler);
+
+            // Path-B safety: if store.order() itself returns PAYMENT_CANCELLED
+            // immediately (stale transaction still in queue), finish local
+            // transactions and retry once after 300 ms.
+            let orderAttempt = 0;
+            const doOrder = () => {
+              orderAttempt++;
+              orderCalledAt = Date.now();
+              console.warn("[IAP] store.order() called at", orderCalledAt, "attempt", orderAttempt);
+              store.order(offer).then((err: any) => {
+                if (!err) return;
+                const elapsed = Date.now() - orderCalledAt;
+                const looksStale =
+                  elapsed < 800 &&
+                  ((err.message ?? "").toLowerCase().includes("cancel") || err.code === 1001);
+                if (looksStale && orderAttempt === 1) {
+                  console.warn("[IAP] store.order() failed immediately — draining and retrying", err.message ?? err.code);
+                  const txns: any[] = (store as any).localTransactions ?? [];
+                  txns.forEach((t: any) => { try { store.finish(t); } catch { /* best-effort */ } });
+                  setTimeout(doOrder, 300);
+                  return;
+                }
+                store.off(verifyHandler);
+                store.off(finishedHandler);
+                store.off(cancelledHandler);
+                reject(new Error(err.message || String(err.code) || "Purchase failed"));
+              });
+            };
+            doOrder();
+          })
+          .catch((initErr: any) => {
+            reject(new Error(initErr?.message || "Store initialization failed. Please try again."));
           });
-        };
-        doOrder();
       });
 
       setLocation("/onboarding");

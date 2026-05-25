@@ -1,0 +1,167 @@
+# IAP TestFlight Cancel Toast — Definitive Root Cause & Fix
+
+## Context
+
+In TestFlight (not sandbox), tapping Subscribe on the checkout page immediately shows
+"Purchase cancelled — tap Subscribe to try again" before the Apple payment sheet appears.
+Multiple fix attempts introduced regressions (blank gray screen, Subscribe button silently
+not responding). The root cause and the correct minimal fix are described below.
+
+---
+
+## Confirmed Root Cause (from Xcode log)
+
+`store.initialize()` calls `processPendingTransactions` internally. StoreKit re-delivers
+any unfinished cancelled transaction from a previous session at that point. Because no
+`store.when()` handler is registered during initialization, those events are lost — but
+the transactions **stay unfinished in StoreKit's payment queue**. When `store.order()` is
+called later, StoreKit re-delivers the unfinished transaction again. This time
+`cancelledHandler` IS registered, it fires, and the toast appears.
+
+### Why sandbox works fine
+
+Sandbox IAP uses an ephemeral StoreKit environment with no lingering transactions.
+
+---
+
+## Correct Architecture (simplified)
+
+The page-load `useEffect` that calls `store.register()` + `store.initialize()` was added
+only to fetch the **localized App Store price** for display. But the code already has a
+fallback: `appleStorePrice ?? formatPrice(plan.priceMonthly)`. The App Store price is
+nice-to-have; the database price works fine.
+
+**Remove all StoreKit calls from page load entirely.** StoreKit should only be touched
+in one place: inside `handleNativePurchase` when the user taps Subscribe.
+
+This eliminates the stale-transaction problem at its source.
+
+---
+
+## The Fix — two changes only
+
+### Change 1 — Delete the page-load store initialization useEffect
+
+Remove the entire `useEffect` block (currently ~lines 651–697) that calls
+`store.register()`, `store.initialize()`, and `store.update()`. Also remove the
+`storeInitialized = useRef(false)` ref that was added alongside it.
+
+The `appleStorePrice` state and `priceLabel` fallback can stay — they'll just never
+get populated from the App Store, and the button will show the database price instead.
+That is correct and acceptable.
+
+### Change 2 — Add `orderCalledAt` timing guard inside `handleNativePurchase`
+
+Inside the `await new Promise(...)` block in `handleNativePurchase`, add one variable
+and one guard. The full promise block should look exactly like this:
+
+```typescript
+await new Promise<void>((resolve, reject) => {
+  let approvedFired = false;
+  let orderCalledAt = 0;
+
+  const verifyHandler = async (receipt: any) => {
+    approvedFired = true;
+    const txn = receipt.transactions?.[0];
+    if (!txn) return;
+    try {
+      if (effectiveIsIOS) {
+        const txId = txn.transactionId
+          || txn.nativePurchase?.transactionIdentifier
+          || txn.nativePurchase?.originalTransactionId;
+        if (!txId) throw new Error("No transaction ID available from App Store.");
+        await billingApi.verifyAppleIap({ transactionId: txId, productId });
+      } else {
+        const token = txn.purchaseToken || txn.nativePurchase?.purchaseToken;
+        if (!token) throw new Error("No purchase token available from Google Play.");
+        await billingApi.verifyGoogleIap({
+          purchaseToken: token,
+          productId,
+          orderId: txn.nativePurchase?.orderId,
+        });
+      }
+      await store.finish(receipt);
+    } catch (verifyErr: any) {
+      reject(verifyErr);
+    }
+  };
+
+  const finishedHandler = () => {
+    store.off(verifyHandler);
+    store.off(finishedHandler);
+    store.off(cancelledHandler);
+    resolve();
+  };
+
+  const cancelledHandler = (transaction?: any) => {
+    if (transaction) {
+      store.finish(transaction);
+    }
+
+    // Stale-transaction guard: StoreKit re-delivers unfinished cancelled
+    // transactions from previous sessions within ~100-200ms of store.order().
+    // A genuine user cancellation cannot arrive this quickly — the Apple
+    // payment sheet must animate in (300-500ms) before the user can see it.
+    // 800ms is a safe, conservative threshold.
+    if (orderCalledAt > 0 && (Date.now() - orderCalledAt) < 800) {
+      console.warn("[IAP] cancelled ignored — stale transaction fired " + (Date.now() - orderCalledAt) + "ms after store.order()");
+      return;
+    }
+
+    // iOS 18.3-18.5 bug: StoreKit fires cancelled after purchase succeeds
+    // due to an email opt-in dialog the plugin misreads as a cancellation.
+    if (approvedFired) {
+      console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3-18.5 bug)");
+      return;
+    }
+
+    store.off(cancelledHandler);
+
+    setTimeout(() => {
+      if (approvedFired) { return; }
+      store.off(verifyHandler);
+      store.off(finishedHandler);
+      reject(new Error("Purchase cancelled."));
+    }, 400);
+  };
+
+  store.when().approved(verifyHandler);
+  store.when().finished(finishedHandler);
+  store.when().cancelled(cancelledHandler);
+
+  orderCalledAt = Date.now();
+  console.warn("[IAP] store.order() called at", orderCalledAt);
+  store.order(offer).then((err: any) => {
+    if (err) {
+      store.off(verifyHandler);
+      store.off(finishedHandler);
+      store.off(cancelledHandler);
+      reject(new Error(err.message || String(err.code) || "Purchase failed"));
+    }
+  });
+});
+```
+
+---
+
+## File to Change
+
+`artifacts/communitas/src/pages/checkout.tsx`
+
+- **Delete** the `storeInitialized = useRef(false)` declaration
+- **Delete** the entire `useEffect` block that calls `store.initialize()` (~lines 651–697)
+- **Replace** the `await new Promise<void>(...)` block in `handleNativePurchase` with
+  the version above
+
+---
+
+## Verification
+
+1. Build to device via Xcode. Tap Subscribe — Xcode console should show
+   `[IAP] store.order() called at <timestamp>`.
+2. If the cancel toast still fires, the console will show
+   `[IAP] cancelled ignored — stale transaction fired Xms after store.order()`
+   confirming the 800ms guard caught it.
+3. If the toast shows WITHOUT the `[IAP]` warning, the cancellation is genuine
+   (user actually dismissed the Apple sheet) and is working correctly.
+4. Complete a sandbox purchase end-to-end to confirm the happy path still works.

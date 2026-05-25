@@ -1,0 +1,162 @@
+`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Reading from public effective user settings.
+Could not create a sandbox extension for '/var/containers/Bundle/Application/7E6F3569-99CC-4A94-A3E8-E79958CACD5C/App.app'
+KeyboardPlugin: no resize
+[CdvPurchase.AppleAppStore.objc] Initialized.
+⚡️  Loading app at capacitor://localhost...
+WebContent[16352] Unable to hide query parameters from script (missing data)
+⚡️  [log] - onscript loading complete
+⚡️  [log] - Create CdvPurchase...
+⚡️  To Native ->  LNSAudioPlayer addListener 7606983
+⚡️  To Native ->  LNSAudioPlayer addListener 7606984
+⚡️  To Native ->  LNSAudioPlayer addListener 7606985
+⚡️  To Native ->  LNSAudioPlayer addListener 7606986
+WebContent[16352] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+⚡️  To Native ->  App addListener 7606987
+⚡️  To Native ->  App getInfo 7606988
+⚡️  To Native ->  Keyboard addListener 7606989
+⚡️  To Native ->  Keyboard addListener 7606990
+⚡️  To Native ->  StatusBar setStyle 7606991
+⚡️  TO JS {"build":"17","version":"1.0","name":"Lions Not Sheep","id":"com.lionsnotsheep.den"}
+⚡️  TO JS {}
+⚡️  To Native ->  StatusBar setOverlaysWebView 7606992
+⚡️  To Native ->  NativeBiometric isAvailable 7606993
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 7606994
+⚡️  TO JS {"biometryType":2,"deviceIsSecure":true,"authenticationStrength":1,"isAvailable":true,"strongBiometryIsAvailable":true}
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setScroll 7606995
+⚡️  TO JS undefined
+⚡️  WebView loaded
+⚡️  To Native ->  SplashScreen hide 7606996
+⚡️  TO JS undefined
+WebContent[16352] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+To Native Cordova ->  InAppPurchase setup InAppPurchase240341776 ["options": []]
+To Native Cordova ->  InAppPurchase canMakePayments InAppPurchase240341777 ["options": []]
+To Native Cordova ->  InAppPurchase getStorefront InAppPurchase240341778 ["options": []]
+To Native Cordova ->  InAppPurchase load InAppPurchase240341779 ["options": [<__NSArrayM 0x1185dd650>(
+com.lionsnotsheep.den.membership.monthly
+)
+]]
+To Native Cordova ->  InAppPurchase processPendingTransactions InAppPurchase240341780 ["options": []]
+To Native Cordova ->  InAppPurchase appStoreReceipt InAppPurchase240341781 ["options": []]
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x1187c6b70 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186da200.width == _UIButtonBarButton:0x12c8b9900.width   (active)>",
+    "<NSLayoutConstraint:0x1187c6d00 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c9c8380]   (active, names: '|':_UIButtonBarButton:0x12c8b9900 )>",
+    "<NSLayoutConstraint:0x1187c6d50 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8380]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8b9900 )>",
+    "<NSLayoutConstraint:0x1187c7340 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186da200.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x1187c6d50 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8380]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8b9900 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x1187c7840 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186da600.width == _UIButtonBarButton:0x12c8b9e00.width   (active)>",
+    "<NSLayoutConstraint:0x1187c7930 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c9c8700]   (active, names: '|':_UIButtonBarButton:0x12c8b9e00 )>",
+    "<NSLayoutConstraint:0x1187c7980 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8700]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8b9e00 )>",
+    "<NSLayoutConstraint:0x1187c7f20 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186da600.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x1187c7980 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8700]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8b9e00 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x11858e2b0 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186daa00.width == _UIButtonBarButton:0x12c8ba300.width   (active)>",
+    "<NSLayoutConstraint:0x12ca84000 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c9c8a80]   (active, names: '|':_UIButtonBarButton:0x12c8ba300 )>",
+    "<NSLayoutConstraint:0x12ca84050 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8a80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8ba300 )>",
+    "<NSLayoutConstraint:0x12ca84500 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1186daa00.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x12ca84050 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c9c8a80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c8ba300 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 58CDD14F-E332-4A4A-9E76-E2F32B41B264
+containerToPush is nil, will not push anything to candidate receiver for request token: AC39E2B0
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 58CDD14F-E332-4A4A-9E76-E2F32B41B264
+⚡️  TO JS {"keyboardHeight":376}
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 58CDD14F-E332-4A4A-9E76-E2F32B41B264
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 58CDD14F-E332-4A4A-9E76-E2F32B41B264
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 58CDD14F-E332-4A4A-9E76-E2F32B41B264
+⚡️  TO JS {"keyboardHeight":403}
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+⚡️  TO JS {"isActive":false}
+⚡️  TO JS {"isActive":true}
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS {"isActive":false}
+Snapshotting a view (0x1184f7400, UIKeyboardImpl) that is not in a visible window requires afterScreenUpdates:YES.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = dismissAutoFillPanel, customInfoType = UIUserInteractionRemoteInputOperations
+⚡️  TO JS {"isActive":true}
+⚡️  TO JS {"isActive":false}
+Snapshotting a view (0x12c800000, UIKeyboardImpl) that has not been rendered at least once requires afterScreenUpdates:YES.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = dismissAutoFillPanel, customInfoType = UIUserInteractionRemoteInputOperations
+⚡️  TO JS {"isActive":true}
+⚡️  TO JS {"isActive":false}
+Snapshotting a view (0x12c800800, UIKeyboardImpl) that has not been rendered at least once requires afterScreenUpdates:YES.
