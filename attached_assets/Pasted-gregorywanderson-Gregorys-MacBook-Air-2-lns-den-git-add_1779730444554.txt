@@ -1,0 +1,94 @@
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % git add artifacts/communitas/ios/App/App.xcodeproj/project.pbxproj
+git commit -m "chore: sync pbxproj after archive [build 7]"
+git push origin main
+
+[main 033c1e7] chore: sync pbxproj after archive [build 7]
+ Committer: Gregory W Anderson <gregorywanderson@Gregorys-MacBook-Air-2.local>
+Your name and email address were configured automatically based
+on your username and hostname. Please check that they are accurate.
+You can suppress this message by setting them explicitly:
+
+    git config --global user.name "Your Name"
+    git config --global user.email you@example.com
+
+After doing this, you may fix the identity used for this commit with:
+
+    git commit --amend --reset-author
+
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+Enumerating objects: 15, done.
+Counting objects: 100% (15/15), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (8/8), 798 bytes | 798.00 KiB/s, done.
+Total 8 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/ganderson-parler/lns-den.git
+   d50f6e0..033c1e7  main -> main
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % git add artifacts/communitas/ios/App/App.xcodeproj/project.pbxproj
+git commit -m "chore: sync pbxproj after archive [build 9]"
+git push origin main
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   artifacts/communitas/resources/MOBILE_BUILD.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	artifacts/communitas/ios/App/App.xcodeproj/xcshareddata/
+	artifacts/communitas/ios/App/App/Lions Not Sheep: The Den.storekit
+	artifacts/communitas/ios/App/Lions Not Sheep: The Den.storekit
+	artifacts/communitas/ios/App/storekit.storekit
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Everything up-to-date
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % cd ~/lns-den
+git pull origin main
+pnpm install
+VITE_API_URL=https://den.lionsnotsheepden.com pnpm --filter @workspace/communitas run cap:release:ios
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+   ╭─────────────────────────────────────────╮
+   │                                         │
+   │   Update available! 10.33.0 → 11.3.0.   │
+   │   Changelog: https://pnpm.io/v/11.3.0   │
+   │    To update, run: pnpm add -g pnpm     │
+   │                                         │
+   ╰─────────────────────────────────────────╯
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_use…
+└─ Done in 19ms
+. postinstall$ node scripts/fix-lightningcss.cjs
+└─ Done in 41ms
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @firebase/util@1.15.1, bcrypt@6.0.0,                │
+│   core-js@3.49.0, ffmpeg-static@5.3.0, protobufjs@7.6.0, sharp@0.33.5.       │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.2s using pnpm v10.33.0
+
+> @workspace/communitas@0.0.0 cap:release:ios /Users/gregorywanderson/lns-den/artifacts/communitas
+> bash scripts/ios-release.sh
+
+==> iOS release prep
+==> checking git status
+
+  ERROR: You have uncommitted changes in the working tree:
+    artifacts/communitas/resources/MOBILE_BUILD.md
+
+  Commit and push them first, then re-run this script.
+
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 
