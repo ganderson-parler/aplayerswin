@@ -1245,17 +1245,43 @@ router.post("/billing/checkout-confirm", async (req, res) => {
 
 // --- Apple IAP (App Store Server API v2) ---
 
+function normalizeApplePrivateKey(raw: string): string {
+  let v = raw;
+  if (v.charCodeAt(0) === 0xfeff) v = v.slice(1);
+  v = v.trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1);
+  }
+  v = v.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+  if (!v.includes("-----BEGIN")) {
+    try {
+      const decoded = Buffer.from(v.replace(/\s+/g, ""), "base64").toString("utf-8");
+      if (decoded.includes("-----BEGIN")) v = decoded;
+    } catch {}
+  }
+  if (!v.includes("-----BEGIN")) {
+    const body = v.replace(/\s+/g, "");
+    v = `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)?.join("\n") ?? body}\n-----END PRIVATE KEY-----\n`;
+  }
+  // Repair single-line PEM: spaces between header/body/footer → newlines
+  v = v.replace(/(-----BEGIN [^-]+-----)\s+/g, "$1\n")
+       .replace(/\s+(-----END [^-]+-----)/g, "\n$1");
+  if (!v.endsWith("\n")) v += "\n";
+  return v;
+}
+
 async function generateAppleJWT(): Promise<string> {
   const { SignJWT, importPKCS8 } = await import("jose");
   const keyId = process.env.APPLE_KEY_ID;
   const issuerId = process.env.APPLE_ISSUER_ID;
-  const privateKeyPem = process.env.APPLE_PRIVATE_KEY;
+  const rawKey = process.env.APPLE_PRIVATE_KEY;
   const bundleId = process.env.APPLE_BUNDLE_ID;
 
-  if (!keyId || !issuerId || !privateKeyPem || !bundleId) {
+  if (!keyId || !issuerId || !rawKey || !bundleId) {
     throw new Error("Apple App Store Server API credentials not fully configured");
   }
 
+  const privateKeyPem = normalizeApplePrivateKey(rawKey);
   const key = await importPKCS8(privateKeyPem, "ES256");
 
   const jwt = await new SignJWT({
