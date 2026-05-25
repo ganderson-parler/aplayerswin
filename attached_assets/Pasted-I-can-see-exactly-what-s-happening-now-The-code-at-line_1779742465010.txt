@@ -1,0 +1,34 @@
+I can see exactly what's happening now. The code at lines 840-848 still requires store.get(productId, platform) to succeed (which needs the useEffect to have finished). And the Cordova sequence fires once at page mount — that's the useEffect still running. The three "handlers registering" logs are three Subscribe taps, each starting the promise block.
+
+The problem with the current guard is subtle. The stale cancelled transaction fires inside the promise block when store.when().cancelled(cancelledHandler) is registered — before store.order() is ever called. So orderCalledAt is still 0 at that moment, and the guard orderCalledAt > 0 && never fires. The cancel handler rejects immediately, toast shows, user retries.
+
+Let me update the plan with the correct fix.
+
+Edited
+can-you-review-this-breezy-canyon.md
++16
+-10
+The Build 18 log makes the bug crystal clear. Here's exactly what's happening and how to fix it for Build 19:
+
+What the log reveals:
+
+The Cordova InAppPurchase setup/canMakePayments/.../processPendingTransactions sequence fires once, at checkout page mount — that's the page-load useEffect still running. Good, that confirms Replit kept it.
+
+The [IAP] store initialized, handlers registering message fires 3 times — once per Subscribe tap. That log is inside the promise block (not the useEffect). Each tap enters the promise block, registers store.when().cancelled(cancelledHandler), and the stale cancelled transaction fires immediately — before store.order() is ever reached. Since orderCalledAt is 0 at that moment, the guard orderCalledAt > 0 && is false and the event falls through → reject → toast → done. That's why InAppPurchase order never appears in the log.
+
+The fix — one-character change in cancelledHandler:
+
+Change this line:
+
+if (orderCalledAt > 0 && (Date.now() - orderCalledAt) < 800) {
+To this:
+
+if (orderCalledAt === 0 || (Date.now() - orderCalledAt) < 800) {
+Logic:
+
+orderCalledAt === 0 → store.order() hasn't been called yet → the user hasn't seen a payment sheet → cancellation is impossible → it's a stale event
+time < 800ms after order() → already in the plan as a secondary guard
+A genuine user cancellation fires after the Apple sheet animates in (300-500ms minimum) + user taps Cancel, so it always arrives well after 800ms with orderCalledAt > 0.
+
+Tell Replit: in handleNativePurchase, inside the cancelledHandler, find the line if (orderCalledAt > 0 && ...) and change it to if (orderCalledAt === 0 || ...). That's the entire Build 19 change.
+
