@@ -651,15 +651,6 @@ function NativeCheckoutForm({
   // cancelled transactions and causes store.order() to fail immediately.
   const storeInitialized = useRef(false);
 
-  const fetchApplePrice = (store: any, productId: string, interval: string) => {
-    const product = store.get(productId, store._platform ?? (window as any).CdvPurchase?.Platform?.APPLE_APPSTORE);
-    const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
-    if (pricingPhase?.price) {
-      const suffix = interval === "monthly" ? "/mo" : "/yr";
-      setAppleStorePrice(`${pricingPhase.price}${suffix}`);
-    }
-  };
-
   useEffect(() => {
     if (!effectiveIsIOS || !isNativePlatform) return;
     const productId = interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual;
@@ -668,6 +659,15 @@ function NativeCheckoutForm({
     if (!cdv?.store) return;
     const store = cdv.store;
     const platform = cdv.Platform.APPLE_APPSTORE;
+
+    const updatePrice = () => {
+      const product = store.get(productId, platform);
+      const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
+      if (pricingPhase?.price) {
+        const suffix = interval === "monthly" ? "/mo" : "/yr";
+        setAppleStorePrice(`${pricingPhase.price}${suffix}`);
+      }
+    };
 
     store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
 
@@ -690,12 +690,12 @@ function NativeCheckoutForm({
           store.off(drainCancelled);
           return store.update();
         })
-        .then(() => fetchApplePrice(store, productId, interval))
+        .then(() => updatePrice())
         .catch(() => { store.off(drainCancelled); });
     } else {
       // Already initialized — just refresh the price display.
       store.update()
-        .then(() => fetchApplePrice(store, productId, interval))
+        .then(() => updatePrice())
         .catch(() => {});
     }
   }, [effectiveIsIOS, interval, plan.appleProductIdMonthly, plan.appleProductIdAnnual]);
