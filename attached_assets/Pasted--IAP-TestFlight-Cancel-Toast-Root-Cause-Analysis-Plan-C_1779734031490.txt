@@ -1,0 +1,174 @@
+# IAP TestFlight Cancel Toast — Root Cause Analysis & Plan
+
+## Context
+
+In TestFlight (not sandbox), tapping Subscribe on the checkout page immediately shows
+"Purchase cancelled — tap Subscribe to try again" before the Apple payment sheet ever
+appears. The previous fix (conditional `store.register()`) did not resolve the issue
+because the double-register was a red herring. The real cause is described below.
+
+---
+
+## Root Cause
+
+StoreKit's payment queue is **persistent across sessions**. When a TestFlight user
+starts a purchase and cancels (or the app is killed mid-flow), StoreKit keeps that
+cancelled/failed transaction in the queue as **unfinished** until someone calls
+`finishTransaction()` on it.
+
+When `store.initialize()` runs (page-load useEffect, line 656), cordova-plugin-purchase
+tells StoreKit to restore the queue. If there is a stale cancelled transaction,
+the plugin fires `store.when().cancelled()`. At that moment **no handlers are
+registered** (the `store.when()` calls in `handleNativePurchase` only run after the
+user taps Submit), so the event fires into the void. The transaction stays **unfinished
+in the queue**.
+
+When the user taps Subscribe:
+1. `store.when().cancelled(cancelledHandler)` is registered (line 904)
+2. `orderStarted = true` (line 906)
+3. `store.order(offer)` is called (line 907)
+4. StoreKit processes the full queue before issuing the new payment. It re-delivers
+   the **unfinished stale transaction** to its observer, firing `cancelled` again —
+   this time the handler IS registered.
+5. `cancelledHandler` runs: `orderStarted=true` passes Guard 1, `approvedFired=false`
+   passes Guard 2. The 400 ms timeout starts.
+6. Within 400 ms the new transaction's `approved` event has not fired (the payment
+   sheet hasn't even appeared yet), so `reject("Purchase cancelled")` fires and the
+   toast shows.
+
+### Why sandbox doesn't reproduce this
+
+Sandbox IAP uses a clean, ephemeral StoreKit environment. Each sandbox test account
+starts fresh with no lingering payment queue entries. TestFlight runs against a
+production-adjacent StoreKit environment where unfinished transactions from prior
+builds/runs persist.
+
+### Secondary issue — `store.initialize()` called on every interval change
+
+The page-load useEffect (lines 647–667) has `interval`, `plan.appleProductIdMonthly`,
+and `plan.appleProductIdAnnual` in its dependency array. Every time the user toggles
+between monthly and annual, `store.initialize()` is called again. Each call re-processes
+the payment queue, potentially re-delivering stale events.
+
+### Why the existing guards don't help
+
+- **`orderStarted` guard (line 872)**: `orderStarted = true` is set synchronously
+  (line 906) before `store.order()`. All events are async, so by the time any handler
+  fires `orderStarted` is already `true`. The guard is structurally broken — it can
+  only catch events that fire synchronously during `store.when()` registration, which
+  never happens.
+- **400 ms grace window (lines 890–899)**: Intended for the iOS 18.3–18.5 email
+  opt-in dialog false-cancel. Doesn't help here because the stale cancelled fires
+  immediately and the new `approved` won't arrive for several more seconds (user
+  hasn't seen the sheet yet).
+- **`cancelledHandler` signature `() =>`**: The handler ignores the transaction
+  object that cordova-plugin-purchase v13 passes as its argument. With that object
+  we could inspect `purchaseDate` or `transactionId` to tell stale from live.
+
+---
+
+## Recommended Fix
+
+### Change 1 — Drain stale cancelled transactions during initialization (critical)
+
+In the page-load useEffect, **before** calling `store.initialize()`, register a
+temporary `cancelled` listener whose only job is to call `store.finish()` on any
+stale transaction it receives. Remove the listener immediately after `initialize`
+resolves.
+
+```typescript
+// checkout.tsx — page-load useEffect (around line 654)
+const drainCancelled = (transaction: any) => {
+  store.finish(transaction);
+};
+store.when().cancelled(drainCancelled);
+
+store.initialize([{ platform, options: { needAppReceipt: false } }])
+  .then(() => {
+    store.off(drainCancelled);
+    return store.update();
+  })
+  .then(() => { /* price fetch */ })
+  .catch(() => { store.off(drainCancelled); });
+```
+
+Calling `store.finish()` tells StoreKit to remove the transaction from the queue.
+The next time `store.order()` is called, the queue is clean and no stale `cancelled`
+fires.
+
+### Change 2 — Call `store.initialize()` only once per component mount
+
+Move the `store.initialize()` call outside the effect's dependency refresh. Use a
+`useRef` flag so re-renders caused by interval switching only call `store.update()`
+(price refresh), not `store.initialize()` (full queue reprocessing).
+
+```typescript
+// checkout.tsx
+const storeInitialized = useRef(false);
+
+useEffect(() => {
+  if (!effectiveIsIOS || !isNativePlatform) return;
+  const productId = interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual;
+  if (!productId) return;
+  const cdv = (window as any).CdvPurchase;
+  if (!cdv?.store) return;
+  const store = cdv.store;
+  const platform = cdv.Platform.APPLE_APPSTORE;
+
+  store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
+
+  if (!storeInitialized.current) {
+    storeInitialized.current = true;
+    // drain + initialize (Change 1 above)
+    const drainCancelled = (t: any) => store.finish(t);
+    store.when().cancelled(drainCancelled);
+    store.initialize([{ platform, options: { needAppReceipt: false } }])
+      .then(() => { store.off(drainCancelled); return store.update(); })
+      .then(() => { /* price */ })
+      .catch(() => store.off(drainCancelled));
+  } else {
+    store.update().then(() => { /* price */ }).catch(() => {});
+  }
+}, [effectiveIsIOS, interval, plan.appleProductIdMonthly, plan.appleProductIdAnnual]);
+```
+
+### Change 3 — Accept the transaction argument in `cancelledHandler` (hardening)
+
+Update `cancelledHandler` to receive the transaction object (v13 passes it) and use
+`transactionId` as a secondary sanity-check. This doesn't fix the root cause but
+makes the handler more defensive.
+
+```typescript
+const cancelledHandler = (transaction?: any) => {
+  // ... existing guards unchanged ...
+  // Optionally: store.finish(transaction) here instead of inside the timeout,
+  // so the transaction is cleared from the queue regardless of whether we reject.
+};
+```
+
+### Change 4 — Remove the broken `orderStarted` guard or document it honestly
+
+The `orderStarted` flag never guards anything useful because it's set synchronously
+before `store.order()`, so async events always see it as `true`. Either remove it or
+replace the comment with one that says it's only meaningful if the plugin fires
+synchronous events during `store.when()` registration (which it currently does not).
+
+---
+
+## Files to Change
+
+- `artifacts/communitas/src/pages/checkout.tsx`
+  - Page-load useEffect (~line 647): Changes 1, 2
+  - `cancelledHandler` (~line 868): Changes 3, 4
+
+---
+
+## Verification
+
+1. Build a new TestFlight build after the changes.
+2. On an iOS device that has previously cancelled a purchase in TestFlight, open the
+   checkout page and tap Subscribe — the Apple payment sheet should appear without the
+   cancel toast.
+3. Actually cancel the sheet — the "Purchase cancelled" toast should still fire normally.
+4. Toggle monthly ↔ annual several times, then Subscribe — no spurious cancel.
+5. Sandbox still works end-to-end (purchase + verification + redirect to /onboarding).

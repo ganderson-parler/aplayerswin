@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useLocation, useSearch } from "wouter";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
@@ -644,6 +644,22 @@ function NativeCheckoutForm({
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
 
+  // Guard so store.initialize() runs only once per component mount.
+  // Re-renders from interval switching should only call store.update()
+  // (price refresh), not store.initialize() (full queue reprocessing).
+  // Re-processing the queue on every render is what re-delivers stale
+  // cancelled transactions and causes store.order() to fail immediately.
+  const storeInitialized = useRef(false);
+
+  const fetchApplePrice = (store: any, productId: string, interval: string) => {
+    const product = store.get(productId, store._platform ?? (window as any).CdvPurchase?.Platform?.APPLE_APPSTORE);
+    const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
+    if (pricingPhase?.price) {
+      const suffix = interval === "monthly" ? "/mo" : "/yr";
+      setAppleStorePrice(`${pricingPhase.price}${suffix}`);
+    }
+  };
+
   useEffect(() => {
     if (!effectiveIsIOS || !isNativePlatform) return;
     const productId = interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual;
@@ -652,18 +668,36 @@ function NativeCheckoutForm({
     if (!cdv?.store) return;
     const store = cdv.store;
     const platform = cdv.Platform.APPLE_APPSTORE;
+
     store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
-    store.initialize([{ platform, options: { needAppReceipt: false } }])
-      .then(() => store.update())
-      .then(() => {
-        const product = store.get(productId, platform);
-        const pricingPhase = product?.offers?.[0]?.pricingPhases?.[0];
-        if (pricingPhase?.price) {
-          const suffix = interval === "monthly" ? "/mo" : "/yr";
-          setAppleStorePrice(`${pricingPhase.price}${suffix}`);
-        }
-      })
-      .catch(() => {});
+
+    if (!storeInitialized.current) {
+      storeInitialized.current = true;
+
+      // Register a drain listener BEFORE initialize() so that any stale
+      // cancelled transactions in StoreKit's persistent queue are immediately
+      // finished (acknowledged) as the queue is processed. Without this,
+      // unfinished cancelled transactions cause store.order() to fail
+      // immediately with PAYMENT_CANCELLED on the next purchase attempt
+      // — even though the user never touched a payment sheet.
+      const drainCancelled = (transaction: any) => {
+        try { store.finish(transaction); } catch { /* best-effort */ }
+      };
+      store.when().cancelled(drainCancelled);
+
+      store.initialize([{ platform, options: { needAppReceipt: false } }])
+        .then(() => {
+          store.off(drainCancelled);
+          return store.update();
+        })
+        .then(() => fetchApplePrice(store, productId, interval))
+        .catch(() => { store.off(drainCancelled); });
+    } else {
+      // Already initialized — just refresh the price display.
+      store.update()
+        .then(() => fetchApplePrice(store, productId, interval))
+        .catch(() => {});
+    }
   }, [effectiveIsIOS, interval, plan.appleProductIdMonthly, plan.appleProductIdAnnual]);
 
   // Apple App Review 1.2 / 5.1.1(v): legal acceptance must be sent with the
@@ -849,23 +883,32 @@ function NativeCheckoutForm({
           resolve();
         };
 
-        const cancelledHandler = () => {
-          // Guard 1: stale event from store.register() before order() was
-          // called. These are replayed transactions from previous sessions and
-          // must be ignored entirely.
+        const cancelledHandler = (transaction?: any) => {
+          // Finish the transaction immediately so StoreKit removes it from
+          // the persistent queue. This prevents the same stale event from
+          // re-firing on the next store.order() call.
+          if (transaction) {
+            try { store.finish(transaction); } catch { /* best-effort */ }
+          }
+
+          // NOTE: orderStarted is set synchronously before store.order() is
+          // called, so ALL async events (including those triggered by
+          // store.order() itself) will see orderStarted=true. The flag only
+          // guards against synchronous replays during store.when() registration,
+          // which never actually occur — the real protection is the drainCancelled
+          // handler in the page-load useEffect that finishes stale transactions
+          // before store.order() is ever called.
           if (!orderStarted) {
-            console.warn("[IAP] cancelled ignored — stale event before store.order()");
+            console.warn("[IAP] cancelled ignored — fired before store.order()");
             return;
           }
 
-          // Guard 2 (iOS 18.3–18.5 bug): StoreKit fires `cancelled` after the
-          // purchase succeeds because Apple shows an email opt-in dialog that
-          // the plugin misreads as a cancellation.
-          //
-          // If `approved` already fired → cancel is definitely spurious.
-          // If not yet → wait a 400ms grace window in case ordering is
-          // `cancelled` then `approved`. Only reject as a genuine cancellation
-          // if no approved transaction appears within that window.
+          // Guard (iOS 18.3–18.5 bug): StoreKit fires `cancelled` after a
+          // successful purchase because Apple shows an email opt-in dialog that
+          // the plugin misreads as a cancellation. If `approved` already fired
+          // the purchase went through — ignore this spurious cancel. If not yet,
+          // wait a 400ms grace window: a real user cancellation will not be
+          // followed by an `approved` event within that window.
           if (approvedFired) {
             console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
             return;

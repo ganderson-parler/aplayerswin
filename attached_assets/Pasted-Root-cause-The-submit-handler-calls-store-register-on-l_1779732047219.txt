@@ -1,0 +1,21 @@
+Root cause: The submit handler calls store.register() on lines 787-791, even though the page-load useEffect (line 655) already called store.register() + store.initialize() for that same product. In cordova-plugin-purchase v13, re-registering an already-known product causes it to replay pending transactions from previous sessions. In TestFlight (unlike sandbox), those stale transactions include cancelled state that fires asynchronously — but by the time it fires, orderStarted is already true (it's set synchronously right before store.order()), so the !orderStarted guard never catches it.
+
+The fix is the same logic already applied to store.initialize(): skip store.register() if the product is already in the store.
+
+Edited
+checkout.tsx
++16
+-5
+Now let me commit and push this fix.
+
+
+Ran 3 commands
+Fix is pushed. Here's the full explanation:
+
+Root cause: handleNativePurchase was calling store.register() unconditionally every time the user tapped Subscribe — even though the page-load useEffect had already called store.register() + store.initialize() for that same product ID.
+
+In cordova-plugin-purchase v13, re-registering a product that's already in the store causes it to re-process any pending transactions, which includes stale cancelled transactions from previous sessions. These fire asynchronously — and crucially, by the time they fire, orderStarted is already true (it's set synchronously in the same tick as handler registration), so the !orderStarted guard never catches them. Result: cancel toast fires, payment sheet never appears.
+
+Why it only hits TestFlight: Sandbox IAP sessions are ephemeral; pending transactions get cleaned up. TestFlight sessions run against a more production-like StoreKit environment where incomplete transactions from earlier test runs survive across app launches.
+
+The fix (checkout.tsx:787): Wrap the store.register() call in if (!store.get(productId, platform)) — only register if the product isn't already known to the store. The page-load useEffect already handles iOS registration, so the submit handler just needs to cover the Android case and any first-load race.
