@@ -226,6 +226,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 19    | 2026-05-25 | TODO: describe this build                                             |
 | 1.0       | 18    | 2026-05-25 | TODO: describe this build                                             |
 | 1.0       | 17    | 2026-05-25 | TODO: describe this build                                             |
 | 1.0       | 16    | 2026-05-25 | TODO: describe this build                                             |
