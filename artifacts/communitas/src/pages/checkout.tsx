@@ -790,12 +790,11 @@ function NativeCheckoutForm({
         platform,
       }]);
 
-      await store.initialize(
-        effectiveIsIOS
-          ? [{ platform, options: { needAppReceipt: false } }]
-          : [platform],
-      );
-      await store.update();
+      // Do NOT call store.initialize() here — the page-load useEffect already
+      // initialized the store and fetched the product. Calling it a second time
+      // causes cordova-plugin-purchase to replay stale `cancelled` events from
+      // previous sessions, which fires the cancel toast before the payment
+      // sheet even appears.
 
       const storeProduct = store.get(productId, platform);
       if (!storeProduct) {
@@ -817,6 +816,10 @@ function NativeCheckoutForm({
         // purchase went through and any subsequent `cancelled` event is
         // spurious — we let the `finished` event resolve the promise instead.
         let approvedFired = false;
+        // orderStarted is set to true synchronously before store.order() is
+        // called. Any cancelled event that fires before this point is a stale
+        // event replayed during store.register() and must be ignored.
+        let orderStarted = false;
 
         const verifyHandler = async (receipt: any) => {
           approvedFired = true;
@@ -852,17 +855,22 @@ function NativeCheckoutForm({
         };
 
         const cancelledHandler = () => {
-          // iOS 18.3–18.5 bug: StoreKit fires `cancelled` after the purchase
-          // succeeds because Apple shows an email opt-in dialog that the plugin
-          // misreads as a cancellation. Guard against this in two ways:
+          // Guard 1: stale event from store.register() before order() was
+          // called. These are replayed transactions from previous sessions and
+          // must be ignored entirely.
+          if (!orderStarted) {
+            console.warn("[IAP] cancelled ignored — stale event before store.order()");
+            return;
+          }
+
+          // Guard 2 (iOS 18.3–18.5 bug): StoreKit fires `cancelled` after the
+          // purchase succeeds because Apple shows an email opt-in dialog that
+          // the plugin misreads as a cancellation.
           //
-          // 1. If `approved` already fired → cancel is definitely spurious.
-          //    Ignore immediately; verifyHandler + finishedHandler complete.
-          //
-          // 2. If `approved` hasn't arrived yet → wait a 400ms grace window
-          //    in case the event ordering is `cancelled` then `approved`.
-          //    Only reject as a genuine cancellation if no approved transaction
-          //    appears within that window.
+          // If `approved` already fired → cancel is definitely spurious.
+          // If not yet → wait a 400ms grace window in case ordering is
+          // `cancelled` then `approved`. Only reject as a genuine cancellation
+          // if no approved transaction appears within that window.
           if (approvedFired) {
             console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
             return;
@@ -884,6 +892,7 @@ function NativeCheckoutForm({
         store.when().finished(finishedHandler);
         store.when().cancelled(cancelledHandler);
 
+        orderStarted = true;
         store.order(offer).then((err: any) => {
           if (err) {
             store.off(verifyHandler);
