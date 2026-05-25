@@ -791,28 +791,33 @@ function NativeCheckoutForm({
         let approvedFired = false;
         let orderCalledAt = 0;
 
-        const verifyHandler = async (receipt: any) => {
+        const verifyHandler = async (transaction: any) => {
           approvedFired = true;
-          const txn = receipt.transactions?.[0];
-          if (!txn) return;
+          // CdvPurchase v13: store.when().approved() passes a Transaction
+          // directly, not a Receipt. Previous code did receipt.transactions?.[0]
+          // which was always undefined — causing a silent early return, leaving
+          // store.finish() uncalled and the promise hanging forever (Build 20 bug).
+          if (!transaction) return;
           try {
             if (effectiveIsIOS) {
-              const txId = txn.transactionId
-                || txn.nativePurchase?.transactionIdentifier
-                || txn.nativePurchase?.originalTransactionId;
+              const txId = transaction.transactionId
+                || transaction.nativePurchase?.transactionIdentifier
+                || transaction.nativePurchase?.originalTransactionId;
+              console.warn("[IAP] verifyHandler: txId=", txId, "transaction=", JSON.stringify(transaction).slice(0, 200));
               if (!txId) throw new Error("No transaction ID available from App Store.");
               await billingApi.verifyAppleIap({ transactionId: txId, productId });
             } else {
-              const token = txn.purchaseToken || txn.nativePurchase?.purchaseToken;
+              const token = transaction.purchaseToken || transaction.nativePurchase?.purchaseToken;
               if (!token) throw new Error("No purchase token available from Google Play.");
               await billingApi.verifyGoogleIap({
                 purchaseToken: token,
                 productId,
-                orderId: txn.nativePurchase?.orderId,
+                orderId: transaction.nativePurchase?.orderId,
               });
             }
-            await store.finish(receipt);
+            await store.finish(transaction);
           } catch (verifyErr: any) {
+            console.warn("[IAP] verifyHandler error:", verifyErr?.message);
             reject(verifyErr);
           }
         };
