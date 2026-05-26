@@ -759,7 +759,7 @@ function NativeCheckoutForm({
 
       toast({ description: `Opening ${storeName} checkout…` });
 
-      const { Purchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
+      const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
       // Guarantee RC user identity before any purchase call.
       // For newly registered users we use the ID from the registration response;
@@ -769,6 +769,8 @@ function NativeCheckoutForm({
       if (rcUserId !== null) {
         await initRevenueCat(String(rcUserId));
       }
+
+      const Purchases = await getPurchases();
 
       let purchaseResult;
       try {

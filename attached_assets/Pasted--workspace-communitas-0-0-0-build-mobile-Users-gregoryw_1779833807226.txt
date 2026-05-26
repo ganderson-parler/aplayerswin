@@ -1,0 +1,28 @@
+> @workspace/communitas@0.0.0 build:mobile /Users/gregorywanderson/lns-den/artifacts/communitas
+> VITE_API_URL="${VITE_API_URL:-https://den.lionsnotsheepden.com}" VITE_COMMIT_SHA="$(git rev-parse HEAD 2>/dev/null || echo dev)" BASE_PATH=/ PORT=3000 vite build --config vite.config.ts
+
+vite v7.3.3 building client environment for production...
+src/components/ui/tooltip.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+✓ 1156 modules transformed.
+✗ Build failed in 1.13s
+error during build:
+[vite]: Rollup failed to resolve import "@revenuecat/purchases-capacitor" from "/Users/gregorywanderson/lns-den/artifacts/communitas/src/lib/revenuecat.ts".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rollupOptions.external`
+    at viteLog (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4/node_modules/vite/dist/node/chunks/config.js:33655:57)
+    at file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4/node_modules/vite/dist/node/chunks/config.js:33689:73
+    at onwarn (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/@vitejs+plugin-react@5.2.0_vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4_/node_modules/@vitejs/plugin-react/dist/index.js:76:7)
+    at file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4/node_modules/vite/dist/node/chunks/config.js:33689:28
+    at onRollupLog (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4/node_modules/vite/dist/node/chunks/config.js:33684:63)
+    at onLog (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/vite@7.3.3_@types+node@25.6.2_jiti@2.7.0_lightningcss@1.32.0_tsx@4.21.0_yaml@2.8.4/node_modules/vite/dist/node/chunks/config.js:33487:4)
+    at file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:21389:32
+    at Object.logger [as onLog] (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:23384:9)
+    at ModuleLoader.handleInvalidResolvedId (file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:22128:26)
+    at file:///Users/gregorywanderson/lns-den/node_modules/.pnpm/rollup@4.60.3/node_modules/rollup/dist/es/shared/node-entry.js:22086:26
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+/Users/gregorywanderson/lns-den/artifacts/communitas:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @workspace/communitas@0.0.0 cap:release:ios: `bash scripts/ios-release.sh`
+Exit status 1
+gregorywanderson@Gregorys-MacBook-Air-2 lns-den % 

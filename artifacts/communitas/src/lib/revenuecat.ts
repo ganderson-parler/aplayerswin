@@ -4,12 +4,24 @@
  * The appUserId is always String(userId) — matching the server-side
  * rcAppUserId() convention in billing.ts. Call initRevenueCat(user.id.toString())
  * after login to bind the RC customer record to the authenticated user.
+ *
+ * The SDK import is intentionally dynamic so the web/mobile Vite build does
+ * not attempt to statically resolve the native-only package at bundle time.
  */
 
 import { Capacitor } from "@capacitor/core";
-import { Purchases, LOG_LEVEL } from "@revenuecat/purchases-capacitor";
 
 export const RC_ENTITLEMENT = "membership";
+
+/** Lazily load the native SDK — never imported at bundle time on web. */
+async function getSDK() {
+  return import("@revenuecat/purchases-capacitor");
+}
+
+/** Returns the Purchases singleton for callers that need direct SDK access. */
+export async function getPurchases() {
+  return (await getSDK()).Purchases;
+}
 
 function getRcApiKey(): string | null {
   const platform = Capacitor.getPlatform();
@@ -39,6 +51,8 @@ export async function initRevenueCat(userId?: string): Promise<void> {
     return;
   }
 
+  const { Purchases, LOG_LEVEL } = await getSDK();
+
   if (!configured) {
     await Purchases.configure({ apiKey });
     if (import.meta.env.DEV) {
@@ -62,6 +76,7 @@ export async function initRevenueCat(userId?: string): Promise<void> {
  */
 export async function hasActiveEntitlement(): Promise<boolean> {
   try {
+    const { Purchases } = await getSDK();
     const { customerInfo } = await Purchases.getCustomerInfo();
     return !!customerInfo.entitlements.active[RC_ENTITLEMENT];
   } catch (err) {
@@ -69,5 +84,3 @@ export async function hasActiveEntitlement(): Promise<boolean> {
     return false;
   }
 }
-
-export { Purchases };

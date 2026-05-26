@@ -44,7 +44,8 @@ export async function restoreIapPurchases(
   }
 
   try {
-    const { Purchases, RC_ENTITLEMENT } = await import("./revenuecat");
+    const { getPurchases, RC_ENTITLEMENT } = await import("./revenuecat");
+    const Purchases = await getPurchases();
 
     const { customerInfo } = await Purchases.restorePurchases();
 
