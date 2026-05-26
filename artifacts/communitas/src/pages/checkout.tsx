@@ -817,12 +817,18 @@ function NativeCheckoutForm({
               if (!txId) throw new Error("No transaction ID available from App Store.");
               // StoreKit sentinel: "0" is delivered immediately after store.order()
               // is accepted, before the real receipt is ready on Apple's servers.
-              // Sending "0" to the backend always returns "not found". Finish it
-              // silently and return — the real transaction with an 18-digit ID
-              // arrives moments later and will trigger verifyHandler again.
+              // Sending "0" to the backend always returns "not found". Return early
+              // without finishing — the real 18-digit transaction arrives moments
+              // later and will trigger verifyHandler again.
               if (String(txId) === "0") {
-                console.warn("[IAP] verifyHandler: txId=0 sentinel — finishing silently, awaiting real transaction");
-                try { await store.finish(transaction); } catch { /* best-effort */ }
+                // Do NOT call store.finish() here — finishing the sentinel transaction
+                // fires the store "finished" event, which triggers finishedHandler and
+                // resolves the promise before the real 18-digit transaction arrives.
+                // The result is that the user reaches /onboarding with no subscription
+                // in the DB (still "Pending Payment"). Just reset approvedFired and
+                // return — the promise stays open, and the real txId arrives moments
+                // later and goes through the full verify → finish path.
+                console.warn("[IAP] verifyHandler: txId=0 sentinel — NOT finishing, awaiting real transaction");
                 approvedFired = false;
                 return;
               }

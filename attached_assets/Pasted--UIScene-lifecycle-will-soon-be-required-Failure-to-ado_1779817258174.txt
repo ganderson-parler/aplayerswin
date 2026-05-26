@@ -1,0 +1,139 @@
+`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Reading from public effective user settings.
+Could not create a sandbox extension for '/var/containers/Bundle/Application/B51B6276-03C5-4C74-89D2-6E0D53D1FCF5/App.app'
+KeyboardPlugin: no resize
+[CdvPurchase.AppleAppStore.objc] Initialized.
+⚡️  Loading app at capacitor://localhost...
+WebContent[24916] Unable to hide query parameters from script (missing data)
+⚡️  [log] - onscript loading complete
+⚡️  [log] - Create CdvPurchase...
+⚡️  To Native ->  LNSAudioPlayer addListener 94781172
+⚡️  To Native ->  LNSAudioPlayer addListener 94781173
+⚡️  To Native ->  LNSAudioPlayer addListener 94781174
+⚡️  To Native ->  LNSAudioPlayer addListener 94781175
+⚡️  To Native ->  App addListener 94781176
+⚡️  To Native ->  Keyboard addListener 94781177
+⚡️  To Native ->  Keyboard addListener 94781178
+⚡️  To Native ->  StatusBar setStyle 94781179
+⚡️  TO JS {}
+WebContent[24916] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+⚡️  To Native ->  App getInfo 94781180
+⚡️  To Native ->  StatusBar setOverlaysWebView 94781181
+⚡️  TO JS {"id":"com.lionsnotsheep.den","version":"1.0","name":"Lions Not Sheep","build":"24"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 94781182
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  NativeBiometric isAvailable 94781183
+⚡️  TO JS {"isAvailable":true,"deviceIsSecure":true,"strongBiometryIsAvailable":true,"biometryType":2,"authenticationStrength":1}
+⚡️  To Native ->  Keyboard setScroll 94781184
+⚡️  TO JS undefined
+⚡️  To Native ->  SplashScreen hide 94781185
+⚡️  TO JS undefined
+⚡️  WebView loaded
+WebContent[24916] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x12c9b2030 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c936e00.width == _UIButtonBarButton:0x12c892580.width   (active)>",
+    "<NSLayoutConstraint:0x12c9b2170 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c92a300]   (active, names: '|':_UIButtonBarButton:0x12c892580 )>",
+    "<NSLayoutConstraint:0x12c9b21c0 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92a300]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892580 )>",
+    "<NSLayoutConstraint:0x12c9b2710 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c936e00.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x12c9b21c0 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92a300]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892580 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x12c9b2bc0 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c937200.width == _UIButtonBarButton:0x12c892a80.width   (active)>",
+    "<NSLayoutConstraint:0x12c9b2d00 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c92a680]   (active, names: '|':_UIButtonBarButton:0x12c892a80 )>",
+    "<NSLayoutConstraint:0x12c9b2d50 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92a680]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892a80 )>",
+    "<NSLayoutConstraint:0x12c9b3200 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c937200.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x12c9b2d50 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92a680]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892a80 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x12c9b3610 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c937600.width == _UIButtonBarButton:0x12c892f80.width   (active)>",
+    "<NSLayoutConstraint:0x12c9b3700 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c92aa00]   (active, names: '|':_UIButtonBarButton:0x12c892f80 )>",
+    "<NSLayoutConstraint:0x12c9b3750 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92aa00]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892f80 )>",
+    "<NSLayoutConstraint:0x12c9b3c00 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x12c937600.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x12c9b3750 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c92aa00]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c892f80 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = C3CEAB86-087E-4895-8E3E-2A09C887C043
+containerToPush is nil, will not push anything to candidate receiver for request token: E4C020C4
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = C3CEAB86-087E-4895-8E3E-2A09C887C043
+⚡️  TO JS {"keyboardHeight":376}
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = C3CEAB86-087E-4895-8E3E-2A09C887C043
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = C3CEAB86-087E-4895-8E3E-2A09C887C043
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = C3CEAB86-087E-4895-8E3E-2A09C887C043
+        AVHapticClient.mm:447   -[AVHapticClient finish:]: ERROR: Player was not running - bailing with error Error Domain=com.apple.CoreHaptics Code=-4805 "(null)" for client 0x100614f
+core haptics engine finished for <_UIFeedbackCoreHapticsHapticsOnlyEngine: 0x11893f380> with error: Error Domain=com.apple.CoreHaptics Code=-4805 "(null)"
+Reporter disconnected or already stopped. { func=stop, reporterID=106991930310658 }
+    AVAudioSession_iOS.mm:806   Server returned an error from destroySession:. Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 113 named com.apple.audio.AudioSession was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 113 named com.apple.audio.AudioSession was invalidated from this process.}
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+⚡️  TO JS {"isActive":false}

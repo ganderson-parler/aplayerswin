@@ -1,0 +1,156 @@
+`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Reading from public effective user settings.
+Could not create a sandbox extension for '/var/containers/Bundle/Application/81007088-571F-4A9F-AA45-AB9858D3590C/App.app'
+KeyboardPlugin: no resize
+[CdvPurchase.AppleAppStore.objc] Initialized.
+⚡️  Loading app at capacitor://localhost...
+WebContent[25014] Unable to hide query parameters from script (missing data)
+⚡️  [log] - onscript loading complete
+⚡️  [log] - Create CdvPurchase...
+⚡️  To Native ->  LNSAudioPlayer addListener 99446991
+⚡️  To Native ->  LNSAudioPlayer addListener 99446992
+⚡️  To Native ->  LNSAudioPlayer addListener 99446993
+⚡️  To Native ->  LNSAudioPlayer addListener 99446994
+⚡️  To Native ->  App addListener 99446995
+WebContent[25014] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+⚡️  To Native ->  App getInfo 99446996
+⚡️  TO JS {"id":"com.lionsnotsheep.den","version":"1.0","name":"Lions Not Sheep","build":"24"}
+⚡️  To Native ->  Keyboard addListener 99446997
+⚡️  To Native ->  Keyboard addListener 99446998
+⚡️  To Native ->  StatusBar setStyle 99446999
+⚡️  TO JS {}
+⚡️  To Native ->  NativeBiometric isAvailable 99447000
+⚡️  TO JS {"biometryType":2,"strongBiometryIsAvailable":true,"deviceIsSecure":true,"authenticationStrength":1,"isAvailable":true}
+⚡️  To Native ->  StatusBar setOverlaysWebView 99447001
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 99447002
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setScroll 99447003
+⚡️  TO JS undefined
+⚡️  WebView loaded
+⚡️  To Native ->  SplashScreen hide 99447004
+⚡️  TO JS undefined
+WebContent[25014] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x117fead00 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6200.width == _UIButtonBarButton:0x12c0bd900.width   (active)>",
+    "<NSLayoutConstraint:0x117feb0c0 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c1c0380]   (active, names: '|':_UIButtonBarButton:0x12c0bd900 )>",
+    "<NSLayoutConstraint:0x117feaf30 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0380]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0bd900 )>",
+    "<NSLayoutConstraint:0x117feb430 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6200.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x117feaf30 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0380]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0bd900 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x117feb980 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6600.width == _UIButtonBarButton:0x12c0bde00.width   (active)>",
+    "<NSLayoutConstraint:0x117febd40 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c1c0700]   (active, names: '|':_UIButtonBarButton:0x12c0bde00 )>",
+    "<NSLayoutConstraint:0x117febb60 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0700]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0bde00 )>",
+    "<NSLayoutConstraint:0x117db72a0 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6600.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x117febb60 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0700]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0bde00 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x12c270050 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6a00.width == _UIButtonBarButton:0x12c0be300.width   (active)>",
+    "<NSLayoutConstraint:0x12c270140 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x12c1c0a80]   (active, names: '|':_UIButtonBarButton:0x12c0be300 )>",
+    "<NSLayoutConstraint:0x12c270190 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0a80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0be300 )>",
+    "<NSLayoutConstraint:0x12c270640 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x117ec6a00.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x12c270190 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x12c1c0a80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x12c0be300 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 78ADC6AC-584D-4499-9393-2DB781DEAF66
+containerToPush is nil, will not push anything to candidate receiver for request token: FC4EC402
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 78ADC6AC-584D-4499-9393-2DB781DEAF66
+⚡️  TO JS {"keyboardHeight":376}
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 78ADC6AC-584D-4499-9393-2DB781DEAF66
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 78ADC6AC-584D-4499-9393-2DB781DEAF66
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+To Native Cordova ->  InAppPurchase setup InAppPurchase1746876175 ["options": []]
+To Native Cordova ->  InAppPurchase canMakePayments InAppPurchase1746876176 ["options": []]
+To Native Cordova ->  InAppPurchase getStorefront InAppPurchase1746876177 ["options": []]
+To Native Cordova ->  InAppPurchase load InAppPurchase1746876178 ["options": [<__NSArrayM 0x12c0a8480>(
+com.lionsnotsheep.den.membership.monthly
+)
+]]
+To Native Cordova ->  InAppPurchase processPendingTransactions InAppPurchase1746876179 ["options": []]
+To Native Cordova ->  InAppPurchase appStoreReceipt InAppPurchase1746876180 ["options": []]
+To Native Cordova ->  InAppPurchase purchase InAppPurchase1746876181 ["options": [com.lionsnotsheep.den.membership.monthly, 1, <null>, {
+}]]
+⚡️  [warn] - [IAP] store.get(): com.lionsnotsheep.den.membership.monthly
+⚡️  [warn] - [IAP] getOffer(): ok
+⚡️  [warn] - [IAP] store.order() calling at 1779817709798 attempt 1
+⚡️  TO JS {"isActive":false}
+⚡️  TO JS {"isActive":true}
+⚡️  TO JS {"isActive":false}
+To Native Cordova ->  InAppPurchase appStoreReceipt InAppPurchase1746876182 ["options": []]
+To Native Cordova ->  InAppPurchase getStorefront InAppPurchase1746876183 ["options": []]
+⚡️  [warn] - [IAP] store.order() accepted — registering cancelled handler
+⚡️  TO JS {"isActive":true}
+⚡️  [warn] - [IAP] verifyHandler: txId= 0 transaction= {"className":"Transaction","transactionId":"0","state":"approved","products":[{"id":"com.lionsnotsheep.den.membership.monthly","offerId":""}],"platform":"ios-appstore","purchaseDate":"2026-05-26T17:48
+⚡️  [warn] - [IAP] verifyHandler: txId=0 sentinel — finishing silently, awaiting real transaction
+To Native Cordova ->  InAppPurchase finishTransaction InAppPurchase1746876184 ["options": [0]]
+⚡️  TO JS {"isActive":false}
+⚡️  TO JS {"isActive":true}
