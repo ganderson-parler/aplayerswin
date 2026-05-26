@@ -1252,6 +1252,13 @@ function isRevenueCatConfigured(): boolean {
   return !!process.env.REVENUECAT_SECRET_API_KEY && !!process.env.REVENUECAT_PROJECT_ID;
 }
 
+// The RevenueCat appUserId is derived server-side from the authenticated user's
+// numeric ID (as a string). The client SDK must call Purchases.logIn(String(userId))
+// so that the RC customer record is keyed by the same value.
+function rcAppUserId(userId: number): string {
+  return String(userId);
+}
+
 async function getRevenueCatEntitlement(appUserId: string): Promise<{
   isActive: boolean;
   expiresDate?: number | null;
@@ -1288,19 +1295,16 @@ async function getRevenueCatEntitlement(appUserId: string): Promise<{
   };
 }
 
+// The appUserId is NOT accepted from the client. It is always derived from the
+// authenticated user's ID so there is no way for a user to claim another user's
+// RevenueCat entitlement.
 router.post("/billing/iap/revenuecat/verify", requireAuth, async (req, res) => {
-  const schema = z.object({
-    appUserId: z.string().min(1),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return error(res, "Invalid request data");
-
   if (!isRevenueCatConfigured()) {
     return error(res, "RevenueCat IAP verification is not configured", 503);
   }
 
-  const userId = (req as any).user.userId;
-  const { appUserId } = parsed.data;
+  const userId: number = (req as any).user.userId;
+  const appUserId = rcAppUserId(userId);
 
   try {
     const entitlement = await getRevenueCatEntitlement(appUserId);
@@ -1346,6 +1350,76 @@ router.post("/billing/iap/revenuecat/verify", requireAuth, async (req, res) => {
   }
 });
 
+// IAP state machine — used by the RevenueCat webhook to update subscription rows.
+type IapTransitionKind = "renewed" | "grace_period" | "billing_retry" | "expired" | "refunded" | "cancelled_pending" | "active";
+
+interface IapTransition {
+  status: "active" | "cancelled";
+  inBillingRetry: boolean;
+  stampCancelledAt: boolean;
+  clearCancelledAt: boolean;
+  revokeEntitlements: boolean;
+  revokeRoles: boolean;
+  assignRoles: boolean;
+}
+
+function mapIapStatus(kind: IapTransitionKind): IapTransition {
+  switch (kind) {
+    case "renewed":
+    case "active":
+      return { status: "active", inBillingRetry: false, stampCancelledAt: false, clearCancelledAt: true, revokeEntitlements: false, revokeRoles: false, assignRoles: true };
+    case "grace_period":
+    case "billing_retry":
+      return { status: "active", inBillingRetry: true, stampCancelledAt: false, clearCancelledAt: false, revokeEntitlements: false, revokeRoles: false, assignRoles: false };
+    case "cancelled_pending":
+      return { status: "active", inBillingRetry: false, stampCancelledAt: true, clearCancelledAt: false, revokeEntitlements: false, revokeRoles: false, assignRoles: false };
+    case "expired":
+    case "refunded":
+      return { status: "cancelled", inBillingRetry: false, stampCancelledAt: true, clearCancelledAt: false, revokeEntitlements: true, revokeRoles: true, assignRoles: false };
+  }
+}
+
+async function applyIapStateChange(
+  subRow: typeof userSubscriptions.$inferSelect,
+  kind: IapTransitionKind,
+  expiryMs?: number | null,
+): Promise<{ status: string; subscriptionId: number }> {
+  const t = mapIapStatus(kind);
+
+  const updates: Partial<typeof userSubscriptions.$inferInsert> = {
+    status: t.status,
+    inBillingRetry: t.inBillingRetry,
+  };
+  if (typeof expiryMs === "number" && !Number.isNaN(expiryMs)) {
+    updates.currentPeriodEnd = new Date(expiryMs);
+  }
+  if (t.stampCancelledAt) {
+    updates.cancelledAt = new Date();
+  } else if (t.clearCancelledAt) {
+    updates.cancelledAt = null;
+  }
+
+  await db.update(userSubscriptions)
+    .set(updates)
+    .where(eq(userSubscriptions.id, subRow.id));
+
+  if (t.revokeEntitlements) {
+    await syncEntitlements(subRow.userId, subRow.planId, "free");
+  } else {
+    await syncEntitlements(subRow.userId, subRow.planId, subRow.source);
+  }
+  if (t.revokeRoles) {
+    await deactivatePurchaseRoles(subRow.userId);
+  }
+  if (t.assignRoles) {
+    await assignPurchaseRoles(subRow.userId, subRow.planId);
+  }
+
+  invalidateSubscriptionGateCache(subRow.userId);
+
+  return { status: t.status, subscriptionId: subRow.id };
+}
+
 router.post("/billing/iap/revenuecat/webhook", async (req, res) => {
   const webhookSecret = process.env.REVENUECAT_WEBHOOK_SECRET;
   if (!webhookSecret) {
@@ -1363,6 +1437,8 @@ router.post("/billing/iap/revenuecat/webhook", async (req, res) => {
   if (!event) return res.status(400).json({ error: "Missing event" });
 
   const eventType: string = event.type ?? "";
+  // RevenueCat sends app_user_id as the string we assigned at login time.
+  // For this app that is always String(userId) — see rcAppUserId().
   const appUserId: string = event.app_user_id ?? event.original_app_user_id ?? "";
   const expiresDateMs: number | null = event.expiration_at_ms ?? null;
 
@@ -1373,9 +1449,24 @@ router.post("/billing/iap/revenuecat/webhook", async (req, res) => {
       return res.json({ received: true, skipped: "no appUserId" });
     }
 
-    const [sub] = await db.select().from(userSubscriptions)
-      .where(eq(userSubscriptions.source, "revenuecat"))
-      .orderBy(desc(userSubscriptions.createdAt));
+    // appUserId is always String(userId) — parse it to get the numeric user ID.
+    // If it is not a valid integer (e.g. anonymous RC ID from before migration),
+    // log and skip rather than touching any subscription row.
+    const numericUserId = parseInt(appUserId, 10);
+    if (isNaN(numericUserId) || String(numericUserId) !== appUserId) {
+      console.warn(`[RevenueCat webhook] appUserId="${appUserId}" is not a canonical userId string — skipping`);
+      return res.json({ received: true, skipped: "unrecognized appUserId format" });
+    }
+
+    // Constrain lookup to source='revenuecat' so we never mutate Stripe rows.
+    const [subRow] = await db.select().from(userSubscriptions)
+      .where(and(eq(userSubscriptions.userId, numericUserId), eq(userSubscriptions.source, "revenuecat")))
+      .limit(1);
+
+    if (!subRow) {
+      console.warn(`[RevenueCat webhook] No revenuecat subscription found for userId=${numericUserId}`);
+      return res.json({ received: true, skipped: "no matching subscription" });
+    }
 
     let kind: IapTransitionKind | null = null;
     switch (eventType) {
@@ -1397,17 +1488,6 @@ router.post("/billing/iap/revenuecat/webhook", async (req, res) => {
 
     if (!kind) {
       return res.json({ received: true, skipped: `unhandled event type: ${eventType}` });
-    }
-
-    // Find the subscription by matching the appUserId pattern (userId stored as appUserId)
-    const numericUserId = parseInt(appUserId, 10);
-    const subRow = !isNaN(numericUserId)
-      ? (await db.select().from(userSubscriptions).where(eq(userSubscriptions.userId, numericUserId)).limit(1))[0]
-      : sub;
-
-    if (!subRow) {
-      console.warn(`[RevenueCat webhook] No subscription found for appUserId=${appUserId}`);
-      return res.json({ received: true, skipped: "no matching subscription" });
     }
 
     await applyIapStateChange(subRow, kind, expiresDateMs);
