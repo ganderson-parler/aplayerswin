@@ -810,25 +810,28 @@ function NativeCheckoutForm({
           // store.finish() uncalled and the promise hanging forever (Build 20 bug).
           try {
             if (effectiveIsIOS) {
-              const txId = transaction.transactionId
-                || transaction.nativePurchase?.transactionIdentifier
+              // Log the full transaction so we can see every field including nativePurchase.
+              console.warn("[IAP] verifyHandler: full transaction=", JSON.stringify(transaction));
+              // transaction.transactionId can be "0" — a CdvPurchase sentinel value
+              // delivered immediately after store.order() is accepted. When it is "0"
+              // we must NOT use it; instead look inside nativePurchase for the real
+              // StoreKit identifier, which is set on the same object.
+              const rawTxId = transaction.transactionId;
+              const nativeTxId =
+                transaction.nativePurchase?.transactionIdentifier
                 || transaction.nativePurchase?.originalTransactionId;
-              console.warn("[IAP] verifyHandler: txId=", txId, "transaction=", JSON.stringify(transaction).slice(0, 200));
+              // Prefer nativePurchase ID if rawTxId is the "0" sentinel.
+              const txId = (String(rawTxId) === "0")
+                ? (nativeTxId && String(nativeTxId) !== "0" ? nativeTxId : "0")
+                : (rawTxId || nativeTxId);
+              console.warn("[IAP] verifyHandler: rawTxId=", rawTxId, "nativeTxId=", nativeTxId, "resolved txId=", txId);
               if (!txId) throw new Error("No transaction ID available from App Store.");
-              // StoreKit sentinel: "0" is delivered immediately after store.order()
-              // is accepted, before the real receipt is ready on Apple's servers.
-              // Sending "0" to the backend always returns "not found". Return early
-              // without finishing — the real 18-digit transaction arrives moments
-              // later and will trigger verifyHandler again.
               if (String(txId) === "0") {
-                // Do NOT call store.finish() here — finishing the sentinel transaction
-                // fires the store "finished" event, which triggers finishedHandler and
-                // resolves the promise before the real 18-digit transaction arrives.
-                // The result is that the user reaches /onboarding with no subscription
-                // in the DB (still "Pending Payment"). Just reset approvedFired and
-                // return — the promise stays open, and the real txId arrives moments
-                // later and goes through the full verify → finish path.
-                console.warn("[IAP] verifyHandler: txId=0 sentinel — NOT finishing, awaiting real transaction");
+                // Both rawTxId and nativePurchase returned "0" — the real transaction
+                // ID is not yet available. Return without finishing so the promise
+                // stays open. CdvPurchase will fire approved again (via updated/finished
+                // callbacks) once the real ID is set by StoreKit.
+                console.warn("[IAP] verifyHandler: txId=0 and nativePurchase also empty — returning without finish");
                 approvedFired = false;
                 return;
               }
