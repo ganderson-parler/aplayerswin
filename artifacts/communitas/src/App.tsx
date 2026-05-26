@@ -167,6 +167,18 @@ function NativeSetup() {
   return null;
 }
 
+function RcSetup() {
+  const { user } = useAuth();
+  useEffect(() => {
+    import("@/lib/revenuecat").then(({ initRevenueCat }) => {
+      initRevenueCat(user ? String(user.id) : undefined).catch((err) => {
+        console.warn("[RevenueCat] init error:", err);
+      });
+    });
+  }, [user?.id]);
+  return null;
+}
+
 function AppRoutes() {
   return (
     <ProtectedRoute>
@@ -460,6 +472,7 @@ function App() {
           <AuthProvider>
             <PlatformSettingsProvider>
               <BrandStyleInjector />
+              <RcSetup />
               <SplashController deferred={introVisible} />
               <MobileAppBanner />
               <div data-ios-edge-swipe-target className="h-full">

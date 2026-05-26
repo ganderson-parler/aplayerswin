@@ -42,7 +42,32 @@ pnpm run cap:add:android
 iOS uses direct APNs delivery (HTTP/2). Android uses FCM via Firebase Admin SDK.
 The `@capacitor/push-notifications` plugin returns APNs device tokens on iOS and FCM tokens on Android — the server handles each platform's token type with the correct transport.
 
-### 4. Configure Biometric Authentication
+### 4. Configure RevenueCat In-App Purchases
+
+The iOS and Android IAP flows use the RevenueCat Capacitor SDK (`@revenuecat/purchases-capacitor`). `cordova-plugin-purchase` has been fully removed.
+
+**Before archiving a build you must:**
+
+1. **Verify the RevenueCat project is configured** — ensure the `proj0d4a625a` project in your RevenueCat dashboard has the correct iOS App ID (`app06cee33000`) and the `com.lionsnotsheep.den.membership.monthly` product is attached to the `membership` entitlement.
+
+2. **Set the VITE_ env vars** — the Replit secrets `VITE_REVENUECAT_IOS_API_KEY`, `VITE_REVENUECAT_ANDROID_API_KEY`, and `VITE_REVENUECAT_TEST_API_KEY` are already set. They are baked into the JS bundle at build time by `cap:sync`.
+
+3. **Run `cap:sync` before archiving** — this pulls the `PurchasesCapacitor` CocoaPod and rebuilds the web bundle with the correct API keys.
+
+**How the SDK is initialized:**
+- On every app launch, `initRevenueCat()` is called in `App.tsx` via `<RcSetup />`.
+- After login, `initRevenueCat(userId)` is called again to identify the customer — this calls `Purchases.logIn(String(userId))`, which must match the `rcAppUserId()` on the server.
+- The purchase flow (`checkout.tsx`) calls `Purchases.getOfferings()` → `Purchases.purchasePackage()` → `POST /api/billing/iap/revenuecat/verify` to activate the subscription.
+- Restore purchases (`iap-restore.ts`) calls `Purchases.restorePurchases()` → verifies with the backend if a membership entitlement is active.
+
+**Webhook (server-side events):**
+RevenueCat sends renewal / cancellation / expiration events to:
+```
+https://den.lionsnotsheepden.com/api/billing/iap/revenuecat/webhook
+```
+with `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>`. Configure this URL in RevenueCat dashboard → Project Settings → Webhooks.
+
+### 5. Configure Biometric Authentication
 
 **iOS (Face ID / Touch ID):**
 
@@ -153,7 +178,7 @@ Common root causes and fixes:
 
 1. **`Failed to resolve dependencies ... 'capacitor-swift-pm' 7.0.0..<8.0.0 ... 8.3.0..<9.0.0`** — A Capacitor plugin is on the wrong major. All plugins must match the Capacitor major (currently 8). Bump the offending plugin in `artifacts/communitas/package.json`. We hit this with `@capawesome/capacitor-file-picker@7.x` → bumped to `^8.0.0`.
 
-2. **`The folder 'CordovaPluginPurchase' doesn't exist`** — `cap sync` didn't generate the Cordova bridge files. The `capacitor-cordova-ios-plugins/` folder is `.gitignore`d (Capacitor convention) and regenerated on each sync. Re-run `pnpm --filter @workspace/communitas run cap:sync` and verify `ls artifacts/communitas/ios/capacitor-cordova-ios-plugins/sources/` shows `CordovaPluginPurchase`. If missing, the build step failed first — see the native-binary section above.
+2. **RevenueCat `PurchasesCapacitor` pod missing after sync** — `cap sync` pulls the `PurchasesCapacitor` pod from the `.podspec` bundled with `@revenuecat/purchases-capacitor`. If SPM or Xcode can't find it, re-run `pnpm --filter @workspace/communitas run cap:sync` and then do `File → Packages → Reset Package Caches` in Xcode before archiving. The `cordova-plugin-purchase` dependency has been fully removed; any stale `CordovaPluginPurchase` references in the Xcode project should be cleaned by a fresh `cap sync`.
 
 3. **Stale Xcode SPM cache** after fixing other issues:
    ```bash

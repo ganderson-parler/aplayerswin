@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
 
-import { getApiBaseUrl, isNativePlatform, isIOS, isAndroid } from "@/lib/capacitor";
+import { getApiBaseUrl, isNativePlatform, isIOS } from "@/lib/capacitor";
 import { legalApi } from "@/lib/safety-api";
 import { restoreIapPurchases } from "@/lib/iap-restore";
 import { useToast } from "@/hooks/use-toast";
@@ -755,214 +755,43 @@ function NativeCheckoutForm({
         if (userToken) login(userToken);
       }
 
-      const productId = effectiveIsIOS
-        ? (interval === "monthly" ? plan.appleProductIdMonthly : plan.appleProductIdAnnual)
-        : (interval === "monthly" ? plan.googleProductIdMonthly : plan.googleProductIdAnnual);
+      toast({ description: `Opening ${storeName} checkout…` });
 
-      if (!productId) {
-        throw new Error("This plan is not configured for in-app purchases. Please contact support.");
+      const { Purchases, RC_ENTITLEMENT } = await import("@/lib/revenuecat");
+
+      let purchaseResult;
+      try {
+        // getOfferings() returns PurchasesOfferings directly (no object wrapper).
+        const offerings = await Purchases.getOfferings();
+        const currentOffering = offerings.current;
+        if (!currentOffering || currentOffering.availablePackages.length === 0) {
+          throw new Error("No subscription packages available. Please try again later.");
+        }
+
+        // Select the package matching the chosen billing interval.
+        // Fall back to the first available package if no exact match.
+        const pkg =
+          currentOffering.availablePackages.find((p: { packageType: string }) => {
+            const t = p.packageType;
+            return interval === "monthly"
+              ? t === "MONTHLY"
+              : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
+          }) ?? currentOffering.availablePackages[0];
+
+        purchaseResult = await Purchases.purchasePackage({ aPackage: pkg });
+      } catch (purchaseErr: any) {
+        if (purchaseErr?.userCancelled) {
+          throw new Error("Purchase cancelled.");
+        }
+        throw purchaseErr;
       }
 
-      const cdv = (window as any).CdvPurchase;
-      if (!cdv || !cdv.store) {
-        throw new Error("In-app purchase plugin not available. Please update the app.");
+      if (!purchaseResult?.customerInfo?.entitlements?.active?.[RC_ENTITLEMENT]) {
+        throw new Error("Subscription could not be activated. Please contact support.");
       }
 
-      const store = cdv.store;
-      const platform = effectiveIsIOS ? cdv.Platform.APPLE_APPSTORE : cdv.Platform.GOOGLE_PLAY;
-
-      toast({ description: "Opening App Store checkout…" });
-
-      // Lazy StoreKit initialization — the root fix for the stale-transaction
-      // cancel toast. store.initialize() fires processPendingTransactions
-      // internally, re-delivering any unfinished cancelled transaction from a
-      // previous session. When initialization happened at page mount (useEffect),
-      // the stale event arrived before any handler was registered, leaving the
-      // transaction unfinished. On Subscribe tap, store.order() caused StoreKit
-      // to re-deliver it, cancelledHandler fired, and the toast appeared.
-      //
-      // Fix: initialize here, on Subscribe tap. We set orderCalledAt = Date.now()
-      // BEFORE registering cancelledHandler. Any stale event that replays when
-      // the handler registers fires with elapsed ~0 ms — well inside the 800 ms
-      // guard — and is silently discarded. Genuine user cancellations arrive
-      // >800 ms later (after the payment sheet animates in).
-
-      await new Promise<void>((resolve, reject) => {
-        let approvedFired = false;
-        let orderCalledAt = 0;
-
-        const verifyHandler = async (transaction: any) => {
-          // Guard: if orderCalledAt is still 0, store.order() hasn't been called yet.
-          // This means the transaction is a stale replay from processPendingTransactions
-          // (fired during store.initialize()). Sending it to the backend would kill the
-          // promise before the Apple payment sheet can appear. Finish it silently so
-          // StoreKit clears it and the new store.order() call can proceed cleanly.
-          if (!transaction) return;
-          if (orderCalledAt === 0) {
-            console.warn("[IAP] verifyHandler: skipping pre-order stale tx", transaction.transactionId ?? transaction.nativePurchase?.transactionIdentifier ?? "(no id)");
-            try { await store.finish(transaction); } catch { /* best-effort */ }
-            return;
-          }
-          approvedFired = true;
-          // CdvPurchase v13: store.when().approved() passes a Transaction
-          // directly, not a Receipt. Previous code did receipt.transactions?.[0]
-          // which was always undefined — causing a silent early return, leaving
-          // store.finish() uncalled and the promise hanging forever (Build 20 bug).
-          try {
-            if (effectiveIsIOS) {
-              // Log the full transaction so we can see every field including nativePurchase.
-              console.warn("[IAP] verifyHandler: full transaction=", JSON.stringify(transaction));
-              // transaction.transactionId can be "0" — a CdvPurchase sentinel value
-              // delivered immediately after store.order() is accepted. When it is "0"
-              // we must NOT use it; instead look inside nativePurchase for the real
-              // StoreKit identifier, which is set on the same object.
-              const rawTxId = transaction.transactionId;
-              const nativeTxId =
-                transaction.nativePurchase?.transactionIdentifier
-                || transaction.nativePurchase?.originalTransactionId;
-              // Prefer nativePurchase ID if rawTxId is the "0" sentinel.
-              const txId = (String(rawTxId) === "0")
-                ? (nativeTxId && String(nativeTxId) !== "0" ? nativeTxId : "0")
-                : (rawTxId || nativeTxId);
-              console.warn("[IAP] verifyHandler: rawTxId=", rawTxId, "nativeTxId=", nativeTxId, "resolved txId=", txId);
-              if (!txId) throw new Error("No transaction ID available from App Store.");
-              if (String(txId) === "0") {
-                // Both rawTxId and nativePurchase returned "0" — the real transaction
-                // ID is not yet available. Return without finishing so the promise
-                // stays open. CdvPurchase will fire approved again (via updated/finished
-                // callbacks) once the real ID is set by StoreKit.
-                console.warn("[IAP] verifyHandler: txId=0 and nativePurchase also empty — returning without finish");
-                approvedFired = false;
-                return;
-              }
-              await billingApi.verifyAppleIap({ transactionId: txId, productId });
-            } else {
-              const token = transaction.purchaseToken || transaction.nativePurchase?.purchaseToken;
-              if (!token) throw new Error("No purchase token available from Google Play.");
-              await billingApi.verifyGoogleIap({
-                purchaseToken: token,
-                productId,
-                orderId: transaction.nativePurchase?.orderId,
-              });
-            }
-            await store.finish(transaction);
-          } catch (verifyErr: any) {
-            console.warn("[IAP] verifyHandler error:", verifyErr?.message);
-            reject(verifyErr);
-          }
-        };
-
-        const finishedHandler = () => {
-          store.off(verifyHandler);
-          store.off(finishedHandler);
-          store.off(cancelledHandler);
-          resolve();
-        };
-
-        // cancelledHandler is defined here but registered ONLY after store.order()
-        // is accepted with no immediate error (see placeOrder below).
-        //
-        // Root-cause explanation: stale cancelled transactions from previous
-        // sessions are re-delivered by StoreKit during store.initialize()
-        // (processPendingTransactions) and again when store.order() is called.
-        // Any handler registered before store.order() resolves will receive
-        // these stale events — and no timing guard is reliable because iOS
-        // re-delivers unfinished transactions on every app foreground, which
-        // can happen many seconds after orderCalledAt is set.
-        //
-        // Fix: keep the handler unregistered until store.order() resolves with
-        // no error. At that moment all stale events have been delivered to an
-        // empty listener queue and are gone. Only genuine post-payment-sheet
-        // cancellations can fire after that point.
-        const cancelledHandler = (transaction?: any) => {
-          if (transaction) {
-            try { store.finish(transaction); } catch { /* best-effort */ }
-          }
-
-          console.warn("[IAP] cancelledHandler fired", Date.now() - orderCalledAt, "ms after order, approvedFired=", approvedFired);
-
-          // iOS 18.3–18.5 bug: StoreKit fires cancelled after a successful
-          // purchase because Apple shows an email opt-in dialog that the plugin
-          // misreads as a cancellation. If approved already fired the purchase
-          // went through — ignore this event.
-          if (approvedFired) {
-            console.warn("[IAP] cancelled ignored — approved already fired (iOS 18.3–18.5 bug)");
-            return;
-          }
-
-          store.off(cancelledHandler);
-          setTimeout(() => {
-            if (approvedFired) {
-              console.warn("[IAP] cancelled ignored — approved fired within grace period");
-              return;
-            }
-            store.off(verifyHandler);
-            store.off(finishedHandler);
-            reject(new Error("Purchase cancelled."));
-          }, 400);
-        };
-
-        store.register([{ id: productId, type: cdv.ProductType.PAID_SUBSCRIPTION, platform }]);
-        store.initialize([{ platform, options: { needAppReceipt: false } }])
-          .then(() => {
-            const storeProduct = store.get(productId, platform);
-            console.warn("[IAP] store.get():", storeProduct ? storeProduct.id : "null");
-            if (!storeProduct) {
-              reject(new Error("Could not load product from store. Please try again."));
-              return;
-            }
-            const offer = storeProduct.getOffer();
-            console.warn("[IAP] getOffer():", offer ? "ok" : "null");
-            if (!offer) {
-              reject(new Error("No offer available for this product."));
-              return;
-            }
-
-            store.when().approved(verifyHandler);
-            store.when().finished(finishedHandler);
-            // cancelledHandler intentionally NOT registered here — see above.
-
-            let orderAttempt = 0;
-            const placeOrder = () => {
-              orderAttempt++;
-              orderCalledAt = Date.now();
-              console.warn("[IAP] store.order() calling at", orderCalledAt, "attempt", orderAttempt);
-              store.order(offer).then((immediateErr: any) => {
-                if (!immediateErr) {
-                  // Order accepted — payment sheet is now showing (or about to).
-                  // All stale events have already been delivered to an empty
-                  // queue. Safe to register cancelled handler now.
-                  console.warn("[IAP] store.order() accepted — registering cancelled handler");
-                  store.when().cancelled(cancelledHandler);
-                  return;
-                }
-                const elapsed = Date.now() - orderCalledAt;
-                console.warn("[IAP] store.order() failed at", elapsed, "ms:", immediateErr?.message, immediateErr?.code);
-                // If a stale transaction caused an immediate cancel rejection,
-                // drain local transactions and retry once.
-                const looksStale =
-                  elapsed < 1000 &&
-                  ((immediateErr.message ?? "").toLowerCase().includes("cancel") ||
-                    immediateErr.code === 1001);
-                if (looksStale && orderAttempt === 1) {
-                  console.warn("[IAP] looks stale — draining localTransactions and retrying");
-                  const txns: any[] = (store as any).localTransactions ?? [];
-                  txns.forEach((t: any) => { try { store.finish(t); } catch { /* best-effort */ } });
-                  setTimeout(placeOrder, 300);
-                  return;
-                }
-                store.off(verifyHandler);
-                store.off(finishedHandler);
-                reject(new Error(immediateErr.message || String(immediateErr.code) || "Purchase failed. Please try again."));
-              });
-            };
-            placeOrder();
-          })
-          .catch((initErr: any) => {
-            console.warn("[IAP] store.initialize() failed:", initErr?.message, initErr?.code);
-            reject(new Error(initErr?.message || "Store initialization failed. Please try again."));
-          });
-      });
+      // Sync the purchase with our backend to activate the account and assign roles.
+      await billingApi.verifyRevenueCatIap();
 
       setLocation("/onboarding");
     } catch (err: any) {
@@ -1361,10 +1190,9 @@ export default function CheckoutPage() {
   // (`screenshots-appstore.ts`) sets this so it can produce the still
   // PNG Apple App Review requires in the IAP product Review Information
   // slot — see `app-store-assets/README.md`. There is no harm in users
-  // hitting this URL by hand: the Subscribe button will refuse with
-  // "In-app purchase plugin not available" because CdvPurchase is
-  // missing on web, and Restore reports "only available inside the
-  // App Store version of the app".
+  // hitting this URL by hand: the Subscribe button will refuse
+  // (RevenueCat requires a native runtime to process purchases), and
+  // Restore reports "only available inside the App Store version of the app".
   const forceIosPaywall = params.get("forceIosPaywall") === "1";
   const useNativeForm = isNativePlatform || forceIosPaywall;
 

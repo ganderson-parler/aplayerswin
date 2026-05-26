@@ -1,0 +1,73 @@
+/**
+ * RevenueCat initialization and helper utilities.
+ *
+ * The appUserId is always String(userId) — matching the server-side
+ * rcAppUserId() convention in billing.ts. Call initRevenueCat(user.id.toString())
+ * after login to bind the RC customer record to the authenticated user.
+ */
+
+import { Capacitor } from "@capacitor/core";
+import { Purchases, LOG_LEVEL } from "@revenuecat/purchases-capacitor";
+
+export const RC_ENTITLEMENT = "membership";
+
+function getRcApiKey(): string | null {
+  const platform = Capacitor.getPlatform();
+  if (platform === "ios") {
+    return import.meta.env.VITE_REVENUECAT_IOS_API_KEY ?? null;
+  }
+  if (platform === "android") {
+    return import.meta.env.VITE_REVENUECAT_ANDROID_API_KEY ?? null;
+  }
+  return import.meta.env.VITE_REVENUECAT_TEST_API_KEY ?? null;
+}
+
+let configured = false;
+
+/**
+ * Configure the RevenueCat SDK and optionally identify the user.
+ * Safe to call multiple times — re-calls after initial configure
+ * only trigger logIn/logOut depending on whether userId is provided.
+ *
+ * @param userId The authenticated user's numeric ID as a string,
+ *               or undefined to configure without identifying.
+ */
+export async function initRevenueCat(userId?: string): Promise<void> {
+  const apiKey = getRcApiKey();
+  if (!apiKey) {
+    console.warn("[RevenueCat] No API key for platform:", Capacitor.getPlatform());
+    return;
+  }
+
+  if (!configured) {
+    await Purchases.configure({ apiKey });
+    if (import.meta.env.DEV) {
+      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+    }
+    configured = true;
+  }
+
+  if (userId) {
+    try {
+      await Purchases.logIn({ appUserID: userId });
+    } catch (err) {
+      console.warn("[RevenueCat] logIn failed:", err);
+    }
+  }
+}
+
+/**
+ * Returns true if the 'membership' entitlement is currently active
+ * for the identified customer.
+ */
+export async function hasActiveEntitlement(): Promise<boolean> {
+  try {
+    const { customerInfo } = await Purchases.getCustomerInfo();
+    return !!customerInfo.entitlements.active[RC_ENTITLEMENT];
+  } catch (err) {
+    console.warn("[RevenueCat] getCustomerInfo failed:", err);
+    return false;
+  }
+}
+
+export { Purchases };

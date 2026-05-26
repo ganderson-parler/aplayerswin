@@ -87,8 +87,8 @@ export const billingApi = {
   adminSyncStripe: (id: number) =>
     request(`/admin/plans/${id}/sync-stripe`, { method: "POST" }),
 
-  verifyRevenueCatIap: (data: { appUserId: string }) =>
-    request("/billing/iap/revenuecat/verify", { method: "POST", body: JSON.stringify(data) }),
+  verifyRevenueCatIap: () =>
+    request("/billing/iap/revenuecat/verify", { method: "POST" }),
 };
 
 export const referralApi = {

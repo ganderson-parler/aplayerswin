@@ -345,6 +345,9 @@ importers:
       '@emoji-mart/react':
         specifier: ^1.1.1
         version: 1.1.1(emoji-mart@5.6.0)(react@19.1.0)
+      '@revenuecat/purchases-capacitor':
+        specifier: ^13.1.2
+        version: 13.1.2(@capacitor/core@8.3.4)
       '@stripe/react-stripe-js':
         specifier: ^6.1.0
         version: 6.4.0(@stripe/stripe-js@9.6.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -3531,6 +3534,14 @@ packages:
 
   '@replit/vite-plugin-runtime-error-modal@0.0.6':
     resolution: {integrity: sha512-53iuzLsrvcUnWxAo0fvNrUhOf7LYJ+3at61dZeTIrkaZD4vGNjTbvE0j50TFcjjTC9UM74uprlnQ4+L2A//Cjg==}
+
+  '@revenuecat/purchases-capacitor@13.1.2':
+    resolution: {integrity: sha512-DGc3f5f5MdW3HxDabhh0SB41kfa+bwFM25sflMgquApgvAPJt98sdK3VFv5uZq6OzXLIS5cP3uUOatn98uZ09g==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@revenuecat/purchases-typescript-internal-esm@18.7.0':
+    resolution: {integrity: sha512-UiMT+tTtzrgOBt0LBJB3sywi8TqqfMxcnRBr7aXAEhJEx3BqHUrbWuj0pJCllhlbDIBfgbuA2bRweoYMICOHpg==}
 
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
@@ -11290,6 +11301,13 @@ snapshots:
   '@replit/vite-plugin-runtime-error-modal@0.0.6':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
+
+  '@revenuecat/purchases-capacitor@13.1.2(@capacitor/core@8.3.4)':
+    dependencies:
+      '@capacitor/core': 8.3.4
+      '@revenuecat/purchases-typescript-internal-esm': 18.7.0
+
+  '@revenuecat/purchases-typescript-internal-esm@18.7.0': {}
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
