@@ -87,11 +87,8 @@ export const billingApi = {
   adminSyncStripe: (id: number) =>
     request(`/admin/plans/${id}/sync-stripe`, { method: "POST" }),
 
-  verifyAppleIap: (data: { transactionId: string; productId: string }) =>
-    request("/billing/iap/apple/verify", { method: "POST", body: JSON.stringify(data) }),
-
-  verifyGoogleIap: (data: { purchaseToken: string; productId: string; orderId?: string }) =>
-    request("/billing/iap/google/verify", { method: "POST", body: JSON.stringify(data) }),
+  verifyRevenueCatIap: (data: { appUserId: string }) =>
+    request("/billing/iap/revenuecat/verify", { method: "POST", body: JSON.stringify(data) }),
 };
 
 export const referralApi = {

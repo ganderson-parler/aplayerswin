@@ -1243,992 +1243,204 @@ router.post("/billing/checkout-confirm", async (req, res) => {
   }
 });
 
-// --- Apple IAP (App Store Server API v2) ---
+// --- RevenueCat IAP ---
 
-function normalizeApplePrivateKey(raw: string): string {
-  let v = raw;
-  if (v.charCodeAt(0) === 0xfeff) v = v.slice(1);
-  v = v.trim();
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    v = v.slice(1, -1);
-  }
-  v = v.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
-  if (!v.includes("-----BEGIN")) {
-    try {
-      const decoded = Buffer.from(v.replace(/\s+/g, ""), "base64").toString("utf-8");
-      if (decoded.includes("-----BEGIN")) v = decoded;
-    } catch {}
-  }
-  if (!v.includes("-----BEGIN")) {
-    const body = v.replace(/\s+/g, "");
-    v = `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)?.join("\n") ?? body}\n-----END PRIVATE KEY-----\n`;
-  }
-  // Final: extract header/body/footer, strip ALL whitespace from the base64 body,
-  // and rewrap at 64 chars. This handles the case where the secret was pasted as a
-  // single-line space-separated string (e.g. "-----BEGIN PRIVATE KEY----- MIGTAG...
-  // -----END PRIVATE KEY-----"): the existing regexes above only strip the space
-  // immediately after BEGIN and before END — they leave spaces embedded inside the
-  // body. jose's importPKCS8 calls atob() which is strict and rejects any whitespace,
-  // producing "The string to be decoded is not correctly encoded".
-  const pemMatch = v.match(/-----BEGIN ([^-]+)-----\s*([\s\S]+?)\s*-----END [^-]+-----/);
-  if (pemMatch) {
-    const type = pemMatch[1].trim();
-    const body = pemMatch[2].replace(/\s+/g, "");
-    const wrapped = body.match(/.{1,64}/g)?.join("\n") ?? body;
-    console.warn(
-      `[billing] normalizeApplePrivateKey: type="${type}" bodyLen=${body.length} bodyHead=${body.slice(0, 8)}`,
-    );
-    v = `-----BEGIN ${type}-----\n${wrapped}\n-----END ${type}-----\n`;
-  } else {
-    console.warn("[billing] normalizeApplePrivateKey: could not extract PEM body — key may be malformed");
-  }
-  return v;
+const RC_ENTITLEMENT = "membership";
+const RC_API_BASE = "https://api.revenuecat.com/v2";
+
+function isRevenueCatConfigured(): boolean {
+  return !!process.env.REVENUECAT_SECRET_API_KEY && !!process.env.REVENUECAT_PROJECT_ID;
 }
 
-async function generateAppleJWT(): Promise<string> {
-  const { SignJWT, importPKCS8 } = await import("jose");
-  const keyId = process.env.APPLE_KEY_ID;
-  const issuerId = process.env.APPLE_ISSUER_ID;
-  const rawKey = process.env.APPLE_PRIVATE_KEY;
-  const bundleId = process.env.APPLE_BUNDLE_ID;
+async function getRevenueCatEntitlement(appUserId: string): Promise<{
+  isActive: boolean;
+  expiresDate?: number | null;
+  productIdentifier?: string;
+} | null> {
+  const apiKey = process.env.REVENUECAT_SECRET_API_KEY;
+  const projectId = process.env.REVENUECAT_PROJECT_ID;
+  if (!apiKey || !projectId) return null;
 
-  if (!keyId || !issuerId || !rawKey || !bundleId) {
-    throw new Error("Apple App Store Server API credentials not fully configured");
-  }
-
-  const privateKeyPem = normalizeApplePrivateKey(rawKey);
-  const key = await importPKCS8(privateKeyPem, "ES256");
-
-  const jwt = await new SignJWT({
-    bid: bundleId,
-    aud: "appstoreconnect-v1",
-  })
-    .setProtectedHeader({ alg: "ES256", kid: keyId, typ: "JWT" })
-    .setIssuer(issuerId)
-    .setIssuedAt()
-    .setExpirationTime("20m")
-    .sign(key);
-
-  return jwt;
-}
-
-const APPLE_PRODUCTION_API = "https://api.storekit.itunes.apple.com";
-const APPLE_SANDBOX_API = "https://api.storekit-sandbox.itunes.apple.com";
-
-// Apple error code returned (sometimes as HTTP 200) when a transaction ID
-// belongs to the other environment (sandbox vs production).
-const APPLE_TRANSACTION_NOT_FOUND_CODE = 4040010;
-
-function getAppleEnvironment(): "Production" | "Sandbox" {
-  const raw = (process.env.APPLE_IAP_ENV || process.env.APPLE_IAP_ENVIRONMENT || "").trim().toLowerCase();
-  return raw === "sandbox" ? "Sandbox" : "Production";
-}
-
-const APPLE_ROOT_CA_G3_PEM = `-----BEGIN CERTIFICATE-----
-MIICQzCCAcmgAwIBAgIILcX8iNLFS5UwCgYIKoZIzj0EAwMwZzEbMBkGA1UEAwwS
-QXBwbGUgUm9vdCBDQSAtIEczMSYwJAYDVQQLDB1BcHBsZSBDZXJ0aWZpY2F0aW9u
-IEF1dGhvcml0eTETMBEGA1UECgwKQXBwbGUgSW5jLjELMAkGA1UEBhMCVVMwHhcN
-MTQwNDMwMTgxOTA2WhcNMzkwNDMwMTgxOTA2WjBnMRswGQYDVQQDDBJBcHBsZSBS
-b290IENBIC0gRzMxJjAkBgNVBAsMHUFwcGxlIENlcnRpZmljYXRpb24gQXV0aG9y
-aXR5MRMwEQYDVQQKDApBcHBsZSBJbmMuMQswCQYDVQQGEwJVUzB2MBAGByqGSM49
-AgEGBSuBBAAiA2IABJjpLz1AcqTtkyJygRMc3RCV8cWjTnHcFBbZDuWmBSp3ZHtf
-TjjTuxxEtX/1H7YyYl3J6YRbTzBPEVoA/VhYDKX1DyxNB0cTddqXl5dvMVztK517
-IDvYuVTZXpmkOlEKMaNCMEAwHQYDVR0OBBYEFLuw3qFYM4iapIqZ3r6966/ayySr
-MA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMAoGCCqGSM49BAMDA2gA
-MGUCMQCD6cHEFl4aXTQY2e3v9GwOAEZLuN+yRhHFD/3meoyhpmvOwgPUnPWTxnS4
-at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
-6BgD56KyKA==
------END CERTIFICATE-----`;
-
-type AppleVerifyResult = {
-  valid: boolean;
-  productId?: string;
-  originalTransactionId?: string;
-  environment?: string;
-  expiresDate?: number;
-  bundleId?: string;
-};
-
-/**
- * Returns true when the Apple API response indicates the transaction belongs
- * to the OTHER environment (sandbox txn hit production, or vice-versa).
- * Apple returns this either as HTTP 404 or as HTTP 200 with errorCode 4040010.
- */
-async function isAppleTransactionNotFound(response: Response): Promise<boolean> {
-  if (response.status === 404) return true;
-  if (response.status === 200) return false;
-  if (response.headers.get("content-type")?.includes("application/json")) {
-    try {
-      const body = await response.clone().json() as any;
-      if (body?.errorCode === APPLE_TRANSACTION_NOT_FOUND_CODE) return true;
-    } catch {
-      // ignore parse errors
-    }
-  }
-  return false;
-}
-
-/**
- * Attempt to verify a single Apple transaction ID against one base URL.
- * Returns null if the transaction was not found on this environment
- * (caller should retry with the other environment URL).
- */
-async function verifyAppleTransactionAtUrl(
-  transactionId: string,
-  jwt: string,
-  baseUrl: string,
-): Promise<AppleVerifyResult | null> {
-  const response = await fetch(`${baseUrl}/inApps/v1/subscriptions/${transactionId}`, {
-    headers: { Authorization: `Bearer ${jwt}` },
+  const url = `${RC_API_BASE}/projects/${projectId}/customers/${encodeURIComponent(appUserId)}`;
+  const resp = await fetch(url, {
+    headers: { Authorization: `Bearer ${apiKey}` },
   });
 
-  if (!response.ok) {
-    if (await isAppleTransactionNotFound(response)) return null;
-    const errText = await response.text();
-    console.error(`Apple API error (${baseUrl}):`, response.status, errText);
-    return { valid: false };
-  }
-
-  const data = await response.json() as any;
-
-  // errorCode 4040010 can arrive as HTTP 200
-  if (data?.errorCode === APPLE_TRANSACTION_NOT_FOUND_CODE) return null;
-
-  if (!data.data || data.data.length === 0) return { valid: false };
-
-  const latestGroup = data.data[0];
-  const lastTransactions = latestGroup?.lastTransactions;
-  if (!lastTransactions || lastTransactions.length === 0) return { valid: false };
-
-  const latest = lastTransactions[0];
-  const signedInfo = latest.signedTransactionInfo;
-  if (!signedInfo) return { valid: false };
-
-  const jose = await import("jose");
-  const { X509Certificate } = await import("node:crypto");
-
-  const protectedHeader = jose.decodeProtectedHeader(signedInfo);
-  const x5c = protectedHeader.x5c;
-  if (!x5c || x5c.length === 0) {
-    console.error("No x5c certificate chain in JWS header");
-    return { valid: false };
-  }
-
-  if (x5c.length < 3) {
-    console.error("Apple x5c chain must contain at least 3 certificates (leaf, intermediate, root)");
-    return { valid: false };
-  }
-
-  const certs = x5c.map((b64: string) => new X509Certificate(`-----BEGIN CERTIFICATE-----\n${b64}\n-----END CERTIFICATE-----`));
-  const trustedRoot = new X509Certificate(APPLE_ROOT_CA_G3_PEM);
-
-  try {
-    const providedRoot = certs[certs.length - 1];
-    if (providedRoot.fingerprint256 !== trustedRoot.fingerprint256) {
-      console.error("Apple x5c root certificate does not match Apple Root CA - G3");
-      return { valid: false };
-    }
-
-    for (let i = 0; i < certs.length - 1; i++) {
-      const child = certs[i];
-      const parent = certs[i + 1];
-      if (!child.checkIssued(parent)) {
-        console.error(`Apple x5c: cert[${i}] not issued by cert[${i + 1}]`);
-        return { valid: false };
-      }
-      if (!child.verify(parent.publicKey)) {
-        console.error(`Apple x5c: cert[${i}] signature not valid against cert[${i + 1}]`);
-        return { valid: false };
-      }
-    }
-  } catch (certErr) {
-    console.error("Certificate chain validation error:", certErr);
-    return { valid: false };
-  }
-
-  const leafCertPem = `-----BEGIN CERTIFICATE-----\n${x5c[0]}\n-----END CERTIFICATE-----`;
-  const leafKey = await jose.importX509(leafCertPem, "ES256");
-
-  let claims: any;
-  try {
-    const result = await jose.jwtVerify(signedInfo, leafKey, { algorithms: ["ES256"] });
-    claims = result.payload;
-  } catch (verifyErr) {
-    console.error("Apple JWS signature verification failed:", verifyErr);
-    return { valid: false };
-  }
-
-  const expectedBundleId = process.env.APPLE_BUNDLE_ID;
-  if (expectedBundleId && claims.bundleId !== expectedBundleId) {
-    console.error("Bundle ID mismatch:", claims.bundleId, "vs", expectedBundleId);
-    return { valid: false };
-  }
-
-  return {
-    valid: true,
-    productId: claims.productId as string,
-    originalTransactionId: (claims.originalTransactionId || claims.transactionId) as string,
-    environment: claims.environment as string,
-    expiresDate: claims.expiresDate ? Number(claims.expiresDate) : undefined,
-    bundleId: claims.bundleId as string,
-  };
-}
-
-/**
- * Verify an Apple transaction ID against the App Store Server API.
- *
- * Strategy:
- *   1. If APPLE_IAP_ENV=sandbox is explicitly set, try sandbox only (dev/test override).
- *   2. Otherwise try production first (fast path for real subscribers).
- *   3. If production returns "not found" (HTTP 404 or errorCode 4040010), automatically
- *      retry against sandbox — this is the path Apple's App Review team takes because
- *      reviewers always purchase with sandbox Apple IDs.
- *
- * Both environments use the same JWS verification so no logic changes are needed there.
- */
-async function verifyAppleTransaction(transactionId: string): Promise<AppleVerifyResult> {
-  const jwt = await generateAppleJWT();
-  const forcedEnv = getAppleEnvironment();
-
-  if (forcedEnv === "Sandbox") {
-    console.log(`[Apple IAP] Verifying txn ${transactionId} against Sandbox (forced via env)`);
-    const result = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_SANDBOX_API);
-    return result ?? { valid: false };
-  }
-
-  console.log(`[Apple IAP] Verifying txn ${transactionId} against Production`);
-  const productionResult = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_PRODUCTION_API);
-
-  if (productionResult !== null) {
-    if (productionResult.valid) {
-      console.log(`[Apple IAP] Verified in Production environment (${productionResult.environment})`);
-    }
-    return productionResult;
-  }
-
-  console.log(`[Apple IAP] Txn ${transactionId} not found in Production — retrying against Sandbox (App Review / sandbox account)`);
-  const sandboxResult = await verifyAppleTransactionAtUrl(transactionId, jwt, APPLE_SANDBOX_API);
-
-  if (sandboxResult === null) {
-    console.error(`[Apple IAP] Txn ${transactionId} not found in Production or Sandbox — invalid transaction`);
-    return { valid: false };
-  }
-
-  if (sandboxResult.valid) {
-    console.log(`[Apple IAP] Verified in Sandbox environment (${sandboxResult.environment}) — App Review / sandbox purchase`);
-  }
-  return sandboxResult;
-}
-
-function matchPlanByAppleProductId(plans: any[], productId: string): { plan: any; billingInterval: "monthly" | "annual" } | null {
-  for (const plan of plans) {
-    if (plan.appleProductIdMonthly === productId) return { plan, billingInterval: "monthly" };
-    if (plan.appleProductIdAnnual === productId) return { plan, billingInterval: "annual" };
-  }
-  return null;
-}
-
-function matchPlanByGoogleProductId(plans: any[], productId: string): { plan: any; billingInterval: "monthly" | "annual" } | null {
-  for (const plan of plans) {
-    if (plan.googleProductIdMonthly === productId) return { plan, billingInterval: "monthly" };
-    if (plan.googleProductIdAnnual === productId) return { plan, billingInterval: "annual" };
-  }
-  return null;
-}
-
-async function checkTransactionIdempotency(field: "appleOriginalTransactionId" | "googleOrderId" | "googlePurchaseToken", value: string, userId: number): Promise<boolean> {
-  const colMap = {
-    appleOriginalTransactionId: userSubscriptions.appleOriginalTransactionId,
-    googleOrderId: userSubscriptions.googleOrderId,
-    googlePurchaseToken: userSubscriptions.googlePurchaseToken,
-  };
-  const col = colMap[field];
-  const [existing] = await db.select({ id: userSubscriptions.id, userId: userSubscriptions.userId })
-    .from(userSubscriptions)
-    .where(eq(col, value));
-  if (existing && existing.userId !== userId) return false;
-  return true;
-}
-
-function isAppleIapConfigured(): boolean {
-  return !!(process.env.APPLE_KEY_ID && process.env.APPLE_ISSUER_ID && process.env.APPLE_PRIVATE_KEY && process.env.APPLE_BUNDLE_ID);
-}
-
-const handleAppleIapVerify: import("express").RequestHandler = async (req, res) => {
-  const schema = z.object({
-    transactionId: z.string().min(1),
-    productId: z.string(),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return error(res, "Invalid request data");
-
-  if (!isAppleIapConfigured()) {
-    return error(res, "Apple IAP verification is not configured. Required: APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_PRIVATE_KEY, APPLE_BUNDLE_ID", 503);
-  }
-
-  const userId = (req as any).user.userId;
-  const { transactionId, productId } = parsed.data;
-
-  try {
-    const appleResult = await verifyAppleTransaction(transactionId);
-
-    if (!appleResult.valid) {
-      return error(res, "Apple transaction verification failed — transaction not found or invalid", 403);
-    }
-
-    if (appleResult.productId !== productId) {
-      return error(res, `Product ID mismatch: verified product "${appleResult.productId}" does not match claimed "${productId}"`, 403);
-    }
-
-    if (appleResult.expiresDate && appleResult.expiresDate < Date.now()) {
-      return error(res, "Subscription has expired", 403);
-    }
-
-    const originalTxId = appleResult.originalTransactionId!;
-
-    const idempotent = await checkTransactionIdempotency("appleOriginalTransactionId", originalTxId, userId);
-    if (!idempotent) {
-      return error(res, "This transaction has already been claimed by another account", 409);
-    }
-
-    const plans = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true));
-    const match = matchPlanByAppleProductId(plans, appleResult.productId!);
-
-    if (!match) {
-      return error(res, `No plan found matching Apple product ID: ${appleResult.productId}`, 404);
-    }
-
-    await syncSubscription(userId, match.plan.id, {
-      source: "apple_iap",
-      status: "active",
-      billingInterval: match.billingInterval,
-      appleOriginalTransactionId: originalTxId,
-    });
-
-    await assignPurchaseRoles(userId, match.plan.id);
-
-    ok(res, {
-      planId: match.plan.id,
-      planName: match.plan.name,
-      billingInterval: match.billingInterval,
-      status: "active",
-    });
-  } catch (e: any) {
-    console.error("Apple IAP verify error:", e);
-    error(res, e.message || "Failed to verify Apple IAP purchase", 500);
-  }
-};
-
-router.post("/billing/iap/verify", requireAuth, handleAppleIapVerify);
-router.post("/billing/iap/apple/verify", requireAuth, handleAppleIapVerify);
-
-
-// --- Google Play IAP ---
-
-async function verifyGooglePlayPurchase(packageName: string, productId: string, purchaseToken: string): Promise<{
-  valid: boolean;
-  orderId?: string;
-  purchaseState?: number;
-  expiryTimeMillis?: string;
-  autoRenewing?: boolean;
-}> {
-  const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-  if (!serviceAccountKey) throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY not configured");
-
-  const { GoogleAuth } = await import("google-auth-library");
-  const credentials = JSON.parse(serviceAccountKey);
-
-  const auth = new GoogleAuth({
-    credentials,
-    scopes: ["https://www.googleapis.com/auth/androidpublisher"],
-  });
-
-  const client = await auth.getClient();
-  const tokenResult = await client.getAccessToken();
-  const accessToken = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
-
-  if (!accessToken) throw new Error("Failed to obtain Google API access token");
-
-  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptions/${productId}/tokens/${purchaseToken}`;
-
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-
-  if (!response.ok) {
-    const errBody = await response.text();
-    console.error("Google Play API error:", response.status, errBody);
-    return { valid: false };
-  }
-
-  const data = await response.json() as any;
-
-  const purchaseState = data.paymentState ?? data.purchaseState;
-  if (purchaseState !== 0 && purchaseState !== 1) {
-    return { valid: false };
-  }
-
-  return {
-    valid: true,
-    orderId: data.orderId,
-    purchaseState,
-    expiryTimeMillis: data.expiryTimeMillis,
-    autoRenewing: data.autoRenewing,
-  };
-}
-
-router.post("/billing/iap/google/verify", requireAuth, async (req, res) => {
-  const schema = z.object({
-    purchaseToken: z.string().min(1),
-    productId: z.string(),
-    orderId: z.string().optional(),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return error(res, "Invalid request data");
-
-  const packageName = process.env.GOOGLE_PLAY_PACKAGE_NAME;
-  const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-
-  if (!packageName || !serviceAccountKey) {
-    return error(res, "Google Play IAP verification is not configured", 503);
-  }
-
-  const userId = (req as any).user.userId;
-  const { purchaseToken, productId, orderId } = parsed.data;
-
-  try {
-    const googleResult = await verifyGooglePlayPurchase(packageName, productId, purchaseToken);
-
-    if (!googleResult.valid) {
-      return error(res, "Google Play purchase verification failed — invalid purchase", 403);
-    }
-
-    if (googleResult.expiryTimeMillis && parseInt(googleResult.expiryTimeMillis) < Date.now()) {
-      return error(res, "Subscription has expired", 403);
-    }
-
-    const tokenIdempotent = await checkTransactionIdempotency("googlePurchaseToken", purchaseToken, userId);
-    if (!tokenIdempotent) {
-      return error(res, "This purchase has already been claimed by another account", 409);
-    }
-
-    const verifiedOrderId = googleResult.orderId || orderId;
-    if (verifiedOrderId) {
-      const orderIdempotent = await checkTransactionIdempotency("googleOrderId", verifiedOrderId, userId);
-      if (!orderIdempotent) {
-        return error(res, "This purchase has already been claimed by another account", 409);
-      }
-    }
-
-    const plans = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true));
-    const match = matchPlanByGoogleProductId(plans, productId);
-
-    if (!match) {
-      return error(res, `No plan found matching Google product ID: ${productId}`, 404);
-    }
-
-    await syncSubscription(userId, match.plan.id, {
-      source: "google_play",
-      status: "active",
-      billingInterval: match.billingInterval,
-      googleOrderId: verifiedOrderId,
-      googlePurchaseToken: purchaseToken,
-    });
-
-    await assignPurchaseRoles(userId, match.plan.id);
-
-    ok(res, {
-      planId: match.plan.id,
-      planName: match.plan.name,
-      billingInterval: match.billingInterval,
-      status: "active",
-    });
-  } catch (e: any) {
-    console.error("Google Play IAP verify error:", e);
-    error(res, e.message || "Failed to verify Google Play purchase", 500);
-  }
-});
-
-// --- IAP server-to-server notifications (renewal, grace period, expiry) ---
-
-// Cached Google OIDC JWKS for verifying Pub/Sub push identity tokens.
-// Lazily initialised on first use.
-let googleOidcJwks: ReturnType<typeof import("jose")["createRemoteJWKSet"]> | null = null;
-async function verifyGoogleOidcToken(authHeader: string | undefined, expectedAudience: string): Promise<boolean> {
-  if (!authHeader || !authHeader.toLowerCase().startsWith("bearer ")) return false;
-  const token = authHeader.slice(7).trim();
-  if (!token) return false;
-  try {
-    const jose = await import("jose");
-    if (!googleOidcJwks) {
-      googleOidcJwks = jose.createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
-    }
-    await jose.jwtVerify(token, googleOidcJwks, {
-      issuer: ["https://accounts.google.com", "accounts.google.com"],
-      audience: expectedAudience,
-    });
-    return true;
-  } catch (e) {
-    console.error("Google Pub/Sub OIDC token verification failed:", e);
-    return false;
-  }
-}
-
-const APPLE_ROOT_CA_G3_PEM_NOTIF = `-----BEGIN CERTIFICATE-----
-MIICQzCCAcmgAwIBAgIILcX8iNLFS5UwCgYIKoZIzj0EAwMwZzEbMBkGA1UEAwwS
-QXBwbGUgUm9vdCBDQSAtIEczMSYwJAYDVQQLDB1BcHBsZSBDZXJ0aWZpY2F0aW9u
-IEF1dGhvcml0eTETMBEGA1UECgwKQXBwbGUgSW5jLjELMAkGA1UEBhMCVVMwHhcN
-MTQwNDMwMTgxOTA2WhcNMzkwNDMwMTgxOTA2WjBnMRswGQYDVQQDDBJBcHBsZSBS
-b290IENBIC0gRzMxJjAkBgNVBAsMHUFwcGxlIENlcnRpZmljYXRpb24gQXV0aG9y
-aXR5MRMwEQYDVQQKDApBcHBsZSBJbmMuMQswCQYDVQQGEwJVUzB2MBAGByqGSM49
-AgEGBSuBBAAiA2IABJjpLz1AcqTtkyJygRMc3RCV8cWjTnHcFBbZDuWmBSp3ZHtf
-TjjTuxxEtX/1H7YyYl3J6YRbTzBPEVoA/VhYDKX1DyxNB0cTddqXl5dvMVztK517
-IDvYuVTZXpmkOlEKMaNCMEAwHQYDVR0OBBYEFLuw3qFYM4iapIqZ3r6966/ayySr
-MA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMAoGCCqGSM49BAMDA2gA
-MGUCMQCD6cHEFl4aXTQY2e3v9GwOAEZLuN+yRhHFD/3meoyhpmvOwgPUnPWTxnS4
-at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
-6BgD56KyKA==
------END CERTIFICATE-----`;
-
-// Verifies an Apple JWS payload (App Store Server Notifications, transaction info,
-// renewal info) by walking the x5c cert chain up to Apple Root CA G3 and then
-// verifying the signature with the leaf certificate's public key.
-async function verifyAppleJWS(signedPayload: string): Promise<Record<string, unknown> | null> {
-  if (!signedPayload || typeof signedPayload !== "string") return null;
-  try {
-    const jose = await import("jose");
-    const { X509Certificate } = await import("node:crypto");
-
-    const protectedHeader = jose.decodeProtectedHeader(signedPayload);
-    const x5c = protectedHeader.x5c as string[] | undefined;
-    if (!x5c || x5c.length < 3) return null;
-
-    const certs = x5c.map((b64: string) => new X509Certificate(`-----BEGIN CERTIFICATE-----\n${b64}\n-----END CERTIFICATE-----`));
-    const trustedRoot = new X509Certificate(APPLE_ROOT_CA_G3_PEM_NOTIF);
-    if (certs[certs.length - 1].fingerprint256 !== trustedRoot.fingerprint256) return null;
-    for (let i = 0; i < certs.length - 1; i++) {
-      if (!certs[i].checkIssued(certs[i + 1])) return null;
-      if (!certs[i].verify(certs[i + 1].publicKey)) return null;
-    }
-
-    const leafKey = await jose.importX509(`-----BEGIN CERTIFICATE-----\n${x5c[0]}\n-----END CERTIFICATE-----`, "ES256");
-    const { payload } = await jose.jwtVerify(signedPayload, leafKey, { algorithms: ["ES256"] });
-    return payload as Record<string, unknown>;
-  } catch (e) {
-    console.error("Apple JWS verification failed:", e);
+  if (!resp.ok) {
+    const body = await resp.text();
+    console.error("[RevenueCat] getCustomer failed:", resp.status, body);
     return null;
   }
-}
 
-// Maps an IAP notification kind to a transition for our local subscription row.
-// Behaviors:
-//  - renewed/active: status=active, clear billing-retry flag, keep entitlements
-//  - grace_period/billing_retry: status STAYS active (so plan-gating keeps
-//      working — Apple/Google still grant access), set inBillingRetry so the
-//      UI surfaces the recovery banner
-//  - cancelled_pending: status STAYS active, just stamp cancelledAt — user
-//      cancelled future renewals but the current paid period is still valid
-//  - expired/refunded: status=cancelled, revoke entitlements + purchase roles
-type IapTransitionKind = "renewed" | "grace_period" | "billing_retry" | "expired" | "refunded" | "cancelled_pending" | "active";
-
-interface IapTransition {
-  status: "active" | "cancelled";
-  inBillingRetry: boolean;
-  stampCancelledAt: boolean;
-  clearCancelledAt: boolean;
-  revokeEntitlements: boolean;
-  revokeRoles: boolean;
-  assignRoles: boolean;
-}
-
-function mapIapStatus(kind: IapTransitionKind): IapTransition {
-  switch (kind) {
-    case "renewed":
-    case "active":
-      // clearCancelledAt: a successful renewal/restart should wipe any stale
-      // "you cancelled" timestamp left over from a previous cancel-then-restart.
-      // assignRoles: Apple RECOVERED / Google RECOVERED/RESTARTED bring a user
-      // back from a previously revoked state — re-grant purchase roles so the
-      // member doesn't have to log out / re-verify on the client.
-      return { status: "active", inBillingRetry: false, stampCancelledAt: false, clearCancelledAt: true, revokeEntitlements: false, revokeRoles: false, assignRoles: true };
-    case "grace_period":
-    case "billing_retry":
-      return { status: "active", inBillingRetry: true, stampCancelledAt: false, clearCancelledAt: false, revokeEntitlements: false, revokeRoles: false, assignRoles: false };
-    case "cancelled_pending":
-      return { status: "active", inBillingRetry: false, stampCancelledAt: true, clearCancelledAt: false, revokeEntitlements: false, revokeRoles: false, assignRoles: false };
-    case "expired":
-    case "refunded":
-      return { status: "cancelled", inBillingRetry: false, stampCancelledAt: true, clearCancelledAt: false, revokeEntitlements: true, revokeRoles: true, assignRoles: false };
+  const data = await resp.json() as any;
+  const entitlement = data?.entitlements?.[RC_ENTITLEMENT];
+  if (!entitlement) {
+    return { isActive: false };
   }
-}
 
-async function applyIapStateChange(
-  subRow: typeof userSubscriptions.$inferSelect,
-  kind: IapTransitionKind,
-  expiryMs?: number | null,
-): Promise<{ status: string; subscriptionId: number }> {
-  const t = mapIapStatus(kind);
+  const expiresMs = entitlement.expires_date ? new Date(entitlement.expires_date).getTime() : null;
+  const isActive = entitlement.is_active === true;
 
-  const updates: Partial<typeof userSubscriptions.$inferInsert> = {
-    status: t.status,
-    inBillingRetry: t.inBillingRetry,
+  return {
+    isActive,
+    expiresDate: expiresMs,
+    productIdentifier: entitlement.product_identifier,
   };
-  if (typeof expiryMs === "number" && !Number.isNaN(expiryMs)) {
-    updates.currentPeriodEnd = new Date(expiryMs);
-  }
-  if (t.stampCancelledAt) {
-    updates.cancelledAt = new Date();
-  } else if (t.clearCancelledAt) {
-    updates.cancelledAt = null;
-  }
-
-  await db.update(userSubscriptions)
-    .set(updates)
-    .where(eq(userSubscriptions.id, subRow.id));
-
-  if (t.revokeEntitlements) {
-    await syncEntitlements(subRow.userId, subRow.planId, "free");
-  } else {
-    // Re-affirm entitlements (keeps source = original IAP source).
-    await syncEntitlements(subRow.userId, subRow.planId, subRow.source);
-  }
-  if (t.revokeRoles) {
-    await deactivatePurchaseRoles(subRow.userId);
-  }
-  if (t.assignRoles) {
-    await assignPurchaseRoles(subRow.userId, subRow.planId);
-  }
-
-  // Task #259: every IAP state transition (renew / grace / billing_retry
-  // / expired / refunded …) must bust the subscription gate cache so the
-  // client sees the new entitlement immediately on the next request.
-  invalidateSubscriptionGateCache(subRow.userId);
-
-  return { status: t.status, subscriptionId: subRow.id };
 }
 
-function mapAppleNotification(notificationType: string, subtype?: string): Parameters<typeof mapIapStatus>[0] | null {
-  switch (notificationType) {
-    case "SUBSCRIBED":
-    case "DID_RENEW":
-    case "DID_RECOVER":
-      // DID_RECOVER fires when a previously-failed renewal succeeds (the user
-      // came out of billing retry). Treat it as a renewal so we clear the
-      // inBillingRetry flag and re-grant any revoked purchase roles.
-      return "renewed";
-    case "DID_CHANGE_RENEWAL_STATUS":
-      // AUTO_RENEW_DISABLED = user turned off auto-renew (cancellation pending);
-      // AUTO_RENEW_ENABLED = user re-enabled it (treat as active/renewed).
-      if (subtype === "AUTO_RENEW_DISABLED") return "cancelled_pending";
-      return "renewed";
-    case "OFFER_REDEEMED":
-      return "renewed";
-    case "DID_FAIL_TO_RENEW":
-      return subtype === "GRACE_PERIOD" ? "grace_period" : "billing_retry";
-    case "GRACE_PERIOD_EXPIRED":
-    case "EXPIRED":
-      return "expired";
-    case "REVOKE":
-    case "REFUND":
-      return "refunded";
-    case "DID_CHANGE_RENEWAL_PREF":
-      return "active";
-    default:
-      return null;
-  }
-}
+router.post("/billing/iap/revenuecat/verify", requireAuth, async (req, res) => {
+  const schema = z.object({
+    appUserId: z.string().min(1),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return error(res, "Invalid request data");
 
-// 1=RECOVERED, 2=RENEWED, 3=CANCELED (will expire), 4=PURCHASED, 5=ON_HOLD,
-// 6=IN_GRACE_PERIOD, 7=RESTARTED, 12=REVOKED, 13=EXPIRED.
-function mapGoogleNotification(notificationType: number): Parameters<typeof mapIapStatus>[0] | null {
-  switch (notificationType) {
-    case 1: case 2: case 4: case 7:
-      return "renewed";
-    case 6:
-      return "grace_period";
-    case 5:
-      return "billing_retry";
-    case 3:
-      return "cancelled_pending";
-    case 12: case 13:
-      return "expired";
-    default:
-      return null;
-  }
-}
-
-// --- Apple App Store Server Notifications v2 ---
-// Apple POSTs { signedPayload } as a JWS. We verify, decode, then map.
-router.post("/billing/iap/apple/notifications", async (req, res) => {
-  // Malformed/unverifiable requests return 4xx (Apple will not retry those —
-  // they indicate a configuration or attacker problem, not a transient issue).
-  // Once verified, we 200 even if downstream processing failed; the failure is
-  // recorded in iapWebhookEvents for the admin health view so we don't get
-  // stuck in an Apple retry loop on bugs we can only fix server-side.
-  const signedPayload: string = req.body?.signedPayload;
-  if (!signedPayload) return res.status(400).json({ error: "Missing signedPayload" });
-
-  const payload = await verifyAppleJWS(signedPayload);
-  if (!payload) {
-    await db.insert(iapWebhookEvents).values({
-      platform: "apple",
-      eventId: `apple_invalid_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
-      errorMessage: "JWS verification failed",
-    }).onConflictDoNothing();
-    return res.status(401).json({ error: "Invalid signature" });
+  if (!isRevenueCatConfigured()) {
+    return error(res, "RevenueCat IAP verification is not configured", 503);
   }
 
-  const notificationType = String(payload.notificationType ?? "");
-  const subtype = typeof payload.subtype === "string" ? payload.subtype : undefined;
-  const notificationUUID = typeof payload.notificationUUID === "string"
-    ? payload.notificationUUID
-    : `apple_${notificationType}_${Date.now()}`;
-
-  // Atomic idempotency: reserve the row first. If a concurrent request raced us,
-  // ON CONFLICT DO NOTHING returns no rows and we exit without re-processing.
-  const reserved = await db.insert(iapWebhookEvents).values({
-    platform: "apple",
-    eventId: notificationUUID,
-    notificationType,
-    notificationSubtype: subtype || null,
-    rawPayload: payload,
-  }).onConflictDoNothing().returning({ id: iapWebhookEvents.id });
-  if (reserved.length === 0) return res.json({ received: true, duplicate: true });
-  const reservedId = reserved[0].id;
-
-  let appliedStatus: string | null = null;
-  let userId: number | null = null;
-  let subscriptionRowId: number | null = null;
-  let errorMessage: string | null = null;
-  // transientFailure = an *unexpected* error during processing (DB outage,
-  // network blip, programmer error). We must respond non-2xx so Apple retries
-  // delivery rather than silently dropping the event.
-  let transientFailure = false;
+  const userId = (req as any).user.userId;
+  const { appUserId } = parsed.data;
 
   try {
-    const data = payload.data as Record<string, unknown> | undefined;
-    const txInfoSigned = typeof data?.signedTransactionInfo === "string" ? data.signedTransactionInfo : undefined;
-    const renewalInfoSigned = typeof data?.signedRenewalInfo === "string" ? data.signedRenewalInfo : undefined;
-    const txInfo = txInfoSigned ? await verifyAppleJWS(txInfoSigned) : null;
-    // Some notification shapes (e.g., DID_CHANGE_RENEWAL_STATUS) carry only
-    // signedRenewalInfo. Fall back to it for originalTransactionId when needed.
-    const renewalInfo = renewalInfoSigned ? await verifyAppleJWS(renewalInfoSigned) : null;
-    const originalTransactionId = (typeof txInfo?.originalTransactionId === "string" ? txInfo.originalTransactionId : undefined)
-      ?? (typeof renewalInfo?.originalTransactionId === "string" ? renewalInfo.originalTransactionId : undefined);
-    // Apple usually sends expiresDate as a number (ms epoch), but some
-    // notification shapes / older clients send it as a numeric string.
-    const expiresDateRaw = txInfo?.expiresDate;
-    const expiresDate = typeof expiresDateRaw === "number"
-      ? expiresDateRaw
-      : (typeof expiresDateRaw === "string" && /^\d+$/.test(expiresDateRaw) ? Number(expiresDateRaw) : undefined);
+    const entitlement = await getRevenueCatEntitlement(appUserId);
 
-    // Defense in depth: ensure the verified payload is actually for OUR app and
-    // matches our configured environment (Production vs Sandbox).
-    const expectedBundleId = process.env.APPLE_BUNDLE_ID;
-    const txBundleId = typeof txInfo?.bundleId === "string" ? txInfo.bundleId : undefined;
-    if (expectedBundleId && txBundleId && txBundleId !== expectedBundleId) {
-      throw new Error(`bundleId mismatch: got ${txBundleId}, expected ${expectedBundleId}`);
-    }
-    const expectedEnv = getAppleEnvironment();
-    const payloadEnv = typeof data?.environment === "string" ? data.environment : undefined;
-    if (payloadEnv && payloadEnv !== expectedEnv) {
-      throw new Error(`environment mismatch: got ${payloadEnv}, expected ${expectedEnv}`);
+    if (!entitlement) {
+      return error(res, "Failed to fetch entitlement from RevenueCat", 502);
     }
 
-    if (!originalTransactionId) {
-      errorMessage = "No originalTransactionId in payload";
-    } else {
-      const [sub] = await db.select().from(userSubscriptions)
-        .where(eq(userSubscriptions.appleOriginalTransactionId, originalTransactionId));
-      if (!sub) {
-        errorMessage = `No local subscription for originalTransactionId ${originalTransactionId}`;
-      } else {
-        userId = sub.userId;
-        const kind = mapAppleNotification(notificationType, subtype);
-        if (!kind) {
-          errorMessage = `Unhandled notificationType: ${notificationType}`;
-        } else {
-          const r = await applyIapStateChange(sub, kind, expiresDate);
-          appliedStatus = r.status;
-          subscriptionRowId = r.subscriptionId;
-        }
-      }
+    if (!entitlement.isActive) {
+      return error(res, "RevenueCat membership entitlement is not active", 403);
     }
-  } catch (e) {
-    errorMessage = e instanceof Error ? e.message : "Unexpected error";
-    transientFailure = true;
-    console.error("Apple notification handler error:", e);
+
+    if (entitlement.expiresDate && entitlement.expiresDate < Date.now()) {
+      return error(res, "Subscription has expired", 403);
+    }
+
+    const plans = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true));
+    const plan = plans.find(p => p.appleProductIdMonthly === entitlement.productIdentifier || p.appleProductIdAnnual === entitlement.productIdentifier) ?? plans[0];
+    if (!plan) {
+      return error(res, "No active subscription plan found", 404);
+    }
+    const billingInterval = plan.appleProductIdAnnual === entitlement.productIdentifier ? "annual" : "monthly";
+
+    await syncSubscription(userId, plan.id, {
+      source: "revenuecat",
+      status: "active",
+      billingInterval,
+      currentPeriodEnd: entitlement.expiresDate ? new Date(entitlement.expiresDate) : undefined,
+    });
+
+    await assignPurchaseRoles(userId, plan.id);
+    invalidateSubscriptionGateCache(userId);
+
+    ok(res, {
+      planId: plan.id,
+      planName: plan.name,
+      billingInterval,
+      status: "active",
+    });
+  } catch (e: any) {
+    console.error("[RevenueCat] verify error:", e);
+    error(res, e.message || "Failed to verify RevenueCat purchase", 500);
   }
-
-  await db.update(iapWebhookEvents).set({
-    userId,
-    subscriptionId: subscriptionRowId,
-    appliedStatus,
-    errorMessage,
-  }).where(eq(iapWebhookEvents.id, reservedId));
-
-  if (transientFailure) {
-    // 503 → Apple will retry delivery. Delete the reserved row so the retry
-    // is NOT short-circuited by the unique-key conflict; otherwise idempotency
-    // would silently swallow the redelivered event. (If the reserved-row
-    // update above also failed, that's fine — the row simply doesn't exist.)
-    try {
-      await db.delete(iapWebhookEvents).where(eq(iapWebhookEvents.id, reservedId));
-    } catch (delErr) {
-      console.error("Failed to release reserved Apple webhook event row for retry:", delErr);
-    }
-    return res.status(503).json({ received: false, error: errorMessage });
-  }
-  res.json({ received: true });
 });
 
-// --- Google Play Real-Time Developer Notifications ---
-// Google sends a Pub/Sub push: { message: { data: base64(JSON), messageId, ... } }.
-// We verify a shared-secret token (configured in the Pub/Sub push subscription
-// query string) and then fetch the latest subscription state from Google.
-router.post("/billing/iap/google/notifications", async (req, res) => {
-  // Two layers of webhook auth, both required when configured:
-  //   1. Shared-secret query/header token (fail closed if env not set).
-  //   2. Optional Google-signed OIDC bearer token (set GOOGLE_RTDN_OIDC_AUDIENCE
-  //      in the Pub/Sub push subscription's audience claim to enforce).
-  const expectedToken = process.env.GOOGLE_RTDN_VERIFICATION_TOKEN;
-  if (!expectedToken) {
-    console.error("Refusing Google IAP notification: GOOGLE_RTDN_VERIFICATION_TOKEN not set");
+router.post("/billing/iap/revenuecat/webhook", async (req, res) => {
+  const webhookSecret = process.env.REVENUECAT_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error("[RevenueCat webhook] REVENUECAT_WEBHOOK_SECRET not set");
     return res.status(503).json({ error: "Webhook not configured" });
   }
-  const providedToken = (req.query?.token as string | undefined) || (req.headers["x-goog-rtdn-token"] as string | undefined);
-  if (providedToken !== expectedToken) {
-    return res.status(401).json({ error: "Invalid verification token" });
-  }
-  const oidcAudience = process.env.GOOGLE_RTDN_OIDC_AUDIENCE;
-  if (oidcAudience) {
-    const ok = await verifyGoogleOidcToken(req.headers.authorization, oidcAudience);
-    if (!ok) return res.status(401).json({ error: "Invalid Pub/Sub identity token" });
+
+  const authHeader = req.headers["authorization"] as string | undefined;
+  const providedSecret = authHeader?.replace(/^Bearer\s+/i, "").trim();
+  if (providedSecret !== webhookSecret) {
+    return res.status(401).json({ error: "Invalid webhook secret" });
   }
 
-  const message = req.body?.message;
-  const messageId: string = message?.messageId || message?.message_id || `google_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-  const dataB64: string | undefined = message?.data;
-  if (!dataB64) {
-    await db.insert(iapWebhookEvents).values({
-      platform: "google",
-      eventId: messageId,
-      errorMessage: "Missing message.data",
-    }).onConflictDoNothing();
-    return res.status(400).json({ error: "Missing message.data" });
-  }
+  const event = req.body?.event;
+  if (!event) return res.status(400).json({ error: "Missing event" });
 
-  let payload: Record<string, unknown>;
-  try {
-    payload = JSON.parse(Buffer.from(dataB64, "base64").toString("utf8")) as Record<string, unknown>;
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    await db.insert(iapWebhookEvents).values({
-      platform: "google",
-      eventId: messageId,
-      errorMessage: `Invalid JSON: ${msg}`,
-    }).onConflictDoNothing();
-    return res.status(400).json({ error: "Invalid payload" });
-  }
+  const eventType: string = event.type ?? "";
+  const appUserId: string = event.app_user_id ?? event.original_app_user_id ?? "";
+  const expiresDateMs: number | null = event.expiration_at_ms ?? null;
 
-  // Atomic idempotency: reserve the row before processing. If a concurrent
-  // delivery already inserted the same messageId, exit without side effects.
-  const reserved = await db.insert(iapWebhookEvents).values({
-    platform: "google",
-    eventId: messageId,
-    rawPayload: payload,
-  }).onConflictDoNothing().returning({ id: iapWebhookEvents.id });
-  if (reserved.length === 0) return res.json({ received: true, duplicate: true });
-  const reservedId = reserved[0].id;
-
-  let appliedStatus: string | null = null;
-  let userId: number | null = null;
-  let subscriptionRowId: number | null = null;
-  let errorMessage: string | null = null;
-  let notificationType: string | null = null;
-  let transientFailure = false;
+  console.log(`[RevenueCat webhook] type=${eventType} appUserId=${appUserId}`);
 
   try {
-    const subNotif = payload.subscriptionNotification as Record<string, unknown> | undefined;
-    if (!subNotif) {
-      // Test publishes ({ testNotification: {...} }) and other notification kinds
-      // (one-time products, voided purchases) are recorded but not acted on.
-      errorMessage = "No subscriptionNotification in payload";
-    } else {
-      notificationType = String(subNotif.notificationType ?? "");
-      const purchaseToken = typeof subNotif.purchaseToken === "string" ? subNotif.purchaseToken : undefined;
-      const productId = typeof subNotif.subscriptionId === "string" ? subNotif.subscriptionId : undefined;
-
-      if (!purchaseToken) {
-        errorMessage = "Missing purchaseToken";
-      } else {
-        const [sub] = await db.select().from(userSubscriptions)
-          .where(eq(userSubscriptions.googlePurchaseToken, purchaseToken));
-        if (!sub) {
-          errorMessage = `No local subscription for purchaseToken`;
-        } else {
-          userId = sub.userId;
-          const kind = mapGoogleNotification(Number(notificationType));
-          if (!kind) {
-            errorMessage = `Unhandled notificationType: ${notificationType}`;
-          } else {
-            // Fetch latest expiry from Google so we can extend currentPeriodEnd.
-            let expiryMs: number | null = null;
-            const packageName = process.env.GOOGLE_PLAY_PACKAGE_NAME;
-            if (packageName && productId) {
-              try {
-                const fetched = await verifyGooglePlayPurchase(packageName, productId, purchaseToken);
-                if (fetched.valid && fetched.expiryTimeMillis) {
-                  expiryMs = parseInt(fetched.expiryTimeMillis);
-                }
-              } catch (fetchErr) {
-                console.error("Google Play subscription fetch failed:", fetchErr);
-              }
-            }
-            const r = await applyIapStateChange(sub, kind, expiryMs);
-            appliedStatus = r.status;
-            subscriptionRowId = r.subscriptionId;
-          }
-        }
-      }
+    if (!appUserId) {
+      return res.json({ received: true, skipped: "no appUserId" });
     }
-  } catch (e) {
-    errorMessage = e instanceof Error ? e.message : "Unexpected error";
-    transientFailure = true;
-    console.error("Google notification handler error:", e);
-  }
 
-  await db.update(iapWebhookEvents).set({
-    notificationType,
-    userId,
-    subscriptionId: subscriptionRowId,
-    appliedStatus,
-    errorMessage,
-  }).where(eq(iapWebhookEvents.id, reservedId));
+    const [sub] = await db.select().from(userSubscriptions)
+      .where(eq(userSubscriptions.source, "revenuecat"))
+      .orderBy(desc(userSubscriptions.createdAt));
 
-  if (transientFailure) {
-    // 503 → Pub/Sub will retry delivery. Release the reserved row so the
-    // redelivery isn't silently dropped by the ON CONFLICT idempotency check.
-    try {
-      await db.delete(iapWebhookEvents).where(eq(iapWebhookEvents.id, reservedId));
-    } catch (delErr) {
-      console.error("Failed to release reserved Google webhook event row for retry:", delErr);
+    let kind: IapTransitionKind | null = null;
+    switch (eventType) {
+      case "INITIAL_PURCHASE":
+      case "RENEWAL":
+      case "UNCANCELLATION":
+        kind = "renewed";
+        break;
+      case "CANCELLATION":
+        kind = event.cancel_reason === "UNSUBSCRIBE" ? "cancelled_pending" : "expired";
+        break;
+      case "EXPIRATION":
+        kind = "expired";
+        break;
+      case "BILLING_ISSUE":
+        kind = "billing_retry";
+        break;
     }
-    return res.status(503).json({ received: false, error: errorMessage });
+
+    if (!kind) {
+      return res.json({ received: true, skipped: `unhandled event type: ${eventType}` });
+    }
+
+    // Find the subscription by matching the appUserId pattern (userId stored as appUserId)
+    const numericUserId = parseInt(appUserId, 10);
+    const subRow = !isNaN(numericUserId)
+      ? (await db.select().from(userSubscriptions).where(eq(userSubscriptions.userId, numericUserId)).limit(1))[0]
+      : sub;
+
+    if (!subRow) {
+      console.warn(`[RevenueCat webhook] No subscription found for appUserId=${appUserId}`);
+      return res.json({ received: true, skipped: "no matching subscription" });
+    }
+
+    await applyIapStateChange(subRow, kind, expiresDateMs);
+    res.json({ received: true, applied: kind });
+  } catch (e: any) {
+    console.error("[RevenueCat webhook] error:", e);
+    res.status(500).json({ received: false, error: e.message });
   }
-  res.json({ received: true });
 });
 
-// --- Admin: IAP webhook health (last event, totals, recent failures) ---
+
+// --- Admin: IAP health (RevenueCat) ---
 router.get("/admin/iap/health", requireAuth, requireRole("admin"), async (_req, res) => {
-  const [appleLast] = await db.select().from(iapWebhookEvents)
-    .where(eq(iapWebhookEvents.platform, "apple"))
+  const rcConfigured = isRevenueCatConfigured();
+
+  let rcStatus: { reachable: boolean; error?: string } = { reachable: false };
+  if (rcConfigured) {
+    try {
+      const projectId = process.env.REVENUECAT_PROJECT_ID!;
+      const apiKey = process.env.REVENUECAT_SECRET_API_KEY!;
+      const r = await fetch(`https://api.revenuecat.com/v2/projects/${projectId}`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      rcStatus = { reachable: r.ok };
+      if (!r.ok) rcStatus.error = `HTTP ${r.status}`;
+    } catch (e: any) {
+      rcStatus = { reachable: false, error: e.message };
+    }
+  }
+
+  const recent = await db.select().from(iapWebhookEvents)
     .orderBy(desc(iapWebhookEvents.receivedAt))
-    .limit(1);
-  const [googleLast] = await db.select().from(iapWebhookEvents)
-    .where(eq(iapWebhookEvents.platform, "google"))
-    .orderBy(desc(iapWebhookEvents.receivedAt))
-    .limit(1);
+    .limit(20);
 
   const totals = await db.execute<{ platform: string; total: number; errors: number }>(sql`
     SELECT platform,
@@ -2238,33 +1450,19 @@ router.get("/admin/iap/health", requireAuth, requireRole("admin"), async (_req, 
      WHERE received_at > NOW() - INTERVAL '30 days'
      GROUP BY platform
   `);
-  const totalRows = totals.rows;
-
-  const recent = await db.select().from(iapWebhookEvents)
-    .orderBy(desc(iapWebhookEvents.receivedAt))
-    .limit(20);
 
   ok(res, {
-    apple: {
-      lastEventAt: appleLast?.receivedAt || null,
-      lastNotificationType: appleLast?.notificationType || null,
-      lastError: appleLast?.errorMessage || null,
-      configured: isAppleIapConfigured(),
+    revenuecat: {
+      configured: rcConfigured,
+      ...rcStatus,
+      projectId: process.env.REVENUECAT_PROJECT_ID || null,
     },
-    google: {
-      lastEventAt: googleLast?.receivedAt || null,
-      lastNotificationType: googleLast?.notificationType || null,
-      lastError: googleLast?.errorMessage || null,
-      configured: !!(process.env.GOOGLE_PLAY_PACKAGE_NAME && process.env.GOOGLE_SERVICE_ACCOUNT_KEY),
-      verificationTokenSet: !!process.env.GOOGLE_RTDN_VERIFICATION_TOKEN,
-    },
-    totalsLast30Days: totalRows,
+    totalsLast30Days: totals.rows,
     recent: recent.map(r => ({
       id: r.id,
       platform: r.platform,
       eventId: r.eventId,
       notificationType: r.notificationType,
-      notificationSubtype: r.notificationSubtype,
       userId: r.userId,
       subscriptionId: r.subscriptionId,
       appliedStatus: r.appliedStatus,
@@ -2272,12 +1470,6 @@ router.get("/admin/iap/health", requireAuth, requireRole("admin"), async (_req, 
       receivedAt: r.receivedAt,
     })),
   });
-});
-
-// Legacy stub kept for backward compatibility — point any old configurations at
-// the new platform-specific endpoints.
-router.post("/billing/iap/webhook", async (_req, res) => {
-  res.json({ received: true, deprecated: true, use: ["/billing/iap/apple/notifications", "/billing/iap/google/notifications"] });
 });
 
 // --- Helper: Sync Subscription + Entitlements ---
