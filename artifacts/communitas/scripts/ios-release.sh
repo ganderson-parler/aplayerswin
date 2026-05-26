@@ -38,7 +38,7 @@ echo "==> checking git status"
 # on every cap sync — they are not manually edited and will be overwritten
 # correctly by the cap:sync step below. Blocking on them would make this
 # script unusable in the normal workflow.
-UNCOMMITTED="$(git -C "$APP_DIR" diff --name-only HEAD | grep -v '/ios/' || true)"
+UNCOMMITTED="$(git -C "$APP_DIR" diff --name-only HEAD | grep -v '/ios/' | grep -v 'resources/MOBILE_BUILD\.md' || true)"
 if [ -n "$UNCOMMITTED" ]; then
   echo "" >&2
   echo "  ERROR: You have uncommitted changes in the working tree:" >&2
