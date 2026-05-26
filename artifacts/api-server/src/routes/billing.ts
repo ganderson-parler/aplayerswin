@@ -1263,10 +1263,25 @@ function normalizeApplePrivateKey(raw: string): string {
     const body = v.replace(/\s+/g, "");
     v = `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)?.join("\n") ?? body}\n-----END PRIVATE KEY-----\n`;
   }
-  // Repair single-line PEM: spaces between header/body/footer → newlines
-  v = v.replace(/(-----BEGIN [^-]+-----)\s+/g, "$1\n")
-       .replace(/\s+(-----END [^-]+-----)/g, "\n$1");
-  if (!v.endsWith("\n")) v += "\n";
+  // Final: extract header/body/footer, strip ALL whitespace from the base64 body,
+  // and rewrap at 64 chars. This handles the case where the secret was pasted as a
+  // single-line space-separated string (e.g. "-----BEGIN PRIVATE KEY----- MIGTAG...
+  // -----END PRIVATE KEY-----"): the existing regexes above only strip the space
+  // immediately after BEGIN and before END — they leave spaces embedded inside the
+  // body. jose's importPKCS8 calls atob() which is strict and rejects any whitespace,
+  // producing "The string to be decoded is not correctly encoded".
+  const pemMatch = v.match(/-----BEGIN ([^-]+)-----\s*([\s\S]+?)\s*-----END [^-]+-----/);
+  if (pemMatch) {
+    const type = pemMatch[1].trim();
+    const body = pemMatch[2].replace(/\s+/g, "");
+    const wrapped = body.match(/.{1,64}/g)?.join("\n") ?? body;
+    console.warn(
+      `[billing] normalizeApplePrivateKey: type="${type}" bodyLen=${body.length} bodyHead=${body.slice(0, 8)}`,
+    );
+    v = `-----BEGIN ${type}-----\n${wrapped}\n-----END ${type}-----\n`;
+  } else {
+    console.warn("[billing] normalizeApplePrivateKey: could not extract PEM body — key may be malformed");
+  }
   return v;
 }
 
