@@ -24,7 +24,7 @@ dependencies {
     implementation project(':capawesome-capacitor-file-picker')
     implementation project(':capgo-capacitor-native-biometric')
     implementation project(':capgo-capacitor-video-player')
-    implementation "com.android.billingclient:billing:8.3.0"
+    implementation project(':revenuecat-purchases-capacitor')
 }
 
 

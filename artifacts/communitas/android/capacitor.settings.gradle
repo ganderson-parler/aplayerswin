@@ -46,3 +46,6 @@ project(':capgo-capacitor-native-biometric').projectDir = new File('../../../nod
 
 include ':capgo-capacitor-video-player'
 project(':capgo-capacitor-video-player').projectDir = new File('../../../node_modules/.pnpm/@capgo+capacitor-video-player@8.1.13_@capacitor+core@8.3.4_hls.js@1.4.12/node_modules/@capgo/capacitor-video-player/android')
+
+include ':revenuecat-purchases-capacitor'
+project(':revenuecat-purchases-capacitor').projectDir = new File('../../../node_modules/.pnpm/@revenuecat+purchases-capacitor@13.1.2_@capacitor+core@8.3.4/node_modules/@revenuecat/purchases-capacitor/android')
