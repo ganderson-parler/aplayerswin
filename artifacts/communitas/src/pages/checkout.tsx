@@ -815,6 +815,17 @@ function NativeCheckoutForm({
                 || transaction.nativePurchase?.originalTransactionId;
               console.warn("[IAP] verifyHandler: txId=", txId, "transaction=", JSON.stringify(transaction).slice(0, 200));
               if (!txId) throw new Error("No transaction ID available from App Store.");
+              // StoreKit sentinel: "0" is delivered immediately after store.order()
+              // is accepted, before the real receipt is ready on Apple's servers.
+              // Sending "0" to the backend always returns "not found". Finish it
+              // silently and return — the real transaction with an 18-digit ID
+              // arrives moments later and will trigger verifyHandler again.
+              if (String(txId) === "0") {
+                console.warn("[IAP] verifyHandler: txId=0 sentinel — finishing silently, awaiting real transaction");
+                try { await store.finish(transaction); } catch { /* best-effort */ }
+                approvedFired = false;
+                return;
+              }
               await billingApi.verifyAppleIap({ transactionId: txId, productId });
             } else {
               const token = transaction.purchaseToken || transaction.nativePurchase?.purchaseToken;
