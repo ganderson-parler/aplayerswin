@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { legalApi, type LegalDocResponse } from "@/lib/safety-api";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,6 @@ export default function CodeOfConductPage() {
 
   useEffect(() => {
     let cancelled = false;
-    // getWithFallback never throws — it returns the bundled CoC body if
-    // the API is unreachable, which keeps this page useful offline and
-    // avoids leaving the member staring at a destructive error string
-    // for what is supposed to be a static, always-available document.
     legalApi
       .getWithFallback("coc")
       .then((d) => { if (!cancelled) setDoc(d); })
@@ -22,8 +18,14 @@ export default function CodeOfConductPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+    <div className="h-full overflow-y-auto bg-background">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 flex items-center gap-3">
+        <Button variant="ghost" size="sm" className="gap-1.5 -ml-1" onClick={() => window.history.back()}>
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Button>
+      </div>
+      <div className="max-w-3xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-serif font-bold">Community Code of Conduct</h1>
           {doc && doc.publishedAt && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { legalApi, type LegalDocResponse } from "@/lib/safety-api";
 
@@ -26,8 +26,14 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+    <div className="h-full overflow-y-auto bg-background">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 flex items-center gap-3">
+        <Button variant="ghost" size="sm" className="gap-1.5 -ml-1" onClick={() => window.history.back()}>
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Button>
+      </div>
+      <div className="max-w-3xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-serif font-bold mb-2">Privacy Policy</h1>
         {doc && doc.publishedAt && (
           <p className="text-sm text-muted-foreground mb-8" data-testid="text-privacy-version">
