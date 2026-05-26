@@ -792,12 +792,22 @@ function NativeCheckoutForm({
         let orderCalledAt = 0;
 
         const verifyHandler = async (transaction: any) => {
+          // Guard: if orderCalledAt is still 0, store.order() hasn't been called yet.
+          // This means the transaction is a stale replay from processPendingTransactions
+          // (fired during store.initialize()). Sending it to the backend would kill the
+          // promise before the Apple payment sheet can appear. Finish it silently so
+          // StoreKit clears it and the new store.order() call can proceed cleanly.
+          if (!transaction) return;
+          if (orderCalledAt === 0) {
+            console.warn("[IAP] verifyHandler: skipping pre-order stale tx", transaction.transactionId ?? transaction.nativePurchase?.transactionIdentifier ?? "(no id)");
+            try { await store.finish(transaction); } catch { /* best-effort */ }
+            return;
+          }
           approvedFired = true;
           // CdvPurchase v13: store.when().approved() passes a Transaction
           // directly, not a Receipt. Previous code did receipt.transactions?.[0]
           // which was always undefined — causing a silent early return, leaving
           // store.finish() uncalled and the promise hanging forever (Build 20 bug).
-          if (!transaction) return;
           try {
             if (effectiveIsIOS) {
               const txId = transaction.transactionId
