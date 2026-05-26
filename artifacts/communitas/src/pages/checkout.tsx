@@ -623,7 +623,7 @@ function NativeCheckoutForm({
    */
   forceIos?: boolean;
 }) {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const [, setLocation] = useLocation();
 
   const [firstName, setFirstName] = useState("");
@@ -717,6 +717,7 @@ function NativeCheckoutForm({
 
     try {
       let userToken: string | undefined;
+      let newUserId: number | null = null;
 
       if (!isLoggedIn) {
         const baseUrl = getApiBaseUrl();
@@ -753,11 +754,21 @@ function NativeCheckoutForm({
         if (!res.ok) throw new Error(json.error || "Registration failed");
         userToken = json.data?.token;
         if (userToken) login(userToken);
+        newUserId = json.data?.user?.id ?? null;
       }
 
       toast({ description: `Opening ${storeName} checkout…` });
 
-      const { Purchases, RC_ENTITLEMENT } = await import("@/lib/revenuecat");
+      const { Purchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
+
+      // Guarantee RC user identity before any purchase call.
+      // For newly registered users we use the ID from the registration response;
+      // for already-logged-in users we use the ID from the auth context.
+      // This covers the race where App.tsx's RcSetup hasn't re-rendered yet.
+      const rcUserId = newUserId ?? user?.id ?? null;
+      if (rcUserId !== null) {
+        await initRevenueCat(String(rcUserId));
+      }
 
       let purchaseResult;
       try {

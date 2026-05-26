@@ -26,7 +26,7 @@ let package = Package(
         .package(name: "CapawesomeCapacitorFilePicker", path: "../../../../../node_modules/.pnpm/@capawesome+capacitor-file-picker@8.0.2_@capacitor+core@8.3.4/node_modules/@capawesome/capacitor-file-picker"),
         .package(name: "CapgoCapacitorNativeBiometric", path: "../../../../../node_modules/.pnpm/@capgo+capacitor-native-biometric@8.4.2_@capacitor+core@8.3.4/node_modules/@capgo/capacitor-native-biometric"),
         .package(name: "CapgoCapacitorVideoPlayer", path: "../../../../../node_modules/.pnpm/@capgo+capacitor-video-player@8.1.13_@capacitor+core@8.3.4_hls.js@1.4.12/node_modules/@capgo/capacitor-video-player"),
-        .package(name: "CordovaPluginPurchase", path: "../../capacitor-cordova-ios-plugins/sources/CordovaPluginPurchase")
+        .package(name: "RevenuecatPurchasesCapacitor", path: "../../../../../node_modules/.pnpm/@revenuecat+purchases-capacitor@13.1.2_@capacitor+core@8.3.4/node_modules/@revenuecat/purchases-capacitor")
     ],
     targets: [
         .target(
@@ -48,7 +48,7 @@ let package = Package(
                 .product(name: "CapawesomeCapacitorFilePicker", package: "CapawesomeCapacitorFilePicker"),
                 .product(name: "CapgoCapacitorNativeBiometric", package: "CapgoCapacitorNativeBiometric"),
                 .product(name: "CapgoCapacitorVideoPlayer", package: "CapgoCapacitorVideoPlayer"),
-                .product(name: "CordovaPluginPurchase", package: "CordovaPluginPurchase")
+                .product(name: "RevenuecatPurchasesCapacitor", package: "RevenuecatPurchasesCapacitor")
             ]
         )
     ]

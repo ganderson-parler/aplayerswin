@@ -476,38 +476,6 @@ If anything fails, Maestro prints the failing step and a screenshot path under `
 1. Android App Links are configured in the Capacitor config
 2. Host `assetlinks.json` at `https://lionsnotsheep.com/.well-known/assetlinks.json`
 
-## In-App Purchases
-
-The app uses `cordova-plugin-purchase` for native StoreKit (iOS) and Play Billing (Android) integration.
-
-### Setup
-
-1. Install the Cordova plugin into the native projects:
-```bash
-npx cap sync
-```
-
-2. The plugin registers globally as `window.CdvPurchase` at runtime.
-
-3. Configure product IDs in the admin billing panel (Admin → Billing → Edit Plan → In-App Purchase IDs):
-   - **Apple Monthly/Annual**: Use your App Store Connect subscription product IDs (e.g., `com.lionsnotsheep.brotherhood.monthly`)
-   - **Google Monthly/Annual**: Use your Google Play Console subscription product IDs (e.g., `brotherhood_monthly`)
-
-### Server-Side Verification
-
-Set the following environment variables on the API server:
-
-**Apple (App Store Server API v2):**
-- `APPLE_KEY_ID` — API key ID from App Store Connect → Keys → In-App Purchase
-- `APPLE_ISSUER_ID` — Issuer ID from App Store Connect → Keys
-- `APPLE_PRIVATE_KEY` — The .p8 private key content (PEM format)
-- `APPLE_BUNDLE_ID` — iOS app bundle identifier (e.g., `com.lionsnotsheep.brotherhood`)
-- `APPLE_IAP_ENVIRONMENT` — Set to `sandbox` for testing, omit for production
-
-**Google Play (Android Publisher API v3):**
-- `GOOGLE_SERVICE_ACCOUNT_KEY` — JSON string of Google Cloud service account with `androidpublisher` scope
-- `GOOGLE_PLAY_PACKAGE_NAME` — Android package name (e.g., `com.lionsnotsheep.brotherhood`)
-
 ## Environment Variables
 
 For the mobile build, **always set `VITE_API_URL`** to your production API URL. It gets baked into the JS bundle at build time:
