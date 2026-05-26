@@ -372,9 +372,6 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.22.1
         version: 3.23.5
-      cordova-plugin-purchase:
-        specifier: ^13.13.1
-        version: 13.16.0
       dompurify:
         specifier: ^3.4.2
         version: 3.4.5
@@ -4891,9 +4888,6 @@ packages:
 
   copy-to-clipboard@3.3.3:
     resolution: {integrity: sha512-2KV8NhB5JqC3ky0r9PMCAZKbUHSwtEo4CwCs0KXgruG43gX5PMqDEBbVU4OUzw2MuAWUfsuFmWvEKG5QRfSnJA==}
-
-  cordova-plugin-purchase@13.16.0:
-    resolution: {integrity: sha512-a6sbEIAPuPtMgakbb9W98brzgZbFfNJuwT65dnxN8Vydz8VQ0KYxnHWI81WayetRqQn5/rxDJqqkhNl1xpVa8A==}
 
   core-js@3.49.0:
     resolution: {integrity: sha512-es1U2+YTtzpwkxVLwAFdSpaIMyQaq0PBgm3YD1W3Qpsn1NAmO3KSgZfu+oGSWVu6NvLHoHCV/aYcsE5wiB7ALg==}
@@ -12715,8 +12709,6 @@ snapshots:
   copy-to-clipboard@3.3.3:
     dependencies:
       toggle-selection: 1.0.6
-
-  cordova-plugin-purchase@13.16.0: {}
 
   core-js@3.49.0: {}
 
