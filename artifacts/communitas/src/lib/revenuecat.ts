@@ -49,6 +49,15 @@ let configurePromise: Promise<void> | null = null;
 let loginQueue: Promise<void> = Promise.resolve();
 
 /**
+ * Waits for all pending initRevenueCat calls to drain before returning.
+ * Call this immediately before getOfferings() / purchasePackage() to ensure
+ * no concurrent logIn is still in flight that could invalidate the SDK state.
+ */
+export async function waitForPendingInit(): Promise<void> {
+  await loginQueue;
+}
+
+/**
  * Configure the RevenueCat SDK and optionally identify the user.
  * Safe to call multiple times — configure() is only ever invoked once.
  * Concurrent logIn calls are serialised through loginQueue so the RC

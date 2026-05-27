@@ -762,7 +762,7 @@ function NativeCheckoutForm({
 
       setStatusMsg(`Connecting to ${storeName}…`);
 
-      const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
+      const { getPurchases, RC_ENTITLEMENT, initRevenueCat, waitForPendingInit } = await import("@/lib/revenuecat");
 
       // Guarantee RC user identity before any purchase call.
       // For newly registered users we use the ID from the registration response;
@@ -772,6 +772,13 @@ function NativeCheckoutForm({
       if (rcUserId !== null) {
         await initRevenueCat(String(rcUserId));
       }
+
+      // RcSetup (mounted at App root) also fires initRevenueCat when the auth
+      // state changes from login(userToken). That call is serialised behind ours
+      // in loginQueue. Drain the queue here so no logIn is still in-flight when
+      // we call getOfferings() — a concurrent logIn invalidates the offerings
+      // cache and drops the JS callback, causing getOfferings() to hang.
+      await waitForPendingInit();
 
       const Purchases = await getPurchases();
 
