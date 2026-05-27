@@ -63,9 +63,14 @@ export async function initRevenueCat(userId?: string): Promise<void> {
 
   if (userId) {
     try {
-      await Purchases.logIn({ appUserID: userId });
+      await Promise.race([
+        Purchases.logIn({ appUserID: userId }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("logIn timed out")), 8000)
+        ),
+      ]);
     } catch (err) {
-      console.warn("[RevenueCat] logIn failed:", err);
+      console.warn("[RevenueCat] logIn failed or timed out:", err);
     }
   }
 }

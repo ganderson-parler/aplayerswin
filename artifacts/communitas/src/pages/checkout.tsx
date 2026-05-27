@@ -634,6 +634,7 @@ function NativeCheckoutForm({
   const [showPassword, setShowPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -713,6 +714,7 @@ function NativeCheckoutForm({
     }
 
     setSubmitting(true);
+    setStatusMsg("");
     setErrorMsg("");
 
     try {
@@ -720,6 +722,7 @@ function NativeCheckoutForm({
       let newUserId: number | null = null;
 
       if (!isLoggedIn) {
+        setStatusMsg("Creating your account…");
         const baseUrl = getApiBaseUrl();
         const usernameFromEmail = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 25) || `user${Date.now()}`;
         const username = usernameFromEmail.length < 3 ? `${usernameFromEmail}${Date.now().toString().slice(-4)}` : usernameFromEmail;
@@ -757,7 +760,7 @@ function NativeCheckoutForm({
         newUserId = json.data?.user?.id ?? null;
       }
 
-      toast({ description: `Opening ${storeName} checkout…` });
+      setStatusMsg(`Connecting to ${storeName}…`);
 
       const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
@@ -771,6 +774,8 @@ function NativeCheckoutForm({
       }
 
       const Purchases = await getPurchases();
+
+      setStatusMsg("Loading subscription options…");
 
       let purchaseResult;
       try {
@@ -791,6 +796,7 @@ function NativeCheckoutForm({
               : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
           }) ?? currentOffering.availablePackages[0];
 
+        setStatusMsg(`Opening ${storeName} checkout…`);
         purchaseResult = await Purchases.purchasePackage({ aPackage: pkg });
       } catch (purchaseErr: any) {
         if (purchaseErr?.userCancelled) {
@@ -818,6 +824,7 @@ function NativeCheckoutForm({
       }
     } finally {
       setSubmitting(false);
+      setStatusMsg("");
     }
   };
 
@@ -946,6 +953,16 @@ function NativeCheckoutForm({
       {errorMsg && (
         <div role="alert" className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 text-destructive text-sm">
           {errorMsg}
+        </div>
+      )}
+
+      {submitting && statusMsg && (
+        <div
+          role="status"
+          className="bg-primary/10 border border-primary/30 rounded-lg p-3 text-primary text-sm flex items-center gap-2"
+        >
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <span>{statusMsg}</span>
         </div>
       )}
 
