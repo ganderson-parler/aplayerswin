@@ -1,0 +1,172 @@
+AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002310e0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: F2FB03FD-B628-4915-AF6A-C6126B5B6BE4])
+KeyboardPlugin: no resize
+⚡️  Loading app at capacitor://localhost...
+Failed to request storage access quirks from WebPrivacy.
+Failed to request storage access user agent string quirks from WebPrivacy.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+Result accumulator timeout: 0.250000, exceeded.
+Result accumulator timeout: 0.250000, exceeded.
+Failed to request query parameters from WebPrivacy.
+Failed to request restricted opener domains from WebPrivacy
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+Failed to request allowed query parameters from WebPrivacy.
+⚡️  To Native ->  LNSAudioPlayer addListener 45053873
+⚡️  To Native ->  LNSAudioPlayer addListener 45053874
+⚡️  To Native ->  LNSAudioPlayer addListener 45053875
+⚡️  To Native ->  LNSAudioPlayer addListener 45053876
+⚡️  To Native ->  App addListener 45053877
+⚡️  To Native ->  Keyboard addListener 45053878
+⚡️  To Native ->  Keyboard addListener 45053879
+⚡️  To Native ->  StatusBar setStyle 45053880
+⚡️  TO JS {}
+⚡️  To Native ->  App getInfo 45053881
+⚡️  To Native ->  StatusBar setOverlaysWebView 45053882
+⚡️  TO JS {"version":"1.0","name":"Lions Not Sheep","build":"26","id":"com.lionsnotsheep.den"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 45053883
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  NativeBiometric isAvailable 45053884
+⚡️  TO JS {"deviceIsSecure":true,"errorCode":3,"authenticationStrength":0,"biometryType":1,"isAvailable":false,"strongBiometryIsAvailable":false}
+⚡️  To Native ->  Keyboard setScroll 45053885
+⚡️  TO JS undefined
+⚡️  To Native ->  Purchases configure -1
+DEBUG: ℹ️ Configuring SDK using RevenueCat's UserDefaults suite.
+DEBUG: 👤 Identifying App User ID
+DEBUG: ℹ️ Observing StoreKit.Transaction.updates
+DEBUG: ℹ️ Debug logging enabled
+DEBUG: ℹ️ SDK Version - 5.73.0
+DEBUG: ℹ️ Bundle ID - com.lionsnotsheep.den
+DEBUG: ℹ️ System Version - Version 18.6 (Build 22G86)
+DEBUG: ℹ️ Using a simulator. Ensure you have a StoreKit Config file set up before trying to fetch products or make purchases.
+See https://errors.rev.cat/testing-in-simulator for more details.
+DEBUG: 👤 No initial App User ID
+DEBUG: ℹ️ Purchases is configured with informational response verification
+DEBUG: ℹ️ Purchases is configured with StoreKit version 2
+DEBUG: ℹ️ ProductEntitlementMapping cache is stale, updating from network.
+DEBUG: ℹ️ Observing StoreKit.PurchaseIntent.intents
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+DEBUG: ℹ️ Delegate set
+⚡️  TO JS undefined
+DEBUG: ℹ️ GetProductEntitlementMappingOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/product_entitlement_mapping
+DEBUG: ℹ️ API request started: GET '/v1/product_entitlement_mapping'
+DEBUG: ℹ️ API request completed: GET '/v1/product_entitlement_mapping' (200)
+DEBUG: ℹ️ ProductEntitlementMapping cache updated from network.
+DEBUG: ℹ️ GetProductEntitlementMappingOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/product_entitlement_mapping, 0 requests left in the queue
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/offerings'
+⚡️  WebView loaded
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/offerings' (200)
+DEBUG: ℹ️ No existing products cached, starting store products request for: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/offerings, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Started
+⚡️  To Native ->  SplashScreen hide 45053886
+⚡️  TO JS undefined
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report_availability
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report_availability'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report_availability' (200)
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report_availability, 0 requests left in the queue
+DEBUG: 😻 Store products request received response
+DEBUG: ℹ️ Store products request finished
+DEBUG: ℹ️ HealthReportOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report'
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report' (200)
+DEBUG: ℹ️ HealthReportOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/health_report, 0 requests left in the queue
+WARN: ⚠️ RevenueCat SDK is configured correctly, but contains some issues you might want to address
+
+Warnings:
+  • Your products are configured in RevenueCat but aren't approved in App Store Connect yet. This prevents users from making purchases in production. Please ensure all products are approved and available for sale in App Store Connect.
+  • The offerings 'default' have configuration issues that may prevent users from seeing product options or making purchases.
+
+Product Issues:
+  ⏳ com.lionsnotsheep.den.membership.monthly (The Den): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+
+Offering Issues:
+  ⚠️ default
+    ⏳ $rc_monthly (com.lionsnotsheep.den.membership.monthly): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+DEBUG: ℹ️ Finished syncing all cached transaction metadata
+DEBUG: ℹ️ GetCustomerInfoOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b' (201)
+DEBUG: ℹ️ Sending latest CustomerInfo to delegate.
+DEBUG: 😻 CustomerInfo updated from network.
+DEBUG: ℹ️ GetCustomerInfoOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b, 0 requests left in the queue
+AX Safe category class 'SLHighlightDisambiguationPillViewAccessibility' was not found!
+⚡️  TO JS {"keyboardHeight":337}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+Result accumulator timeout: 0.250000, exceeded.
+⚡️  TO JS undefined
+⚡️  TO JS {"keyboardHeight":337}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+⚡️  TO JS {"keyboardHeight":337}
+⚡️  TO JS undefined
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+⚡️  TO JS {"keyboardHeight":69}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = BBFBD0AB-4429-4DAE-A327-9CA635FCFD91
+⚡️  To Native ->  Purchases logIn 45053887
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Attribute set locally: [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-27 13:00:37 +0000. It will be synced to the backend when the app backgrounds/foregrounds or when a purchase is made.
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/attributes
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/attributes'
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/attributes' (200)
+INFO: ℹ️ Marking attributes as synced for App User ID: $RCAnonymousID:90bd3c0b813649b59e6b4b8a2092960b:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-27 13:00:37 +0000]
+DEBUG: ℹ️ Found 1 unsynced attributes for App User ID: $RCAnonymousID:90bd3c0b813649b59e6b4b8a2092960b
+DEBUG: ℹ️ Unsynced attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-27 13:00:37 +0000]
+DEBUG: 😻 Subscriber attributes synced successfully for App User ID: $RCAnonymousID:90bd3c0b813649b59e6b4b8a2092960b
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Finished
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/$RCAnonymousID%3A90bd3c0b813649b59e6b4b8a2092960b/attributes, 0 requests left in the queue
+DEBUG: ℹ️ LogInOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/identify
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/identify'
+⚡️  To Native ->  Purchases logIn 45053888
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Network operation 'LogInOperation' found with the same cache key 'LogInOperation …'. Skipping request.
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/identify' (201)
+DEBUG: 👤 Log in successful
+DEBUG: 👤 Log in successful
+⚡️  TO JS {"customerInfo":{"entitlements":{"verification":"VERIFIED","all":{},"active":{}},"latestExpirationDateMillis":null,"allPurchaseDatesMillis":{},"allExpirationDates":{},"subscriptionsByProductIdentifier":{},"originalPurchaseDateMillis":null,"firstSeen":"2026
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+DEBUG: ℹ️ LogInOperation: Finished
+⚡️  TO JS {"created":true,"customerInfo":{"allPurchaseDatesMillis":{},"latestExpirationDateMillis":null,"requestDateMillis":1779886838092,"allPurchaseDates":{},"nonSubscriptionTransactions":[],"originalPurchaseDate":null,"activeSubscriptions":[],"requestDate":"2026-
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/identify, 0 requests left in the queue
+DEBUG: ℹ️ Network operation 'GetOfferingsOperation' found with the same cache key 'GetOfferingsOpe…'. Skipping request.
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/53/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/53/offerings'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/53/offerings' (200)
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/53/offerings, 0 requests left in the queue
