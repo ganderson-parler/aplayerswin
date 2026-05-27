@@ -1,0 +1,246 @@
+`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Reading from public effective user settings.
+Could not create a sandbox extension for '/var/containers/Bundle/Application/1E9CDB37-4E6E-49CD-8382-1FE4D9FCC58C/App.app'
+KeyboardPlugin: no resize
+⚡️  Loading app at capacitor://localhost...
+WebContent[28453] Unable to hide query parameters from script (missing data)
+⚡️  To Native ->  LNSAudioPlayer addListener 75938877
+⚡️  To Native ->  LNSAudioPlayer addListener 75938878
+⚡️  To Native ->  LNSAudioPlayer addListener 75938879
+⚡️  To Native ->  LNSAudioPlayer addListener 75938880
+⚡️  To Native ->  App addListener 75938881
+⚡️  To Native ->  Keyboard addListener 75938882
+⚡️  To Native ->  Keyboard addListener 75938883
+⚡️  To Native ->  StatusBar setStyle 75938884
+⚡️  TO JS {}
+WebContent[28453] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+⚡️  To Native ->  App getInfo 75938885
+⚡️  To Native ->  StatusBar setOverlaysWebView 75938886
+⚡️  TO JS {"name":"Lions Not Sheep","id":"com.lionsnotsheep.den","version":"1.0","build":"23"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 75938887
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setScroll 75938888
+⚡️  TO JS undefined
+⚡️  To Native ->  NativeBiometric isAvailable 75938889
+⚡️  To Native ->  Purchases configure -1
+⚡️  TO JS {"strongBiometryIsAvailable":true,"isAvailable":true,"authenticationStrength":1,"biometryType":2,"deviceIsSecure":true}
+DEBUG: ℹ️ Configuring SDK using RevenueCat's UserDefaults suite.
+DEBUG: 👤 Identifying App User ID
+DEBUG: ℹ️ Observing StoreKit.Transaction.updates
+DEBUG: ℹ️ Debug logging enabled
+DEBUG: ℹ️ SDK Version - 5.73.0
+DEBUG: ℹ️ Bundle ID - com.lionsnotsheep.den
+DEBUG: ℹ️ System Version - Version 26.5 (Build 23F77)
+DEBUG: ℹ️ Not using a simulator.
+DEBUG: 👤 No initial App User ID
+DEBUG: ℹ️ Purchases is configured with informational response verification
+DEBUG: ℹ️ Purchases is configured with StoreKit version 2
+DEBUG: ℹ️ ProductEntitlementMapping cache is stale, updating from network.
+DEBUG: ℹ️ Delegate set
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+⚡️  TO JS undefined
+DEBUG: ℹ️ Observing StoreKit.PurchaseIntent.intents
+DEBUG: ℹ️ GetProductEntitlementMappingOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/product_entitlement_mapping
+DEBUG: ℹ️ API request started: GET '/v1/product_entitlement_mapping'
+DEBUG: ℹ️ Finished syncing all cached transaction metadata
+DEBUG: ℹ️ API request completed: GET '/v1/product_entitlement_mapping' (200)
+DEBUG: ℹ️ ProductEntitlementMapping cache updated from network.
+DEBUG: ℹ️ GetProductEntitlementMappingOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/product_entitlement_mapping, 0 requests left in the queue
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/offerings
+⚡️  WebView loaded
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/offerings'
+⚡️  To Native ->  SplashScreen hide 75938890
+⚡️  TO JS undefined
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/offerings' (200)
+DEBUG: ℹ️ No existing products cached, starting store products request for: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/offerings, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report_availability
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report_availability'
+DEBUG: 😻 Store products request received response
+DEBUG: ℹ️ Store products request finished
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report_availability' (200)
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report_availability, 0 requests left in the queue
+DEBUG: ℹ️ GetCustomerInfoOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a' (201)
+DEBUG: ℹ️ Sending latest CustomerInfo to delegate.
+DEBUG: 😻 CustomerInfo updated from network.
+DEBUG: ℹ️ GetCustomerInfoOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report' (200)
+DEBUG: ℹ️ HealthReportOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/health_report, 0 requests left in the queue
+WARN: ⚠️ RevenueCat SDK is configured correctly, but contains some issues you might want to address
+
+Warnings:
+  • Your products are configured in RevenueCat but aren't approved in App Store Connect yet. This prevents users from making purchases in production. Please ensure all products are approved and available for sale in App Store Connect.
+  • The offerings 'default' have configuration issues that may prevent users from seeing product options or making purchases.
+
+Product Issues:
+  ⏳ com.lionsnotsheep.den.membership.monthly (The Den): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+
+Offering Issues:
+  ⚠️ default
+    ⏳ $rc_monthly (com.lionsnotsheep.den.membership.monthly): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+WebContent[28453] xpc_user_sessions_get_foreground_uid() failed with error 1 - Operation not permitted
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x131326760 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bb200.width == _UIButtonBarButton:0x1311a7c00.width   (active)>",
+    "<NSLayoutConstraint:0x1313268a0 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x131292d80]   (active, names: '|':_UIButtonBarButton:0x1311a7c00 )>",
+    "<NSLayoutConstraint:0x1313268f0 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131292d80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x1311a7c00 )>",
+    "<NSLayoutConstraint:0x131326e40 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bb200.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x1313268f0 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131292d80]-(8)-|   (active, names: '|':_UIButtonBarButton:0x1311a7c00 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x1313272f0 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bb600.width == _UIButtonBarButton:0x13136c000.width   (active)>",
+    "<NSLayoutConstraint:0x131327430 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x131293100]   (active, names: '|':_UIButtonBarButton:0x13136c000 )>",
+    "<NSLayoutConstraint:0x131327480 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131293100]-(8)-|   (active, names: '|':_UIButtonBarButton:0x13136c000 )>",
+    "<NSLayoutConstraint:0x131327930 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bb600.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x131327480 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131293100]-(8)-|   (active, names: '|':_UIButtonBarButton:0x13136c000 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+Unable to simultaneously satisfy constraints.
+	Probably at least one of the constraints in the following list is one you don't want. 
+	Try this: 
+		(1) look at each constraint and try to figure out which you don't expect; 
+		(2) find the code that added the unwanted constraint or constraints and fix it. 
+(
+    "<NSLayoutConstraint:0x131327d40 _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bba00.width == _UIButtonBarButton:0x13136c500.width   (active)>",
+    "<NSLayoutConstraint:0x131327e30 'IB_Leading_Leading' H:|-(8)-[_UIModernBarButton:0x131293480]   (active, names: '|':_UIButtonBarButton:0x13136c500 )>",
+    "<NSLayoutConstraint:0x131327e80 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131293480]-(8)-|   (active, names: '|':_UIButtonBarButton:0x13136c500 )>",
+    "<NSLayoutConstraint:0x1312114f0 'UIView-Encapsulated-Layout-Width' _TtC5UIKitP33_DDE14AA6B49FCAFC5A54255A118E1D8713ButtonWrapper:0x1312bba00.width == 0   (active)>"
+)
+
+Will attempt to recover by breaking constraint 
+<NSLayoutConstraint:0x131327e80 'IB_Trailing_Trailing' H:[_UIModernBarButton:0x131293480]-(8)-|   (active, names: '|':_UIButtonBarButton:0x13136c500 )>
+
+Make a symbolic breakpoint at UIViewAlertForUnsatisfiableConstraints to catch this in the debugger.
+The methods in the UIConstraintBasedLayoutDebugging category on UIView listed in <UIKitCore/UIView.h> may also be helpful.
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 76B87232-F5FB-4C55-918D-854E328E4DEA
+containerToPush is nil, will not push anything to candidate receiver for request token: CC35FC95
+⚡️  TO JS {"keyboardHeight":403}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 76B87232-F5FB-4C55-918D-854E328E4DEA
+⚡️  TO JS {"keyboardHeight":376}
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 76B87232-F5FB-4C55-918D-854E328E4DEA
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+Result accumulator timeout: 3.000000, exceeded.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS {"keyboardHeight":376}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 76B87232-F5FB-4C55-918D-854E328E4DEA
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS {"keyboardHeight":403}
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+The variant selector cell index number could not be found.
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = <null selector>, customInfoType = UIEmojiSearchOperations
+⚡️  TO JS undefined
+⚡️  To Native ->  Purchases logIn 75938891
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Attribute set locally: [SubscriberAttribute] key: $attConsentStatus value: denied setTime: 2026-05-26 23:55:06 +0000. It will be synced to the backend when the app backgrounds/foregrounds or when a purchase is made.
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/attributes
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/attributes'
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/attributes' (200)
+INFO: ℹ️ Marking attributes as synced for App User ID: $RCAnonymousID:c08d63f1429f4f42bc6ca04495ba015a:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: denied setTime: 2026-05-26 23:55:06 +0000]
+DEBUG: ℹ️ Found 1 unsynced attributes for App User ID: $RCAnonymousID:c08d63f1429f4f42bc6ca04495ba015a
+DEBUG: ℹ️ Unsynced attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: denied setTime: 2026-05-26 23:55:06 +0000]
+DEBUG: 😻 Subscriber attributes synced successfully for App User ID: $RCAnonymousID:c08d63f1429f4f42bc6ca04495ba015a
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Finished
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/$RCAnonymousID%3Ac08d63f1429f4f42bc6ca04495ba015a/attributes, 0 requests left in the queue
+DEBUG: ℹ️ LogInOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/identify
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/identify'
+⚡️  To Native ->  Purchases logIn 75938892
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Network operation 'LogInOperation' found with the same cache key 'LogInOperation …'. Skipping request.
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/identify' (201)
+DEBUG: 👤 Log in successful
+DEBUG: 👤 Log in successful
+⚡️  TO JS {"created":true,"customerInfo":{"latestExpirationDate":null,"latestExpirationDateMillis":null,"subscriptionsByProductIdentifier":{},"originalPurchaseDate":null,"nonSubscriptionTransactions":[],"firstSeen":"2026-05-26T23:54:21Z","firstSeenMillis":1779839661
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+⚡️  TO JS 
+DEBUG: ℹ️ LogInOperation: Finished
+{"customerInfo":{"latestExpirationDate":null,"latestExpirationDateMillis":null,"subscriptionsByProductIdentifier":{},"originalPurchaseDate":null,"nonSubscriptionTransactions":[],"firstSeen":"2026-05-26T23:54:21Z","firstSeenMillis":1779839661000,"requestDat
+DEBUG: ℹ️ Network operation 'GetOfferingsOperation' found with the same cache key 'GetOfferingsOpe…'. Skipping request.
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/identify, 0 requests left in the queue
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/44/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/44/offerings'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/44/offerings' (200)
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/44/offerings, 0 requests left in the queue
