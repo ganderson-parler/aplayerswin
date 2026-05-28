@@ -1268,30 +1268,35 @@ async function getRevenueCatEntitlement(appUserId: string): Promise<{
   const projectId = process.env.REVENUECAT_PROJECT_ID;
   if (!apiKey || !projectId) return null;
 
-  const url = `${RC_API_BASE}/projects/${projectId}/customers/${encodeURIComponent(appUserId)}`;
+  const url = `${RC_API_BASE}/projects/${projectId}/customers/${encodeURIComponent(appUserId)}/active_entitlements`;
   const resp = await fetch(url, {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
 
   if (!resp.ok) {
     const body = await resp.text();
-    console.error("[RevenueCat] getCustomer failed:", resp.status, body);
+    console.error("[RevenueCat] getActiveEntitlements failed:", resp.status, body);
     return null;
   }
 
   const data = await resp.json() as any;
-  const entitlement = data?.entitlements?.[RC_ENTITLEMENT];
-  if (!entitlement) {
+  const items: any[] = data?.items ?? [];
+  const now = Date.now();
+
+  const activeItem = items.find((item: any) =>
+    item.expires_at == null || item.expires_at > now
+  );
+
+  console.log("[RevenueCat] active_entitlements for", appUserId, "items:", items.length, "activeItem:", !!activeItem);
+
+  if (!activeItem) {
     return { isActive: false };
   }
 
-  const expiresMs = entitlement.expires_date ? new Date(entitlement.expires_date).getTime() : null;
-  const isActive = entitlement.is_active === true;
-
   return {
-    isActive,
-    expiresDate: expiresMs,
-    productIdentifier: entitlement.product_identifier,
+    isActive: true,
+    expiresDate: activeItem.expires_at ?? null,
+    productIdentifier: activeItem.product_identifier,
   };
 }
 
