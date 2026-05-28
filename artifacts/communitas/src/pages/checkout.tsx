@@ -639,41 +639,10 @@ function NativeCheckoutForm({
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState("");
-  const [appleStorePrice, setAppleStorePrice] = useState<string | null>(null);
   const { toast } = useToast();
 
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
-
-  // Pre-fetch the real App Store price on mount using getProducts() so the
-  // Subscribe button shows the live StoreKit price instead of the hardcoded
-  // fallback. getProducts() goes directly to StoreKit (bypasses RC offerings
-  // layer) and does not hang. getOfferings() has a confirmed bridge callback
-  // issue in RC Capacitor v13.1.2 + Capacitor 8 — reported to RC support.
-  useEffect(() => {
-    if (!effectiveIsIOS || !isNativePlatform) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { initRevenueCat, getPurchases } = await import("@/lib/revenuecat");
-        await initRevenueCat();
-        const Purchases = await getPurchases();
-        const { products } = await Purchases.getProducts({
-          productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
-        });
-        if (cancelled || !products?.length) return;
-        const product = products[0];
-        if (product?.priceString) {
-          setAppleStorePrice(
-            `${product.priceString}/${interval === "monthly" ? "mo" : "yr"}`,
-          );
-        }
-      } catch (err) {
-        if (!cancelled) console.warn("[RC] getProducts price fetch failed:", err);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [effectiveIsIOS]);
 
   // Apple App Review 1.2 / 5.1.1(v): legal acceptance must be sent with the
   // registration payload, and the server records the CoC acceptance in the
@@ -712,7 +681,7 @@ function NativeCheckoutForm({
   }, [isLoggedIn]);
 
   const price = interval === "monthly" ? plan.priceMonthly : plan.priceAnnual;
-  const priceLabel = appleStorePrice ?? `${formatPrice(price)}/${interval === "annual" ? "yr" : "mo"}`;
+  const priceLabel = `${formatPrice(price)}/${interval === "annual" ? "yr" : "mo"}`;
   const storeName = effectiveIsIOS ? "App Store" : "Google Play";
   const periodLabel = interval === "annual" ? "year" : "month";
 
