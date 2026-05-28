@@ -799,6 +799,22 @@ function NativeCheckoutForm({
 
       const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
+      // Resolve the current offering BEFORE logging in.
+      // getOfferings() called AFTER logIn() causes the native bridge callback
+      // to be silently dropped because the RC SDK's internal post-logIn
+      // offerings refresh is still in-flight. We either use the offering
+      // pre-loaded on mount (fast path) or fetch it now before logIn (fallback).
+      let currentOffering = rcOffering;
+      if (!currentOffering) {
+        await initRevenueCat(); // configure only — no user ID
+        const PurchasesForOfferings = await getPurchases();
+        const offerings = await PurchasesForOfferings.getOfferings();
+        currentOffering = offerings.current ?? null;
+      }
+      if (!currentOffering || currentOffering.availablePackages.length === 0) {
+        throw new Error("No subscription packages are available right now. Please try again later.");
+      }
+
       // Log in to RC using the ID from the registration response (new users) or
       // the already-authenticated user (returning users). Because we haven't called
       // login() yet, RcSetup has not re-rendered, so this is the only logIn in
@@ -806,17 +822,6 @@ function NativeCheckoutForm({
       const rcUserId = newUserId ?? user?.id ?? null;
       if (rcUserId !== null) {
         await initRevenueCat(String(rcUserId));
-      }
-
-      // Use the offering pre-loaded on mount — getOfferings() is deliberately
-      // NOT called here. Calling it in the same async chain as logIn() causes
-      // the native bridge callback to be silently dropped because the RC SDK's
-      // internal post-logIn offerings refresh is still in-flight. The package
-      // object fetched anonymously on mount is valid for purchasePackage()
-      // regardless of which user is now logged in.
-      const currentOffering = rcOffering;
-      if (!currentOffering || currentOffering.availablePackages.length === 0) {
-        throw new Error("Subscription options are still loading. Please wait a moment and try again.");
       }
 
       // Select the package matching the chosen billing interval.
