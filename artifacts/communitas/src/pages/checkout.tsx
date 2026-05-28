@@ -755,18 +755,25 @@ function NativeCheckoutForm({
 
       setStatusMsg(`Connecting to ${storeName}…`);
 
+      console.log("[IAP] step 1: importing RC module");
       const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
-
-      // Fetch the StoreKit product directly by ID — bypasses getOfferings() which
-      // has a confirmed bridge callback issue in RC Capacitor v13.1.2 + Capacitor 8
-      // where the JS callback is silently dropped. getProducts() goes straight to
-      // StoreKit and does not exhibit this problem. Full RC pipeline (receipt
-      // validation, entitlement activation, dashboard reporting) is preserved via
-      // purchaseStoreProduct(). Reported to RC support for investigation.
+      console.log("[IAP] step 2: getting Purchases SDK");
       const Purchases = await getPurchases();
-      const { products } = await Purchases.getProducts({
-        productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
-      });
+      console.log("[IAP] step 3: calling getProducts");
+
+      // Race getProducts against a 12-second timeout so we get a real error
+      // instead of hanging forever if the StoreKit bridge callback is dropped.
+      const productsResult = await Promise.race([
+        Purchases.getProducts({
+          productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("[IAP] getProducts timed out — StoreKit bridge did not respond")), 12000)
+        ),
+      ]);
+      const { products } = productsResult as Awaited<ReturnType<typeof Purchases.getProducts>>;
+      console.log("[IAP] step 4: getProducts returned", products?.length ?? 0, "products");
+
       if (!products?.length) {
         throw new Error("Subscription product not available. Please check your connection and try again.");
       }
@@ -778,13 +785,22 @@ function NativeCheckoutForm({
       // flight — no race condition is possible.
       const rcUserId = newUserId ?? user?.id ?? null;
       if (rcUserId !== null) {
+        console.log("[IAP] step 5: logging in RC user", rcUserId);
         await initRevenueCat(String(rcUserId));
+        console.log("[IAP] step 6: RC logIn complete");
       }
 
       let purchaseResult;
       try {
         setStatusMsg(`Opening ${storeName} checkout…`);
-        purchaseResult = await Purchases.purchaseStoreProduct({ product: storeProduct });
+        console.log("[IAP] step 7: calling purchaseStoreProduct");
+        purchaseResult = await Promise.race([
+          Purchases.purchaseStoreProduct({ product: storeProduct }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error("[IAP] purchaseStoreProduct timed out")), 120000)
+          ),
+        ]);
+        console.log("[IAP] step 8: purchase complete, entitlements:", Object.keys(purchaseResult?.customerInfo?.entitlements?.active ?? {}));
       } catch (purchaseErr: any) {
         if (purchaseErr?.userCancelled) {
           throw new Error("Purchase cancelled.");
