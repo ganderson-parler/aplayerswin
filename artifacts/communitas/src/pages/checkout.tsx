@@ -756,29 +756,25 @@ function NativeCheckoutForm({
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Registration failed");
         userToken = json.data?.token;
-        if (userToken) login(userToken);
         newUserId = json.data?.user?.id ?? null;
+        // NOTE: do NOT call login(userToken) here — that would update auth state
+        // and trigger RcSetup to fire initRevenueCat concurrently with our own
+        // call below, causing a race that makes getOfferings() hang indefinitely.
+        // We call login() after the purchase succeeds, matching the Stripe flow.
       }
 
       setStatusMsg(`Connecting to ${storeName}…`);
 
-      const { getPurchases, RC_ENTITLEMENT, initRevenueCat, waitForPendingInit } = await import("@/lib/revenuecat");
+      const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
-      // Guarantee RC user identity before any purchase call.
-      // For newly registered users we use the ID from the registration response;
-      // for already-logged-in users we use the ID from the auth context.
-      // This covers the race where App.tsx's RcSetup hasn't re-rendered yet.
+      // Log in to RC using the ID from the registration response (new users) or
+      // the already-authenticated user (returning users). Because we haven't called
+      // login() yet, RcSetup has not re-rendered, so this is the only logIn in
+      // flight — no race condition is possible.
       const rcUserId = newUserId ?? user?.id ?? null;
       if (rcUserId !== null) {
         await initRevenueCat(String(rcUserId));
       }
-
-      // RcSetup (mounted at App root) also fires initRevenueCat when the auth
-      // state changes from login(userToken). That call is serialised behind ours
-      // in loginQueue. Drain the queue here so no logIn is still in-flight when
-      // we call getOfferings() — a concurrent logIn invalidates the offerings
-      // cache and drops the JS callback, causing getOfferings() to hang.
-      await waitForPendingInit();
 
       const Purchases = await getPurchases();
 
@@ -818,6 +814,11 @@ function NativeCheckoutForm({
 
       // Sync the purchase with our backend to activate the account and assign roles.
       await billingApi.verifyRevenueCatIap();
+
+      // Now that the purchase is confirmed, update auth state. Doing this here
+      // (after purchase) rather than before mirrors the Stripe flow and eliminates
+      // the RcSetup race that was causing getOfferings() to hang.
+      if (userToken) login(userToken);
 
       setLocation("/onboarding");
     } catch (err: any) {
