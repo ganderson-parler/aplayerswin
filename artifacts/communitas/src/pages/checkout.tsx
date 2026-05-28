@@ -640,49 +640,36 @@ function NativeCheckoutForm({
   const [restoring, setRestoring] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState("");
   const [appleStorePrice, setAppleStorePrice] = useState<string | null>(null);
-  const [rcOffering, setRcOffering] = useState<any | null>(null);
   const { toast } = useToast();
 
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
 
-  // Pre-fetch RC offerings on mount so getOfferings() is never called in the
-  // same async chain as logIn(). The RC SDK fires an internal offerings refresh
-  // immediately after logIn(); calling getOfferings() in that window causes the
-  // native bridge callback to be silently dropped. By fetching here (with an
-  // anonymous session, before the user taps Subscribe) we get offerings cached
-  // and avoid the timing issue entirely. The pre-fetched package object is
-  // valid for purchasePackage() regardless of which user is logged in.
+  // Pre-fetch the real App Store price on mount using getProducts() so the
+  // Subscribe button shows the live StoreKit price instead of the hardcoded
+  // fallback. getProducts() goes directly to StoreKit (bypasses RC offerings
+  // layer) and does not hang. getOfferings() has a confirmed bridge callback
+  // issue in RC Capacitor v13.1.2 + Capacitor 8 — reported to RC support.
   useEffect(() => {
     if (!effectiveIsIOS || !isNativePlatform) return;
     let cancelled = false;
     (async () => {
       try {
-        console.log("[RC] useEffect: pre-fetching offerings on mount");
         const { initRevenueCat, getPurchases } = await import("@/lib/revenuecat");
         await initRevenueCat();
         const Purchases = await getPurchases();
-        const offerings = await Purchases.getOfferings();
-        if (cancelled) return;
-        const current = offerings.current ?? null;
-        console.log("[RC] useEffect: getOfferings result — current:", current?.identifier ?? "null", "packages:", current?.availablePackages?.length ?? 0);
-        setRcOffering(current);
-        if (current?.availablePackages?.length > 0) {
-          const pkg =
-            current.availablePackages.find((p: { packageType: string }) => {
-              const t = p.packageType;
-              return interval === "monthly"
-                ? t === "MONTHLY"
-                : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
-            }) ?? current.availablePackages[0];
-          if (pkg?.product?.priceString) {
-            setAppleStorePrice(
-              `${pkg.product.priceString}/${interval === "monthly" ? "mo" : "yr"}`,
-            );
-          }
+        const { products } = await Purchases.getProducts({
+          productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
+        });
+        if (cancelled || !products?.length) return;
+        const product = products[0];
+        if (product?.priceString) {
+          setAppleStorePrice(
+            `${product.priceString}/${interval === "monthly" ? "mo" : "yr"}`,
+          );
         }
       } catch (err) {
-        if (!cancelled) console.warn("[RC] offerings pre-fetch failed:", err);
+        if (!cancelled) console.warn("[RC] getProducts price fetch failed:", err);
       }
     })();
     return () => { cancelled = true; };
@@ -801,28 +788,20 @@ function NativeCheckoutForm({
 
       const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
-      // Resolve the current offering BEFORE logging in.
-      // getOfferings() called AFTER logIn() can return a null current offering
-      // while the RC SDK's internal post-logIn offerings refresh is still
-      // updating the cache. We use the offering pre-loaded on mount (fast path)
-      // or fetch it before logIn with a short settle delay (fallback).
-      let currentOffering = rcOffering;
-      console.log("[RC] rcOffering at tap:", currentOffering ? currentOffering.identifier : "null");
-      if (!currentOffering) {
-        console.log("[RC] falling back to getOfferings() before logIn");
-        await initRevenueCat(); // configure only — no user ID
-        // Brief settle delay so any in-flight background RC operations
-        // (post-configure or post-logIn refresh) can finish updating the cache
-        // before we request offerings. Recommended by RevenueCat support.
-        await new Promise<void>((r) => setTimeout(r, 500));
-        const PurchasesForOfferings = await getPurchases();
-        const offerings = await PurchasesForOfferings.getOfferings();
-        console.log("[RC] fallback getOfferings result — current:", offerings?.current?.identifier ?? "null", "packages:", offerings?.current?.availablePackages?.length ?? 0);
-        currentOffering = offerings.current ?? null;
+      // Fetch the StoreKit product directly by ID — bypasses getOfferings() which
+      // has a confirmed bridge callback issue in RC Capacitor v13.1.2 + Capacitor 8
+      // where the JS callback is silently dropped. getProducts() goes straight to
+      // StoreKit and does not exhibit this problem. Full RC pipeline (receipt
+      // validation, entitlement activation, dashboard reporting) is preserved via
+      // purchaseStoreProduct(). Reported to RC support for investigation.
+      const Purchases = await getPurchases();
+      const { products } = await Purchases.getProducts({
+        productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
+      });
+      if (!products?.length) {
+        throw new Error("Subscription product not available. Please check your connection and try again.");
       }
-      if (!currentOffering || currentOffering.availablePackages.length === 0) {
-        throw new Error("No subscription packages are available. Please check your connection and try again.");
-      }
+      const storeProduct = products[0];
 
       // Log in to RC using the ID from the registration response (new users) or
       // the already-authenticated user (returning users). Because we haven't called
@@ -833,22 +812,10 @@ function NativeCheckoutForm({
         await initRevenueCat(String(rcUserId));
       }
 
-      // Select the package matching the chosen billing interval.
-      // Fall back to the first available package if no exact match.
-      const pkg =
-        currentOffering.availablePackages.find((p: { packageType: string }) => {
-          const t = p.packageType;
-          return interval === "monthly"
-            ? t === "MONTHLY"
-            : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
-        }) ?? currentOffering.availablePackages[0];
-
-      const Purchases = await getPurchases();
-
       let purchaseResult;
       try {
         setStatusMsg(`Opening ${storeName} checkout…`);
-        purchaseResult = await Purchases.purchasePackage({ aPackage: pkg });
+        purchaseResult = await Purchases.purchaseStoreProduct({ product: storeProduct });
       } catch (purchaseErr: any) {
         if (purchaseErr?.userCancelled) {
           throw new Error("Purchase cancelled.");

@@ -1,0 +1,35 @@
+Okay Greg, I hear you — you're stuck and just want to get this working. Let me be straight with you:
+
+Yes, purchaseStoreProduct will work as a workaround
+Replit's suggestion is valid. You can bypass getOfferings() and still get the full RevenueCat purchase flow (receipt validation, entitlement granting, dashboard tracking) by using getProducts + purchaseStoreProduct. Here's the pattern:
+
+import { Purchases } from '@revenuecat/purchases-capacitor';
+
+// Fetch the StoreKit product directly by ID
+const { products } = await Purchases.getProducts({
+  productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"]
+});
+
+if (products.length > 0) {
+  const result = await Purchases.purchaseStoreProduct({ 
+    product: products[0] 
+  });
+  // result.customerInfo will have the updated entitlements
+  console.log("Purchase successful:", result.customerInfo.entitlements);
+}
+This still runs through RevenueCat's full purchase pipeline — receipt validation, entitlement activation, dashboard reporting — you just skip the offerings/packages lookup.
+
+The tradeoff
+The downside is you lose the ability to remotely change which product is shown without an app update (that's what Offerings gives you). For a single-product setup like yours, this is minimal risk right now.
+
+My honest take on the underlying issue
+I want to be careful about calling this a "confirmed RC Capacitor bridge bug" — it could be, but it could also be something specific to the Replit build pipeline, Capacitor 8 + the specific RC plugin version, or how the JS bundle interacts with the native bridge. The fact that getProducts() and purchaseStoreProduct() work over the same bridge suggests the bridge itself is fine and there's something specific to the getOfferings callback handling.
+
+My recommendation
+Go ahead with the getProducts + purchaseStoreProduct approach — get your test purchase working and unblock yourself
+File this as a bug — would you like me to create a support ticket with our engineering team? This is worth investigating: getOfferings() silently hanging on Capacitor 8 + RC v13.1.2 + iOS 18.6 simulator is not expected behavior, and our team should look at it
+Want me to file that ticket?
+
+
+
+Reply…
