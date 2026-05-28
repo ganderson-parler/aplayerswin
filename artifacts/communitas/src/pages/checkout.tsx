@@ -708,70 +708,60 @@ function NativeCheckoutForm({
     setErrorMsg("");
 
     try {
-      let userToken: string | undefined;
-      let newUserId: number | null = null;
+      // ── Step A: validate form inputs for new users (no DB write yet) ──────
+      // We derive the username and check legal versions NOW so the user sees
+      // any validation errors before the Apple sheet appears. But we do NOT
+      // call /api/auth/register until after the purchase succeeds — this
+      // ensures failed or cancelled purchases never litter the database with
+      // unsubscribed accounts.
+      let pendingRegistration: {
+        baseUrl: string;
+        username: string;
+        cocVersion: string;
+        termsVersion: string;
+        privacyVersion: string;
+      } | null = null;
 
       if (!isLoggedIn) {
-        setStatusMsg("Creating your account…");
-        const baseUrl = getApiBaseUrl();
-        const usernameFromEmail = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 25) || `user${Date.now()}`;
-        const username = usernameFromEmail.length < 3 ? `${usernameFromEmail}${Date.now().toString().slice(-4)}` : usernameFromEmail;
-
-        // Versions were pre-loaded on mount with bundled-fallback so
-        // they are always present by this point, but guard anyway in
-        // case state went stale between render and click.
         if (!cocVersion || !termsVersion || !privacyVersion) {
           throw new Error("Could not load the legal documents. Please try again in a moment.");
         }
         if (!agreeToTerms) {
           throw new Error("You must agree to the Terms of Use, Privacy Policy, and Code of Conduct to continue.");
         }
-
-        const res = await fetch(`${baseUrl}api/auth/register`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            username,
-            password,
-            firstName: firstName || undefined,
-            lastName: lastName || undefined,
-            phone: phone || undefined,
-            acceptedTerms: true,
-            acceptedCodeOfConductVersion: cocVersion,
-            acceptedTermsVersion: termsVersion,
-            acceptedPrivacyVersion: privacyVersion,
-          }),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Registration failed");
-        userToken = json.data?.token;
-        newUserId = json.data?.user?.id ?? null;
-        // NOTE: do NOT call login(userToken) here — that would update auth state
-        // and trigger RcSetup to fire initRevenueCat concurrently with our own
-        // call below, causing a race that makes getOfferings() hang indefinitely.
-        // We call login() after the purchase succeeds, matching the Stripe flow.
+        const baseUrl = getApiBaseUrl();
+        const usernameFromEmail = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 25) || `user${Date.now()}`;
+        const username = usernameFromEmail.length < 3 ? `${usernameFromEmail}${Date.now().toString().slice(-4)}` : usernameFromEmail;
+        pendingRegistration = { baseUrl, username, cocVersion, termsVersion, privacyVersion };
       }
 
+      // ── Step B: get Purchases reference synchronously ─────────────────────
+      // getPurchasesSync() returns the Purchases class that was stored when
+      // initRevenueCat() ran at app startup. Using it synchronously avoids any
+      // async/await microtask scheduling in the WKWebView that was causing the
+      // Purchases reference to never resolve (observed in iOS 18.6 simulator
+      // and TestFlight on real hardware — confirmed in logs as a step 2 hang).
       setStatusMsg(`Connecting to ${storeName}…`);
 
       console.log("[IAP] step 1: importing RC module");
-      const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
-      console.log("[IAP] step 2: getting Purchases SDK");
-      const Purchases = await getPurchases();
+      const { getPurchasesSync, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
+      console.log("[IAP] step 2: getting Purchases sync (no await)");
+      const Purchases = getPurchasesSync();
+      if (!Purchases) {
+        throw new Error("Payment system is not ready. Please close the app, reopen it, and try again.");
+      }
       console.log("[IAP] step 3: calling getProducts");
 
-      // Race getProducts against a 12-second timeout so we get a real error
-      // instead of hanging forever if the StoreKit bridge callback is dropped.
+      // Race getProducts against a 12-second timeout.
       const productsResult = await Promise.race([
         Purchases.getProducts({
           productIdentifiers: ["com.lionsnotsheep.den.membership.monthly"],
         }),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("[IAP] getProducts timed out — StoreKit bridge did not respond")), 12000)
+          setTimeout(() => reject(new Error("Could not load subscription details — please check your connection and try again.")), 12000)
         ),
       ]);
-      const { products } = productsResult as Awaited<ReturnType<typeof Purchases.getProducts>>;
+      const { products } = productsResult as { products: any[] };
       console.log("[IAP] step 4: getProducts returned", products?.length ?? 0, "products");
 
       if (!products?.length) {
@@ -779,28 +769,18 @@ function NativeCheckoutForm({
       }
       const storeProduct = products[0];
 
-      // Log in to RC using the ID from the registration response (new users) or
-      // the already-authenticated user (returning users). Because we haven't called
-      // login() yet, RcSetup has not re-rendered, so this is the only logIn in
-      // flight — no race condition is possible.
-      const rcUserId = newUserId ?? user?.id ?? null;
-      if (rcUserId !== null) {
-        console.log("[IAP] step 5: logging in RC user", rcUserId);
-        await initRevenueCat(String(rcUserId));
-        console.log("[IAP] step 6: RC logIn complete");
-      }
-
-      let purchaseResult;
+      // ── Step C: open the Apple / Google payment sheet ─────────────────────
+      let purchaseResult: any;
       try {
         setStatusMsg(`Opening ${storeName} checkout…`);
-        console.log("[IAP] step 7: calling purchaseStoreProduct");
+        console.log("[IAP] step 5: calling purchaseStoreProduct");
         purchaseResult = await Promise.race([
           Purchases.purchaseStoreProduct({ product: storeProduct }),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error("[IAP] purchaseStoreProduct timed out")), 120000)
           ),
         ]);
-        console.log("[IAP] step 8: purchase complete, entitlements:", Object.keys(purchaseResult?.customerInfo?.entitlements?.active ?? {}));
+        console.log("[IAP] step 6: purchase sheet closed, checking entitlements");
       } catch (purchaseErr: any) {
         if (purchaseErr?.userCancelled) {
           throw new Error("Purchase cancelled.");
@@ -812,12 +792,47 @@ function NativeCheckoutForm({
         throw new Error("Subscription could not be activated. Please contact support.");
       }
 
-      // Sync the purchase with our backend to activate the account and assign roles.
-      await billingApi.verifyRevenueCatIap();
+      // ── Step D: create the account NOW that payment is confirmed ──────────
+      let userToken: string | undefined;
+      let newUserId: number | null = null;
 
-      // Now that the purchase is confirmed, update auth state. Doing this here
-      // (after purchase) rather than before mirrors the Stripe flow and eliminates
-      // the RcSetup race that was causing getOfferings() to hang.
+      if (pendingRegistration) {
+        setStatusMsg("Creating your account…");
+        const { baseUrl, username, cocVersion: cv, termsVersion: tv, privacyVersion: pv } = pendingRegistration;
+        const res = await fetch(`${baseUrl}api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            username,
+            password,
+            firstName: firstName || undefined,
+            lastName: lastName || undefined,
+            phone: phone || undefined,
+            acceptedTerms: true,
+            acceptedCodeOfConductVersion: cv,
+            acceptedTermsVersion: tv,
+            acceptedPrivacyVersion: pv,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Registration failed");
+        userToken = json.data?.token;
+        newUserId = json.data?.user?.id ?? null;
+        console.log("[IAP] step 7: account created, userId =", newUserId);
+      }
+
+      // ── Step E: identify the RC customer with the real user ID ────────────
+      // logIn aliases the anonymous purchase to the identified account so the
+      // subscription shows up on the correct user in the RC dashboard.
+      const rcUserId = newUserId ?? user?.id ?? null;
+      if (rcUserId !== null) {
+        console.log("[IAP] step 8: RC logIn", rcUserId);
+        await initRevenueCat(String(rcUserId));
+      }
+
+      // ── Step F: sync with our backend and set auth state ──────────────────
+      await billingApi.verifyRevenueCatIap();
       if (userToken) login(userToken);
 
       setLocation("/onboarding");

@@ -17,6 +17,16 @@ export const RC_ENTITLEMENT = "membership";
 let sdkPromise: Promise<typeof import("@revenuecat/purchases-capacitor")> | null = null;
 
 /**
+ * Synchronous reference to the Purchases class, set once initRevenueCat()
+ * has completed. Callers that need Purchases during a user interaction
+ * (e.g. the purchase flow) use getPurchasesSync() to avoid any async/await
+ * scheduling in the WKWebView microtask queue, which can hang indefinitely
+ * when called from a touch-event handler on iOS.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let _purchases: any = null;
+
+/**
  * Lazily load the native SDK — never imported at bundle time on web.
  * The Promise is cached after the first call so subsequent imports return
  * immediately from the same resolved Promise rather than triggering a new
@@ -29,9 +39,22 @@ function getSDK(): Promise<typeof import("@revenuecat/purchases-capacitor")> {
   return sdkPromise;
 }
 
+/**
+ * Returns the Purchases class synchronously.
+ * Only available after initRevenueCat() has been called at least once.
+ * Returns null if the SDK has not been initialised yet.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getPurchasesSync(): any {
+  return _purchases;
+}
+
 /** Returns the Purchases singleton for callers that need direct SDK access. */
 export async function getPurchases() {
-  return (await getSDK()).Purchases;
+  if (_purchases) return _purchases;
+  const sdk = await getSDK();
+  _purchases = sdk.Purchases;
+  return _purchases;
 }
 
 function getRcApiKey(): string | null {
@@ -73,6 +96,9 @@ export async function initRevenueCat(userId?: string): Promise<void> {
   }
 
   const { Purchases, LOG_LEVEL } = await getSDK();
+
+  // Cache synchronously so getPurchasesSync() works in touch-event handlers.
+  _purchases = Purchases;
 
   // Configure exactly once — all concurrent callers await the same promise.
   if (!configurePromise) {

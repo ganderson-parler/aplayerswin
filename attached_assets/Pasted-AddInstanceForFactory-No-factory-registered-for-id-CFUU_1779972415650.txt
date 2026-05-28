@@ -1,0 +1,107 @@
+AddInstanceForFactory: No factory registered for id <CFUUID 0x600000228bc0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: B1DE564F-B46C-43E4-A040-A6B236B780E7])
+KeyboardPlugin: no resize
+⚡️  Loading app at capacitor://localhost...
+UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+AX Safe category class 'SLHighlightDisambiguationPillViewAccessibility' was not found!
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+⚡️  To Native ->  LNSAudioPlayer addListener 88473280
+⚡️  To Native ->  LNSAudioPlayer addListener 88473281
+⚡️  To Native ->  LNSAudioPlayer addListener 88473282
+⚡️  To Native ->  LNSAudioPlayer addListener 88473283
+⚡️  To Native ->  App addListener 88473284
+⚡️  To Native ->  Keyboard addListener 88473285
+⚡️  To Native ->  Keyboard addListener 88473286
+⚡️  To Native ->  StatusBar setStyle 88473287
+⚡️  TO JS {}
+⚡️  To Native ->  StatusBar setOverlaysWebView 88473288
+⚡️  TO JS undefined
+⚡️  To Native ->  App getInfo 88473289
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 88473290
+⚡️  TO JS {"build":"30","version":"1.0","id":"com.lionsnotsheep.den","name":"Lions Not Sheep"}
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setScroll 88473291
+⚡️  TO JS undefined
+⚡️  To Native ->  NativeBiometric isAvailable 88473292
+⚡️  TO JS {"biometryType":1,"strongBiometryIsAvailable":false,"deviceIsSecure":true,"isAvailable":false,"authenticationStrength":0,"errorCode":3}
+⚡️  To Native ->  Purchases configure -1
+DEBUG: ℹ️ Configuring SDK using RevenueCat's UserDefaults suite.
+DEBUG: 👤 Identifying App User ID
+DEBUG: ℹ️ Debug logging enabled
+DEBUG: ℹ️ Observing StoreKit.Transaction.updates
+DEBUG: ℹ️ SDK Version - 5.73.0
+DEBUG: ℹ️ Bundle ID - com.lionsnotsheep.den
+DEBUG: ℹ️ System Version - Version 18.6 (Build 22G86)
+DEBUG: ℹ️ Using a simulator. Ensure you have a StoreKit Config file set up before trying to fetch products or make purchases.
+See https://errors.rev.cat/testing-in-simulator for more details.
+DEBUG: 👤 No initial App User ID
+DEBUG: ℹ️ Purchases is configured with informational response verification
+DEBUG: ℹ️ Purchases is configured with StoreKit version 2
+DEBUG: ℹ️ Delegate set
+DEBUG: ℹ️ Observing StoreKit.PurchaseIntent.intents
+⚡️  TO JS undefined
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/offerings'
+⚡️  WebView loaded
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/offerings' (304)
+DEBUG: ℹ️ No existing products cached, starting store products request for: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/offerings, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/health_report_availability
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/health_report_availability'
+DEBUG: 😻 Store products request received response
+DEBUG: ℹ️ Store products request finished
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/health_report_availability' (200)
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/health_report_availability, 0 requests left in the queue
+DEBUG: ℹ️ GetCustomerInfoOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59'
+⚡️  To Native ->  SplashScreen hide 88473293
+⚡️  TO JS undefined
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59' (304)
+DEBUG: 😻 CustomerInfo updated from network.
+DEBUG: ℹ️ GetCustomerInfoOperation: Finished
+DEBUG: ℹ️ HealthReportOperation: Started
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59, 0 requests left in the queue
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/health_report
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/health_report'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/health_report' (304)
+DEBUG: ℹ️ HealthReportOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/health_report, 0 requests left in the queue
+WARN: ⚠️ RevenueCat SDK is configured correctly, but contains some issues you might want to address
+
+Warnings:
+  • Your products are configured in RevenueCat but aren't approved in App Store Connect yet. This prevents users from making purchases in production. Please ensure all products are approved and available for sale in App Store Connect.
+  • The offerings 'default' have configuration issues that may prevent users from seeing product options or making purchases.
+
+Product Issues:
+  ⏳ com.lionsnotsheep.den.membership.monthly (The Den): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+
+Offering Issues:
+  ⚠️ default
+    ⏳ $rc_monthly (com.lionsnotsheep.den.membership.monthly): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+DEBUG: ℹ️ Finished syncing all cached transaction metadata
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+⚡️  TO JS {"keyboardHeight":69}
+Result accumulator timeout: 0.250000, exceeded.
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 34391048-0460-4BEA-9F72-EF4B8D33623E
+⚡️  TO JS undefined
+⚡️  [log] - [IAP] step 1: importing RC module
+⚡️  [log] - [IAP] step 2: getting Purchases SDK
