@@ -1,0 +1,201 @@
+AddInstanceForFactory: No factory registered for id <CFUUID 0x60000024e200> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 7C738362-B9B6-4E18-B269-36FD1D57B06C])
+KeyboardPlugin: no resize
+⚡️  Loading app at capacitor://localhost...
+Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+⚡️  To Native ->  LNSAudioPlayer addListener 63672320
+⚡️  To Native ->  LNSAudioPlayer addListener 63672321
+⚡️  To Native ->  LNSAudioPlayer addListener 63672322
+⚡️  To Native ->  LNSAudioPlayer addListener 63672323
+⚡️  To Native ->  App addListener 63672324
+⚡️  To Native ->  Keyboard addListener 63672325
+⚡️  To Native ->  Keyboard addListener 63672326
+⚡️  To Native ->  StatusBar setStyle 63672327
+⚡️  TO JS {}
+⚡️  To Native ->  App getInfo 63672328
+⚡️  TO JS {"version":"1.0","id":"com.lionsnotsheep.den","build":"30","name":"Lions Not Sheep"}
+⚡️  To Native ->  StatusBar setOverlaysWebView 63672329
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 63672330
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  NativeBiometric isAvailable 63672331
+⚡️  To Native ->  Keyboard setScroll 63672332
+⚡️  To Native ->  Purchases configure -1
+AX Safe category class 'SLHighlightDisambiguationPillViewAccessibility' was not found!
+⚡️  TO JS {"biometryType":1,"strongBiometryIsAvailable":false,"isAvailable":false,"deviceIsSecure":true,"authenticationStrength":0,"errorCode":3}
+⚡️  TO JS undefined
+DEBUG: ℹ️ Configuring SDK using RevenueCat's UserDefaults suite.
+DEBUG: 👤 Identifying App User ID
+DEBUG: ℹ️ Observing StoreKit.Transaction.updates
+DEBUG: ℹ️ Debug logging enabled
+DEBUG: ℹ️ SDK Version - 5.73.0
+DEBUG: ℹ️ Bundle ID - com.lionsnotsheep.den
+DEBUG: ℹ️ System Version - Version 18.6 (Build 22G86)
+DEBUG: ℹ️ Using a simulator. Ensure you have a StoreKit Config file set up before trying to fetch products or make purchases.
+See https://errors.rev.cat/testing-in-simulator for more details.
+DEBUG: 👤 No initial App User ID
+DEBUG: ℹ️ Purchases is configured with informational response verification
+DEBUG: ℹ️ Purchases is configured with StoreKit version 2
+DEBUG: ℹ️ Delegate set
+DEBUG: ℹ️ Observing StoreKit.PurchaseIntent.intents
+⚡️  TO JS undefined
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/offerings'
+⚡️  WebView loaded
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/offerings' (304)
+DEBUG: ℹ️ No existing products cached, starting store products request for: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/offerings, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/health_report_availability
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/health_report_availability'
+⚡️  To Native ->  SplashScreen hide 63672333
+⚡️  TO JS undefined
+DEBUG: 😻 Store products request received response
+DEBUG: ℹ️ Store products request finished
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/health_report_availability' (200)
+DEBUG: ℹ️ HealthReportAvailabilityOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/health_report_availability, 0 requests left in the queue
+DEBUG: ℹ️ GetCustomerInfoOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59' (304)
+DEBUG: 😻 CustomerInfo updated from network.
+DEBUG: ℹ️ GetCustomerInfoOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59, 0 requests left in the queue
+DEBUG: ℹ️ HealthReportOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/59/health_report
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/59/health_report'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/59/health_report' (304)
+DEBUG: ℹ️ HealthReportOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/59/health_report, 0 requests left in the queue
+WARN: ⚠️ RevenueCat SDK is configured correctly, but contains some issues you might want to address
+
+Warnings:
+  • Your products are configured in RevenueCat but aren't approved in App Store Connect yet. This prevents users from making purchases in production. Please ensure all products are approved and available for sale in App Store Connect.
+  • The offerings 'default' have configuration issues that may prevent users from seeing product options or making purchases.
+
+Product Issues:
+  ⏳ com.lionsnotsheep.den.membership.monthly (The Den): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+
+Offering Issues:
+  ⚠️ default
+    ⏳ $rc_monthly (com.lionsnotsheep.den.membership.monthly): Some process is ongoing and needs to be completed before using this product in production purchases, by Apple (state: WAITING_FOR_REVIEW). You can still make test purchases with the RevenueCat SDK, but you will need to wait for the state to change before you can make production purchases.
+DEBUG: ℹ️ Finished syncing all cached transaction metadata
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+⚡️  TO JS {"keyboardHeight":69}
+Result accumulator timeout: 0.250000, exceeded.
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 4FAC27D2-630D-4B17-95FC-A104871390E7
+⚡️  TO JS undefined
+⚡️  [log] - [IAP] step 1: importing RC module
+⚡️  [log] - [IAP] step 2: getting Purchases sync (no await)
+⚡️  [log] - [IAP] step 3: calling getProducts
+⚡️  To Native ->  Purchases getProducts 63672334
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+⚡️  TO JS {"products":[{"price":299,"pricePerWeekString":"$68.81","pricePerYearString":"$3,588.00","pricePerYear":3588,"subscriptionPeriod":"P1M","productCategory":"SUBSCRIPTION","description":"Monthly Membership","identifier":"com.lionsnotsheep.den.membership.month
+⚡️  [log] - [IAP] step 4: getProducts returned 1 products
+⚡️  [log] - [IAP] step 5: calling purchaseStoreProduct
+⚡️  To Native ->  Purchases purchaseStoreProduct 63672335
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+INFO: 💰 Purchasing Product 'com.lionsnotsheep.den.membership.monthly'
+⚡️  TO JS {"isActive":false}
+DEBUG: ℹ️ Background task started: com.revenuecat.flushAllEvents
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Attribute set locally: [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-28 12:59:34 +0000. It will be synced to the backend when the app backgrounds/foregrounds or when a purchase is made.
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/59/attributes
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/59/attributes'
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/59/attributes' (200)
+INFO: ℹ️ Marking attributes as synced for App User ID: 59:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-28 12:59:34 +0000]
+DEBUG: ℹ️ Found 1 unsynced attributes for App User ID: 59
+DEBUG: ℹ️ Unsynced attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-05-28 12:59:34 +0000]
+DEBUG: 😻 Subscriber attributes synced successfully for App User ID: 59
+DEBUG: ℹ️ PostSubscriberAttributesOperation: Finished
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/59/attributes, 0 requests left in the queue
+⚡️  TO JS {"isActive":true}
+⚡️  TO JS {"isActive":false}
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Background task started: com.revenuecat.flushAllEvents
+⚡️  TO JS {"isActive":true}
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ Found 0 unsynced attributes for App User ID: 59
+DEBUG: ℹ️ TransactionPoster: handling transaction '0' for product 'com.lionsnotsheep.den.membership.monthly' (date: 2026-05-28 12:59:49 +0000)
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: ℹ️ PostReceiptDataOperation: Started
+DEBUG: ℹ️ PostReceiptDataOperation: Posting StoreKit 2 receipt (source: 'purchase'):
+{
+  "bundle_id" : "com.lionsnotsheep.den",
+  "environment" : "xcode",
+  "original_application_version" : "30",
+  "original_purchase_date" : "1970-01-01T00:00:00Z",
+  "subscription_status" : {
+    "22109640" : [
+      {
+        "renewal_info" : "eyJraWQiOiJBcHBsZV9YY29kZV9LZXkiLCJ4NWMiOlsiTUlJQnl6Q0NBWEdnQXdJQkFnSUJBVEFLQmdncWhrak9QUVFEQWpCSU1TSXdJQVlEVlFRREV4bFRkRzl5WlV0cGRDQlVaWE4wYVc1bklHbHVJRmhqYjJSbE1TSXdJQVlEVlFRS0V4bFRkRzl5WlV0cGRDQlVaWE4wYVc1bklHbHVJRmhqYjJSbE1CNFhEVEkyTURVeU9ERXlOVGswT1ZvWERUSTNNRFV5T0RFeU5UazBPVm93U0RFaU1DQUdBMVVFQXhNWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRFaU1DQUdBMVVFQ2hNWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQktJUXFGa1lleFduSWxYZUVudlhyOUpqMHJGelZYM1FqZ1lTeWRuQTcwZmtLa3dTb2VMQmlsNlJpc3JIVFNDaCtZM0RyYk1KMWdaSmQrZnEzcEhVcFZPalREQktNQklHQTFVZEV3RUJcL3dRSU1BWUJBZjhDQVFBd0pBWURWUjBSQkIwd0c0RVpVM1J2Y21WTGFYUWdWR1Z6ZEdsdVp5QnBiaUJZWTI5a1pUQU9CZ05WSFE4QkFmOEVCQU1DQjRBd0NnWUlLb1pJemowRUF3SURTQUF3UlFJaEFQS2h2dnJMdzkrZjdBOHVYQnA1MW9cL3JmaUgwWlFkSjBMaHNUcHA1MW5XMEFpQUNxaFlrZFpnZTQwV1hIYXpRWlN5MVJJUzZCSEdmVm1mc3IxVnhJZUJDRkE9PSJdLCJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnZpcm9ubWVudCI6Ilhjb2RlIiwicmVuZXdhbFByaWNlIjoyOTkwMDAsImF1dG9SZW5ld1N0YXR1cyI6MSwicHJvZHVjdElkIjoiY29tLmxpb25zbm90c2hlZXAuZGVuLm1lbWJlcnNoaXAubW9udGhseSIsImFwcFRyYW5zYWN0aW9uSWQiOiIwIiwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiI3ODViMzY3ZS0zNGMxLTQ2ZDEtOTQ2OS1hZDMxNmFlZjJkNmUiLCJyZW5ld2FsRGF0ZSI6MTc4MjY1MTU4OTA3Miwic2lnbmVkRGF0ZSI6MTc3OTk3MzE5MjE5Mywib3JpZ2luYWxUcmFuc2FjdGlvbklkIjoiMCIsImRldmljZVZlcmlmaWNhdGlvbiI6IjdPb1B0Rmx0ZmFKK045QkNwQWhzXC80NzhuZWFZbHUzeElEUzIxXC9HbkIrb2xWR05CekRUZTJraTlvaXhITWFBUCIsImF1dG9SZW5ld1Byb2R1Y3RJZCI6ImNvbS5saW9uc25vdHNoZWVwLmRlbi5tZW1iZXJzaGlwLm1vbnRobHkiLCJjdXJyZW5jeSI6IlVTRCIsImVsaWdpYmxlV2luQmFja09mZmVySWRzIjpbXSwicmVjZW50U3Vic2NyaXB0aW9uU3RhcnREYXRlIjoxNzc5OTczMTg5MDcyfQ.nLjKnsqWGlKm3yLuDPTUSBeKS8q-v55GFCvvulVZUCrQkDzlMWNqwuCqXyDoY71x4vd574Dm-cWpTgntEfXotA",
+        "state" : 1,
+        "transaction" : "eyJhbGciOiJFUzI1NiIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCeXpDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTJNRFV5T0RFeU5UazBPVm9YRFRJM01EVXlPREV5TlRrME9Wb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCS0lRcUZrWWV4V25JbFhlRW52WHI5SmowckZ6VlgzUWpnWVN5ZG5BNzBma0trd1NvZUxCaWw2UmlzckhUU0NoK1kzRHJiTUoxZ1pKZCtmcTNwSFVwVk9qVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFNBQXdSUUloQVBLaHZ2ckx3OStmN0E4dVhCcDUxb1wvcmZpSDBaUWRKMExoc1RwcDUxblcwQWlBQ3FoWWtkWmdlNDBXWEhhelFaU3kxUklTNkJIR2ZWbWZzcjFWeEllQkNGQT09Il0sInR5cCI6IkpXVCJ9.eyJlbnZpcm9ubWVudCI6Ilhjb2RlIiwic3Vic2NyaXB0aW9uR3JvdXBJZGVudGlmaWVyIjoiMjIxMDk2NDAiLCJwcmljZSI6Mjk5MDAwLCJ3ZWJPcmRlckxpbmVJdGVtSWQiOiIwIiwic3RvcmVmcm9udElkIjoiMTQzNDQxIiwidHlwZSI6IkF1dG8tUmVuZXdhYmxlIFN1YnNjcmlwdGlvbiIsImlzVXBncmFkZWQiOmZhbHNlLCJwcm9kdWN0SWQiOiJjb20ubGlvbnNub3RzaGVlcC5kZW4ubWVtYmVyc2hpcC5tb250aGx5IiwiYXBwVHJhbnNhY3Rpb25JZCI6IjAiLCJwdXJjaGFzZURhdGUiOjE3Nzk5NzMxODkwNzIsImRldmljZVZlcmlmaWNhdGlvbk5vbmNlIjoiYmFmYmQ1NjUtNzQ3Yy00ZmMxLTk1NzUtYmFjNDFmOTNiN2FhIiwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3Nzk5NzMxODkwNzIsInRyYW5zYWN0aW9uUmVhc29uIjoiUFVSQ0hBU0UiLCJzaWduZWREYXRlIjoxNzc5OTczMTkyMTkzLCJkZXZpY2VWZXJpZmljYXRpb24iOiJcL3JHS3praWpYOGd5MWQzaGhTSmhJWm1reHlDU1lyUGxyRTVndzVGQzM4ZnhIQ29FQkZXVUp5OXc0Vng5c2FKUiIsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJ0cmFuc2FjdGlvbklkIjoiMCIsImV4cGlyZXNEYXRlIjoxNzgyNjUxNTg5MDcyLCJzdG9yZWZyb250IjoiVVNBIiwiYnVuZGxlSWQiOiJjb20ubGlvbnNub3RzaGVlcC5kZW4iLCJjdXJyZW5jeSI6IlVTRCIsImluQXBwT3duZXJzaGlwVHlwZSI6IlBVUkNIQVNFRCIsInF1YW50aXR5IjoxfQ.ErTv-GtHrEH_pqOuxZowQiV9KsYRMu7vUOOposFBUSAeQt65qLflO5VY7hBi86TRoNlFY7FkdntX8zhhXW0EZQ"
+      }
+    ]
+  },
+  "transactions" : [
+    "eyJhbGciOiJFUzI1NiIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCeXpDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTJNRFV5T0RFeU5UazBPVm9YRFRJM01EVXlPREV5TlRrME9Wb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCS0lRcUZrWWV4V25JbFhlRW52WHI5SmowckZ6VlgzUWpnWVN5ZG5BNzBma0trd1NvZUxCaWw2UmlzckhUU0NoK1kzRHJiTUoxZ1pKZCtmcTNwSFVwVk9qVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFNBQXdSUUloQVBLaHZ2ckx3OStmN0E4dVhCcDUxb1wvcmZpSDBaUWRKMExoc1RwcDUxblcwQWlBQ3FoWWtkWmdlNDBXWEhhelFaU3kxUklTNkJIR2ZWbWZzcjFWeEllQkNGQT09Il0sInR5cCI6IkpXVCJ9.eyJlbnZpcm9ubWVudCI6Ilhjb2RlIiwic3Vic2NyaXB0aW9uR3JvdXBJZGVudGlmaWVyIjoiMjIxMDk2NDAiLCJwcmljZSI6Mjk5MDAwLCJ3ZWJPcmRlckxpbmVJdGVtSWQiOiIwIiwic3RvcmVmcm9udElkIjoiMTQzNDQxIiwidHlwZSI6IkF1dG8tUmVuZXdhYmxlIFN1YnNjcmlwdGlvbiIsImlzVXBncmFkZWQiOmZhbHNlLCJwcm9kdWN0SWQiOiJjb20ubGlvbnNub3RzaGVlcC5kZW4ubWVtYmVyc2hpcC5tb250aGx5IiwiYXBwVHJhbnNhY3Rpb25JZCI6IjAiLCJwdXJjaGFzZURhdGUiOjE3Nzk5NzMxODkwNzIsImRldmljZVZlcmlmaWNhdGlvbk5vbmNlIjoiYmFmYmQ1NjUtNzQ3Yy00ZmMxLTk1NzUtYmFjNDFmOTNiN2FhIiwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3Nzk5NzMxODkwNzIsInRyYW5zYWN0aW9uUmVhc29uIjoiUFVSQ0hBU0UiLCJzaWduZWREYXRlIjoxNzc5OTczMTkyMTkzLCJkZXZpY2VWZXJpZmljYXRpb24iOiJcL3JHS3praWpYOGd5MWQzaGhTSmhJWm1reHlDU1lyUGxyRTVndzVGQzM4ZnhIQ29FQkZXVUp5OXc0Vng5c2FKUiIsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJ0cmFuc2FjdGlvbklkIjoiMCIsImV4cGlyZXNEYXRlIjoxNzgyNjUxNTg5MDcyLCJzdG9yZWZyb250IjoiVVNBIiwiYnVuZGxlSWQiOiJjb20ubGlvbnNub3RzaGVlcC5kZW4iLCJjdXJyZW5jeSI6IlVTRCIsImluQXBwT3duZXJzaGlwVHlwZSI6IlBVUkNIQVNFRCIsInF1YW50aXR5IjoxfQ.ErTv-GtHrEH_pqOuxZowQiV9KsYRMu7vUOOposFBUSAeQt65qLflO5VY7hBi86TRoNlFY7FkdntX8zhhXW0EZQ"
+  ]
+}
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/receipts
+DEBUG: ℹ️ API request started: POST '/v1/receipts'
+DEBUG: ℹ️ API request completed: POST '/v1/receipts' (200)
+DEBUG: ℹ️ PostReceiptDataOperation: Finished
+INFO: 💰 Finishing transaction '0' for product 'com.lionsnotsheep.den.membership.monthly'
+DEBUG: ℹ️ Serial request done: POST /v1/receipts, 0 requests left in the queue
+DEBUG: ℹ️ Sending updated CustomerInfo to delegate.
+DEBUG: ℹ️ Detected active subscriptions changed. Clearing trial or intro eligibility cache.
+DEBUG: ℹ️ PurchasedProductsFetcher: invalidating cache
+DEBUG: ℹ️ Background task started: com.revenuecat.flushFeatureEvents
+INFO: 😻💰 Purchased product - 'com.lionsnotsheep.den.membership.monthly'
+⚡️  TO JS {"customerInfo":{"allPurchasedProductIdentifiers":["com.lionsnotsheep.den.membership.monthly"],"allPurchaseDates":{"com.lionsnotsheep.den.membership.monthly":"2026-05-28T12:59:49Z"},"originalApplicationVersion":"30","requestDateMillis":1779973192990,"activ
+⚡️  [log] - [IAP] step 6: purchase sheet closed, checking entitlements
+⚡️  To Native ->  Purchases logIn 63672336
+⚡️  [log] - [IAP] step 7: account created, userId = 68
+⚡️  [log] - [IAP] step 8: RC logIn 68
+DEBUG: ℹ️ setting reserved attribute: $attConsentStatus
+DEBUG: ℹ️ LogInOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request POST /v1/subscribers/identify
+DEBUG: ℹ️ API request started: POST '/v1/subscribers/identify'
+DEBUG: ℹ️ API request completed: POST '/v1/subscribers/identify' (201)
+DEBUG: 👤 Log in successful
+DEBUG: ℹ️ Sending updated CustomerInfo to delegate.
+DEBUG: ℹ️ Detected active subscriptions changed. Clearing trial or intro eligibility cache.
+DEBUG: ℹ️ PurchasedProductsFetcher: invalidating cache
+DEBUG: ℹ️ LogInOperation: Finished
+DEBUG: ℹ️ Serial request done: POST /v1/subscribers/identify, 0 requests left in the queue
+⚡️  TO JS {"customerInfo":{"latestExpirationDate":null,"allExpirationDates":{},"originalPurchaseDate":null,"managementURL":null,"originalApplicationVersion":null,"entitlements":{"active":{},"all":{},"verification":"VERIFIED"},"firstSeen":"2026-05-28T12:59:53Z","allP
+DEBUG: ℹ️ Offerings cache is stale, updating from network in foreground
+DEBUG: ℹ️ GetOfferingsOperation: Started
+DEBUG: ℹ️ There are no requests currently running, starting request GET /v1/subscribers/68/offerings
+DEBUG: ℹ️ API request started: GET '/v1/subscribers/68/offerings'
+DEBUG: ℹ️ API request completed: GET '/v1/subscribers/68/offerings' (200)
+DEBUG: ℹ️ Skipping products request for these products because they were already cached: ["com.lionsnotsheep.den.membership.monthly"]
+DEBUG: 😻 Offerings updated from network.
+DEBUG: ℹ️ GetOfferingsOperation: Finished
+DEBUG: ℹ️ Serial request done: GET /v1/subscribers/68/offerings, 0 requests left in the queue
+CoreSimulator 1051.17.8 - Device: iPad (A16) (354FA4C9-6251-4101-A4CA-E3D5C780A162) - Runtime: iOS 18.6 (22G86) - DeviceType: iPad (A16)
+Message from debugger: Terminated due to signal 9

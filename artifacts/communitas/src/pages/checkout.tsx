@@ -832,7 +832,15 @@ function NativeCheckoutForm({
       }
 
       // ── Step F: sync with our backend and set auth state ──────────────────
+      // Write the new user's token to localStorage NOW so billingApi.request()
+      // can attach it as the Authorization header. We cannot call login(token)
+      // here because that triggers a React re-render → RcSetup → initRevenueCat
+      // re-entrancy before verify completes. Writing localStorage directly is
+      // synchronous and has no side-effects on React state.
+      if (userToken) localStorage.setItem("lns_auth_token", userToken);
+      console.log("[IAP] step 9: calling verifyRevenueCatIap, hasToken=", !!userToken);
       await billingApi.verifyRevenueCatIap();
+      console.log("[IAP] step 10: verify complete");
       if (userToken) login(userToken);
 
       setLocation("/onboarding");
