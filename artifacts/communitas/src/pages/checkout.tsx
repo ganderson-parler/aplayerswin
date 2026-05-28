@@ -827,6 +827,7 @@ function NativeCheckoutForm({
       // subscription shows up on the correct user in the RC dashboard.
       const rcUserId = newUserId ?? user?.id ?? null;
       if (rcUserId !== null) {
+        setStatusMsg("Linking your account…");
         console.log("[IAP] step 8: RC logIn", rcUserId);
         await initRevenueCat(String(rcUserId));
       }
@@ -838,6 +839,7 @@ function NativeCheckoutForm({
       // re-entrancy before verify completes. Writing localStorage directly is
       // synchronous and has no side-effects on React state.
       if (userToken) localStorage.setItem("lns_auth_token", userToken);
+      setStatusMsg("Verifying your membership…");
       console.log("[IAP] step 9: calling verifyRevenueCatIap, hasToken=", !!userToken);
       await billingApi.verifyRevenueCatIap();
       console.log("[IAP] step 10: verify complete");
@@ -861,6 +863,17 @@ function NativeCheckoutForm({
 
   return (
     <form onSubmit={handleNativePurchase} className="space-y-5">
+      {submitting && (
+        <div className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center gap-6 px-8">
+          <Loader2 className="w-14 h-14 animate-spin text-primary" />
+          <div className="text-center space-y-2">
+            <p className="text-lg font-semibold text-foreground">
+              {statusMsg || "Processing…"}
+            </p>
+            <p className="text-sm text-muted-foreground">Please don't close the app</p>
+          </div>
+        </div>
+      )}
       {!isLoggedIn && (
         <div className="space-y-4">
           <h3 className="text-base font-semibold text-foreground flex items-center gap-2">

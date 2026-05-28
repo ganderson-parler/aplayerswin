@@ -590,31 +590,33 @@ export default function BillingPage() {
       {!recoveryMode && !isComped && (<div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-foreground">Available Plans</h2>
-          <div className="flex gap-1 bg-muted p-1 rounded-lg">
-            <button
-              onClick={() => setInterval("monthly")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                interval === "monthly" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setInterval("annual")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                interval === "annual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-              }`}
-            >
-              Annual
-              <span className="ml-1 text-xs text-primary">Save ~15%</span>
-            </button>
-          </div>
+          {plans.some(p => p.priceAnnual > 0) && (
+            <div className="flex gap-1 bg-muted p-1 rounded-lg">
+              <button
+                onClick={() => setInterval("monthly")}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  interval === "monthly" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setInterval("annual")}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  interval === "annual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                Annual
+                <span className="ml-1 text-xs text-primary">Save ~15%</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {plans.map((plan) => {
             const isCurrentPlan = subscription?.planId === plan.id;
-            const price = interval === "monthly" ? plan.priceMonthly : plan.priceAnnual;
+            const price = (interval === "annual" && plan.priceAnnual > 0) ? plan.priceAnnual : plan.priceMonthly;
 
             return (
               <div
