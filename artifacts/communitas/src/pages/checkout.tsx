@@ -658,12 +658,14 @@ function NativeCheckoutForm({
     let cancelled = false;
     (async () => {
       try {
+        console.log("[RC] useEffect: pre-fetching offerings on mount");
         const { initRevenueCat, getPurchases } = await import("@/lib/revenuecat");
         await initRevenueCat();
         const Purchases = await getPurchases();
         const offerings = await Purchases.getOfferings();
         if (cancelled) return;
         const current = offerings.current ?? null;
+        console.log("[RC] useEffect: getOfferings result — current:", current?.identifier ?? "null", "packages:", current?.availablePackages?.length ?? 0);
         setRcOffering(current);
         if (current?.availablePackages?.length > 0) {
           const pkg =
@@ -800,19 +802,26 @@ function NativeCheckoutForm({
       const { getPurchases, RC_ENTITLEMENT, initRevenueCat } = await import("@/lib/revenuecat");
 
       // Resolve the current offering BEFORE logging in.
-      // getOfferings() called AFTER logIn() causes the native bridge callback
-      // to be silently dropped because the RC SDK's internal post-logIn
-      // offerings refresh is still in-flight. We either use the offering
-      // pre-loaded on mount (fast path) or fetch it now before logIn (fallback).
+      // getOfferings() called AFTER logIn() can return a null current offering
+      // while the RC SDK's internal post-logIn offerings refresh is still
+      // updating the cache. We use the offering pre-loaded on mount (fast path)
+      // or fetch it before logIn with a short settle delay (fallback).
       let currentOffering = rcOffering;
+      console.log("[RC] rcOffering at tap:", currentOffering ? currentOffering.identifier : "null");
       if (!currentOffering) {
+        console.log("[RC] falling back to getOfferings() before logIn");
         await initRevenueCat(); // configure only — no user ID
+        // Brief settle delay so any in-flight background RC operations
+        // (post-configure or post-logIn refresh) can finish updating the cache
+        // before we request offerings. Recommended by RevenueCat support.
+        await new Promise<void>((r) => setTimeout(r, 500));
         const PurchasesForOfferings = await getPurchases();
         const offerings = await PurchasesForOfferings.getOfferings();
+        console.log("[RC] fallback getOfferings result — current:", offerings?.current?.identifier ?? "null", "packages:", offerings?.current?.availablePackages?.length ?? 0);
         currentOffering = offerings.current ?? null;
       }
       if (!currentOffering || currentOffering.availablePackages.length === 0) {
-        throw new Error("No subscription packages are available right now. Please try again later.");
+        throw new Error("No subscription packages are available. Please check your connection and try again.");
       }
 
       // Log in to RC using the ID from the registration response (new users) or
