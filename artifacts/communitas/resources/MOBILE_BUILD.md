@@ -50,7 +50,7 @@ The iOS and Android IAP flows use the RevenueCat Capacitor SDK (`@revenuecat/pur
 
 1. **Verify the RevenueCat project is configured** — ensure the `proj0d4a625a` project in your RevenueCat dashboard has the correct iOS App ID (`app06cee33000`) and the `com.lionsnotsheep.den.membership.monthly` product is attached to the `membership` entitlement.
 
-2. **Set the VITE_ env vars** — the Replit secrets `VITE_REVENUECAT_IOS_API_KEY`, `VITE_REVENUECAT_ANDROID_API_KEY`, and `VITE_REVENUECAT_TEST_API_KEY` are already set. They are baked into the JS bundle at build time by `cap:sync`.
+2. **VITE_ env vars are baked in** — the iOS API key is hardcoded as the default in the `build:mobile` script in `package.json`, so no extra env setup is needed on your Mac. If the keys ever change, update the defaults in that script.
 
 3. **Run `cap:sync` before archiving** — this pulls the `PurchasesCapacitor` CocoaPod and rebuilds the web bundle with the correct API keys.
 

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "exec vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts",
-    "build:mobile": "VITE_API_URL=\"${VITE_API_URL:-https://den.lionsnotsheepden.com}\" VITE_COMMIT_SHA=\"$(git rev-parse HEAD 2>/dev/null || echo dev)\" BASE_PATH=/ PORT=3000 vite build --config vite.config.ts",
+    "build:mobile": "VITE_API_URL=\"${VITE_API_URL:-https://den.lionsnotsheepden.com}\" VITE_REVENUECAT_IOS_API_KEY=\"${VITE_REVENUECAT_IOS_API_KEY:-appl_jmmOOBejOEQDJlMZJvrWhZkbWIH}\" VITE_REVENUECAT_ANDROID_API_KEY=\"${VITE_REVENUECAT_ANDROID_API_KEY:-}\" VITE_REVENUECAT_TEST_API_KEY=\"${VITE_REVENUECAT_TEST_API_KEY:-}\" VITE_COMMIT_SHA=\"$(git rev-parse HEAD 2>/dev/null || echo dev)\" BASE_PATH=/ PORT=3000 vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "cap:sync": "pnpm run build:mobile && npx cap sync",

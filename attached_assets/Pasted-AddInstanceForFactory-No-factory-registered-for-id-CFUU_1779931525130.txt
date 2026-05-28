@@ -1,0 +1,53 @@
+AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002513a0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Configured AVAudioSession at launch: category=AVAudioSessionCategoryPlayback mode=AVAudioSessionModeSpokenAudio
+Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1F849EEC-B289-4B45-8AA4-D10A466D93F9])
+KeyboardPlugin: no resize
+⚡️  Loading app at capacitor://localhost...
+UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+-[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+AX Safe category class 'SLHighlightDisambiguationPillViewAccessibility' was not found!
+⚡️  To Native ->  LNSAudioPlayer addListener 114860355
+⚡️  To Native ->  LNSAudioPlayer addListener 114860356
+⚡️  To Native ->  LNSAudioPlayer addListener 114860357
+⚡️  To Native ->  LNSAudioPlayer addListener 114860358
+⚡️  To Native ->  App addListener 114860359
+⚡️  To Native ->  Keyboard addListener 114860360
+⚡️  To Native ->  Keyboard addListener 114860361
+⚡️  To Native ->  StatusBar setStyle 114860362
+⚡️  TO JS {}
+⚡️  To Native ->  StatusBar setOverlaysWebView 114860363
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 114860364
+Accessory bar visible change 1
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setScroll 114860365
+⚡️  TO JS undefined
+⚡️  [warn] - [RevenueCat] No API key for platform: ios
+⚡️  WebView loaded
+⚡️  To Native ->  SplashScreen hide 114860366
+⚡️  TO JS undefined
+⚡️  To Native ->  App getInfo 114860367
+⚡️  TO JS {"id":"com.lionsnotsheep.den","build":"27","name":"Lions Not Sheep","version":"1.0"}
+⚡️  To Native ->  NativeBiometric isAvailable 114860368
+⚡️  TO JS {"isAvailable":false,"strongBiometryIsAvailable":false,"errorCode":3,"biometryType":1,"authenticationStrength":0,"deviceIsSecure":true}
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+⚡️  TO JS {"keyboardHeight":69}
+Result accumulator timeout: 0.250000, exceeded.
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS {"keyboardHeight":69}
+⚡️  TO JS undefined
+-[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = B3972BED-48BC-421A-9048-652A28D0B1D8
+⚡️  [warn] - [RevenueCat] No API key for platform: ios
