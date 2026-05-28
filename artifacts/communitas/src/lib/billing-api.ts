@@ -22,8 +22,18 @@ async function request(path: string, options: RequestInit = {}) {
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (options.body) headers["Content-Type"] = "application/json";
 
-  const res = await fetch(`${getApiBaseUrl()}api${path}`, { ...options, headers });
-  const json = await res.json();
+  const url = `${getApiBaseUrl()}api${path}`;
+  console.log("[billing-api]", options.method || "GET", url, "token=", !!token);
+  const res = await fetch(url, { ...options, headers });
+  console.log("[billing-api] response", res.status, res.url);
+  const text = await res.text();
+  let json: any;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    console.error("[billing-api] non-JSON response (", res.status, "):", text.slice(0, 300));
+    throw new BillingApiError(`Server error ${res.status} — endpoint may not be deployed`, res.status, false);
+  }
   if (!res.ok) {
     throw new BillingApiError(
       json.error || "Request failed",
