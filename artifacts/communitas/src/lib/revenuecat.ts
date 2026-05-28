@@ -41,27 +41,15 @@ function getRcApiKey(): string | null {
 let configurePromise: Promise<void> | null = null;
 
 /**
- * Serialised logIn queue. Each call appends itself to the tail so that
- * concurrent callers (e.g. RcSetup re-rendering at the same time as
- * handleNativePurchase) never send overlapping logIn requests to the SDK,
- * which was causing getOfferings() to hang indefinitely.
- */
-let loginQueue: Promise<void> = Promise.resolve();
-
-/**
- * Waits for all pending initRevenueCat calls to drain before returning.
- * Call this immediately before getOfferings() / purchasePackage() to ensure
- * no concurrent logIn is still in flight that could invalidate the SDK state.
- */
-export async function waitForPendingInit(): Promise<void> {
-  await loginQueue;
-}
-
-/**
  * Configure the RevenueCat SDK and optionally identify the user.
  * Safe to call multiple times — configure() is only ever invoked once.
- * Concurrent logIn calls are serialised through loginQueue so the RC
- * SDK never receives two identify requests simultaneously.
+ *
+ * setLogLevel is called before configure so the SDK's own initialisation
+ * messages appear in the verbose output (RevenueCat's recommendation).
+ *
+ * No login serialisation queue — login() is deferred until after
+ * purchasePackage() completes, so RcSetup never fires a competing
+ * initRevenueCat during the purchase window.
  *
  * @param userId The authenticated user's numeric ID as a string,
  *               or undefined to configure without identifying.
@@ -78,33 +66,20 @@ export async function initRevenueCat(userId?: string): Promise<void> {
   // Configure exactly once — all concurrent callers await the same promise.
   if (!configurePromise) {
     configurePromise = (async () => {
-      await Purchases.configure({ apiKey });
       if (import.meta.env.DEV) {
         await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
       }
+      await Purchases.configure({ apiKey });
     })();
   }
   await configurePromise;
 
   if (!userId) return;
 
-  // Serialise logIn: wait for any in-flight logIn to finish, then run ours.
-  const prev = loginQueue;
-  let resolveLogin!: () => void;
-  loginQueue = new Promise<void>((r) => { resolveLogin = r; });
-
   try {
-    await prev;
-    await Promise.race([
-      Purchases.logIn({ appUserID: userId }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("logIn timed out")), 8000),
-      ),
-    ]);
+    await Purchases.logIn({ appUserID: userId });
   } catch (err) {
-    console.warn("[RevenueCat] logIn failed or timed out:", err);
-  } finally {
-    resolveLogin();
+    console.warn("[RevenueCat] logIn failed:", err);
   }
 }
 

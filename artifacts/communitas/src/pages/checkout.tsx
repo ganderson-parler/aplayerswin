@@ -640,19 +640,51 @@ function NativeCheckoutForm({
   const [restoring, setRestoring] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState("");
   const [appleStorePrice, setAppleStorePrice] = useState<string | null>(null);
+  const [rcOffering, setRcOffering] = useState<any | null>(null);
   const { toast } = useToast();
 
   // `forceIos` is the screenshot-capture escape hatch (see CheckoutPage).
   const effectiveIsIOS = isIOS || forceIos;
 
-  // StoreKit is intentionally NOT initialized on page mount.
-  // store.initialize() triggers processPendingTransactions which re-delivers
-  // any unfinished cancelled transaction from a previous session. Initializing
-  // early (before the user taps Subscribe) means the stale event is delivered
-  // with no way to distinguish it from a genuine cancellation. Instead, we
-  // initialize lazily inside handleNativePurchase, immediately before registering
-  // event handlers, so orderCalledAt is always set before cancelledHandler is
-  // registered — making the 800ms stale-event guard reliable.
+  // Pre-fetch RC offerings on mount so getOfferings() is never called in the
+  // same async chain as logIn(). The RC SDK fires an internal offerings refresh
+  // immediately after logIn(); calling getOfferings() in that window causes the
+  // native bridge callback to be silently dropped. By fetching here (with an
+  // anonymous session, before the user taps Subscribe) we get offerings cached
+  // and avoid the timing issue entirely. The pre-fetched package object is
+  // valid for purchasePackage() regardless of which user is logged in.
+  useEffect(() => {
+    if (!effectiveIsIOS || !isNativePlatform) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { initRevenueCat, getPurchases } = await import("@/lib/revenuecat");
+        await initRevenueCat();
+        const Purchases = await getPurchases();
+        const offerings = await Purchases.getOfferings();
+        if (cancelled) return;
+        const current = offerings.current ?? null;
+        setRcOffering(current);
+        if (current?.availablePackages?.length > 0) {
+          const pkg =
+            current.availablePackages.find((p: { packageType: string }) => {
+              const t = p.packageType;
+              return interval === "monthly"
+                ? t === "MONTHLY"
+                : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
+            }) ?? current.availablePackages[0];
+          if (pkg?.product?.priceString) {
+            setAppleStorePrice(
+              `${pkg.product.priceString}/${interval === "monthly" ? "mo" : "yr"}`,
+            );
+          }
+        }
+      } catch (err) {
+        if (!cancelled) console.warn("[RC] offerings pre-fetch failed:", err);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [effectiveIsIOS]);
 
   // Apple App Review 1.2 / 5.1.1(v): legal acceptance must be sent with the
   // registration payload, and the server records the CoC acceptance in the
@@ -776,29 +808,31 @@ function NativeCheckoutForm({
         await initRevenueCat(String(rcUserId));
       }
 
-      const Purchases = await getPurchases();
+      // Use the offering pre-loaded on mount — getOfferings() is deliberately
+      // NOT called here. Calling it in the same async chain as logIn() causes
+      // the native bridge callback to be silently dropped because the RC SDK's
+      // internal post-logIn offerings refresh is still in-flight. The package
+      // object fetched anonymously on mount is valid for purchasePackage()
+      // regardless of which user is now logged in.
+      const currentOffering = rcOffering;
+      if (!currentOffering || currentOffering.availablePackages.length === 0) {
+        throw new Error("Subscription options are still loading. Please wait a moment and try again.");
+      }
 
-      setStatusMsg("Loading subscription options…");
+      // Select the package matching the chosen billing interval.
+      // Fall back to the first available package if no exact match.
+      const pkg =
+        currentOffering.availablePackages.find((p: { packageType: string }) => {
+          const t = p.packageType;
+          return interval === "monthly"
+            ? t === "MONTHLY"
+            : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
+        }) ?? currentOffering.availablePackages[0];
+
+      const Purchases = await getPurchases();
 
       let purchaseResult;
       try {
-        // getOfferings() returns PurchasesOfferings directly (no object wrapper).
-        const offerings = await Purchases.getOfferings();
-        const currentOffering = offerings.current;
-        if (!currentOffering || currentOffering.availablePackages.length === 0) {
-          throw new Error("No subscription packages available. Please try again later.");
-        }
-
-        // Select the package matching the chosen billing interval.
-        // Fall back to the first available package if no exact match.
-        const pkg =
-          currentOffering.availablePackages.find((p: { packageType: string }) => {
-            const t = p.packageType;
-            return interval === "monthly"
-              ? t === "MONTHLY"
-              : t === "ANNUAL" || t === "TWO_MONTH" || t === "THREE_MONTH" || t === "SIX_MONTH";
-          }) ?? currentOffering.availablePackages[0];
-
         setStatusMsg(`Opening ${storeName} checkout…`);
         purchaseResult = await Purchases.purchasePackage({ aPackage: pkg });
       } catch (purchaseErr: any) {

@@ -1,0 +1,47 @@
+Okay, this is really helpful. Let me reframe the problem based on what Replit found:
+
+The actual issue isn't "Connecting to Apple" — it's that Purchases.getOfferings() never fires across the Capacitor bridge after logIn(). Your UI is showing "PROCESSING" because it's awaiting a promise that never resolves.
+
+My analysis
+The fact that ⚡️ To Native -> Purchases getOfferings never appears in the bridge logs means the call isn't even leaving the JavaScript layer. This is almost certainly a JS-side async issue, not a RevenueCat SDK bug. The native SDK is working fine — it's successfully fetching offerings in the background after logIn (you can see the 200 response).
+
+Most likely cause
+There's probably an unhandled error or broken promise chain between your logIn and getOfferings calls. Here's how to diagnose:
+
+Add explicit logging around the sequence
+try {
+console.log(">>> About to call logIn");
+const loginResult = await Purchases.logIn({ appUserID: "57" });
+console.log(">>> logIn resolved:", JSON.stringify(loginResult));
+console.log(">>> About to call getOfferings");
+const offerings = await Purchases.getOfferings();
+console.log(">>> getOfferings resolved:", JSON.stringify(offerings));
+} catch (error) {
+console.error(">>> ERROR in purchase flow:", error);
+}
+
+If you never see ">>> About to call getOfferings", something between logIn and getOfferings is throwing silently.
+
+Test getOfferings in isolation
+Try calling getOfferings() independently — not after logIn — to confirm the bridge call works on its own:
+// Call this separately, e.g. on a test button
+const offerings = await Purchases.getOfferings();
+console.log("Offerings:", offerings);
+If this works, the issue is specifically the sequencing with logIn.
+
+If it's a race condition, add a small delay as a workaround
+const loginResult = await Purchases.logIn({ appUserID: "57" });
+// Give the internal offerings refresh a moment to settle
+await new Promise(resolve => setTimeout(resolve, 500));
+
+const offerings = await Purchases.getOfferings();
+
+Actually — you might not need getOfferings here at all
+Since the SDK already fetched offerings successfully after logIn (you saw the 200), the offerings are cached. If your getOfferings() call worked earlier (before the subscribe tap), you can just reuse those cached offerings rather than re-fetching after logIn.
+Bottom line
+This looks like a JavaScript async/await flow issue in your app code rather than a RevenueCat SDK or StoreKit problem. The native layer is working correctly. I'd focus on:
+
+Confirming your code actually reaches the getOfferings line (add the logs above)
+Testing getOfferings in isolation to confirm the bridge works
+Restructuring to fetch offerings earlier (on page load) and just call purchasePackage after logIn
+Would you like me to file a support ticket for our team to investigate whether there's a known Capacitor bridge serialization issue with v13.1.2? Or would you prefer to try the debugging steps above first?
