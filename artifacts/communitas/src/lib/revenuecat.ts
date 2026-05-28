@@ -13,9 +13,20 @@ import { Capacitor } from "@capacitor/core";
 
 export const RC_ENTITLEMENT = "membership";
 
-/** Lazily load the native SDK — never imported at bundle time on web. */
-async function getSDK() {
-  return import("@revenuecat/purchases-capacitor");
+/** Cached promise for the native SDK module — created once, reused on all calls. */
+let sdkPromise: Promise<typeof import("@revenuecat/purchases-capacitor")> | null = null;
+
+/**
+ * Lazily load the native SDK — never imported at bundle time on web.
+ * The Promise is cached after the first call so subsequent imports return
+ * immediately from the same resolved Promise rather than triggering a new
+ * dynamic import in the WKWebView, which can hang on iOS.
+ */
+function getSDK(): Promise<typeof import("@revenuecat/purchases-capacitor")> {
+  if (!sdkPromise) {
+    sdkPromise = import("@revenuecat/purchases-capacitor");
+  }
+  return sdkPromise;
 }
 
 /** Returns the Purchases singleton for callers that need direct SDK access. */
