@@ -22,6 +22,24 @@ VITE_API_URL=https://your-dev-url.replit.dev pnpm --filter @workspace/communitas
 
 ---
 
+## RevenueCat IAP — Environment Variables (baked in at build time)
+
+Like `VITE_API_URL`, the RevenueCat public SDK keys are **build-time** variables baked into the JS bundle by Vite. They are not runtime-configurable.
+
+| Variable | Platform |
+|---|---|
+| `VITE_REVENUECAT_IOS_API_KEY` | iOS native builds |
+| `VITE_REVENUECAT_ANDROID_API_KEY` | Android native builds |
+| `VITE_REVENUECAT_TEST_API_KEY` | Web/browser fallback only — never used in native builds |
+
+These must be set in Replit Secrets before running `cap:release:ios` or `cap:sync`. The same public key works for both Apple Sandbox (TestFlight) and App Store production — do not use different keys for environments. RevenueCat detects the receipt environment automatically.
+
+The `REVENUECAT_SECRET_API_KEY` and `REVENUECAT_PROJECT_ID` are **server-side only** (used by the API server, never baked into the mobile bundle).
+
+For full IAP implementation details, gotchas, and the 10-step purchase flow, see `docs/08-INTEGRATION_PLAYBOOK.md` → "RevenueCat IAP".
+
+---
+
 ## One-shot build for Xcode / TestFlight
 
 From the repo root, on a Mac with Xcode installed:

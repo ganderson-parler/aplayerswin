@@ -4,6 +4,177 @@ All notable changes to this project are documented here. Entries are ordered new
 
 ---
 
+## 2026-05-29 — Build 33: Post-Purchase Overlay + Annual Toggle Fix
+
+### Summary
+
+Two UX fixes before App Store Review submission.
+
+**1. Post-purchase full-screen processing overlay** — After tapping Subscribe, a `fixed inset-0 z-[100]` overlay now covers the entire screen for the full duration of the purchase flow. Previously the checkout form remained visible during the async steps that follow the Apple payment sheet (account creation, RC logIn, membership verify), which was jarring — users saw their own name/email fields again immediately after completing payment.
+
+The overlay renders when `submitting === true` and shows cycling status messages:
+- `"Connecting to App Store…"` — RC SDK ready check
+- `"Opening App Store checkout…"` — before the native payment sheet
+- (Apple sheet is native UI, appears on top of the overlay)
+- `"Creating your account…"` — POST /api/auth/register (new users only)
+- `"Linking your account…"` — RC logIn aliasing anonymous → identified customer
+- `"Verifying your membership…"` — POST /billing/iap/revenuecat/verify
+
+On cancellation or error, `submitting` flips false, the overlay disappears, and the error shows cleanly in the form.
+
+**2. Annual toggle hidden when no annual plan** — The Monthly/Annual interval toggle on `/app/billing` is now conditionally rendered: only shown when `plans.some(p => p.priceAnnual > 0)`. Without this fix, the toggle always rendered and showed `$0.00/year` as a tappable annual option when no annual plan was configured. The plan price computation also falls back to `priceMonthly` when `priceAnnual === 0`, even if the interval state somehow ends up as `"annual"`.
+
+### Files Changed
+- `artifacts/communitas/src/pages/checkout.tsx` — full-screen overlay when `submitting`, `setStatusMsg` calls added at RC logIn (step 8) and verify (step 9)
+- `artifacts/communitas/src/pages/app/billing.tsx` — conditional annual toggle, price fallback for `priceAnnual === 0`
+
+---
+
+## 2026-05-28 — RevenueCat IAP: Complete End-to-End Purchase Flow (Builds 28–32)
+
+### Summary
+
+Replaced `cordova-plugin-purchase` (direct StoreKit/Google Play receipt validation) with **RevenueCat** as the subscription management layer for iOS native purchases. RC sits between the device stores and the backend: the RC Capacitor SDK handles the native payment sheet and receipt validation; the server verifies the resulting entitlement via RC's REST API rather than calling Apple directly.
+
+This took six TestFlight builds (28–32) and several days to get right due to iOS-specific WKWebView constraints that are not documented by RevenueCat. All root causes and their fixes are documented in detail below and in `docs/08-INTEGRATION_PLAYBOOK.md` under "RevenueCat IAP". **Read that section before touching any IAP code.**
+
+#### Verified End-to-End (Build 32)
+
+Confirmed with a real Apple Sandbox purchase: Simulator (iPad A16, iOS 18.6) + TestFlight hardware. Test account Greg40@gregwanderson.com completed a full purchase → landed on /onboarding → appears in admin portal as `Active`, `source=revenuecat`, `plan=The Lions Den Monthly`, `renewsAt=2026-06-28`.
+
+#### SDK Versions
+
+| Package | Version |
+|---|---|
+| `@revenuecat/purchases-capacitor` | 13.1.2 |
+| RevenueCat Purchases SDK | 5.73.0 |
+| `@capacitor/core` | 8.x |
+
+---
+
+#### Root Causes Found and Fixed (chronological)
+
+**Builds 28–29 — WKWebView microtask hang (the hardest bug)**
+
+`await import("@revenuecat/purchases-capacitor")` called from within a touch-event handler chain on iOS 18.x (WKWebView) caused the microtask queue to hang indefinitely. The dynamic import Promise never resolved — `getPurchases()` blocked forever, the Apple sheet never opened, the app appeared frozen.
+
+This is a well-known WKWebView constraint: the JS microtask queue can be suspended while a touch event is being processed, and a `Promise` that would normally resolve can be deferred until the entire call stack unwinds. If you `await` anything in a touch handler, including native module imports, you risk this hang.
+
+**Fix**: Cache the `Purchases` class synchronously in module-level `_purchases` during `initRevenueCat()` (called at app startup by the `RcSetup` component). At purchase time, `getPurchasesSync()` returns the cached reference with zero `await`. The touch handler chain never awaits a dynamic import.
+
+---
+
+**Build 30 — Missing auth token before verify (401 on verify endpoint)**
+
+After a new-user purchase, `POST /billing/iap/revenuecat/verify` returned 401. The user account had been created (step D) and the JWT was in `userToken`, but `billingApi.request()` was not sending the Authorization header.
+
+Root cause: calling `login(userToken)` (React auth context setter) **before** `verifyRevenueCatIap()` triggered a React re-render → `RcSetup` component mount → `initRevenueCat()` re-entrant call. This race completed before React context propagated the new token into `billingApi`'s closure — the token was never in localStorage when `verifyRevenueCatIap()` ran.
+
+**Fix**: Write `localStorage.setItem("lns_auth_token", userToken)` directly (synchronous, no React side-effects) before calling verify. `billingApi.request()` reads from `localStorage`. Call `login(userToken)` only **after** verify completes.
+
+---
+
+**Build 30–31 — API server 404 on verify endpoint**
+
+The verify endpoint `POST /billing/iap/revenuecat/verify` returned a 404 HTML page (from the Replit/Nginx proxy). The old `billingApi.request()` called `.json()` directly on the response — parsing HTML as JSON threw a confusing SyntaxError that completely masked the real problem.
+
+Root causes:
+1. The API server artifact had **not been redeployed** after billing.ts changes were committed. The mobile app's `VITE_API_URL` is baked in at build time pointing to the production URL — it always hits the deployed server, not the local dev workflow. Any billing.ts change requires a Publish/Deploy of the API server before mobile testing.
+2. `billingApi.request()` was fragile against non-JSON responses.
+
+**Fixes**:
+- `billingApi.request()` now reads the response body as `.text()` first, then `JSON.parse()` in a `try/catch`. On parse failure it logs the raw text (up to 300 chars) and the status code before throwing a useful error.
+- Redeployed the API server after every billing.ts change.
+
+---
+
+**Build 31 — Wrong RC REST API endpoint (silent entitlement failure)**
+
+The server called `GET /v2/projects/{id}/customers/{appUserId}`. This endpoint returns the customer record but does **NOT** embed active entitlements. It returned HTTP 200 with no entitlement data, causing every verify call to fail with "membership entitlement is not active" — silently, with no RC-side error.
+
+**Fix**: Use `GET /v2/projects/{id}/customers/{appUserId}/active_entitlements`. Response shape: `{ items: [{ expires_at: number|null, product_identifier: string, ... }] }`. Active = `expires_at == null || expires_at > Date.now()`.
+
+---
+
+**Build 32 — All fixes combined, full end-to-end verified**
+
+Complete 10-step flow working:
+1. `getPurchasesSync()` → cached Purchases reference, zero await ✓
+2. `getProducts(["com.lionsnotsheep.den.membership.monthly"])` with 12 s timeout ✓
+3. `purchaseStoreProduct()` → Apple sheet → payment confirmed ✓
+4. `entitlements.active["membership"]` truthy in RC SDK response ✓
+5. `POST /api/auth/register` → user created, JWT in localStorage ✓
+6. `initRevenueCat(String(userId))` → RC logIn aliases anonymous → identified ✓
+7. `POST /billing/iap/revenuecat/verify` → RC REST API → subscription synced to DB ✓
+8. `login(token)` → React auth state updated ✓
+9. Navigate to `/onboarding` ✓
+
+---
+
+#### New Module: `artifacts/communitas/src/lib/revenuecat.ts`
+
+| Export | Purpose |
+|---|---|
+| `initRevenueCat(userId?)` | Configures RC SDK once (singleton `configurePromise`); calls `Purchases.logIn()` if userId provided |
+| `getPurchasesSync()` | Returns cached `_purchases` reference — no await, safe in touch handlers |
+| `getPurchases()` | Async version for non-touch contexts |
+| `hasActiveEntitlement()` | Checks `membership` entitlement client-side (fast local gate) |
+| `RC_ENTITLEMENT` | `"membership"` — the entitlement identifier; must match RC Dashboard exactly |
+
+Key architecture decisions:
+- **`_purchases` module-level cache** — populated synchronously during `initRevenueCat()`, retrieved with `getPurchasesSync()`. Avoids the WKWebView microtask hang.
+- **`configurePromise` singleton** — `Purchases.configure()` is called exactly once. All concurrent `initRevenueCat()` callers await the same Promise.
+- **`sdkPromise` singleton** — The dynamic `import()` is cached after the first call. Prevents multiple WKWebView import attempts.
+- **`getRcApiKey()`** — Returns the correct public key per platform. Same key for sandbox and production; RC detects the receipt environment automatically.
+
+#### Server Endpoints
+
+**`POST /billing/iap/revenuecat/verify`** (requires JWT auth)
+- Derives `appUserId = String(userId)` from the authenticated JWT — never from the client body
+- Calls `GET /v2/projects/{projectId}/customers/{appUserId}/active_entitlements`
+- Looks up plan by `appleProductIdMonthly` / `appleProductIdAnnual` on `subscription_plans`
+- Calls `syncSubscription()`, `assignPurchaseRoles()`, `invalidateSubscriptionGateCache()`
+
+**`POST /billing/iap/revenuecat/webhook`** (no auth middleware — Bearer token auth)
+- Authenticated via `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>` header
+- Events: `INITIAL_PURCHASE`, `RENEWAL`, `UNCANCELLATION` → active; `CANCELLATION(UNSUBSCRIBE)` → pending cancel; `CANCELLATION(other)`, `EXPIRATION` → expired; `BILLING_ISSUE` → billing retry
+- Only mutates rows with `source = 'revenuecat'` — Stripe rows never touched
+
+**`GET /admin/iap/health`** — RC connectivity check, recent webhook events, 30-day totals by platform
+
+#### New Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `VITE_REVENUECAT_IOS_API_KEY` | Public SDK key — iOS builds (same for sandbox + production) |
+| `VITE_REVENUECAT_ANDROID_API_KEY` | Public SDK key — Android builds |
+| `VITE_REVENUECAT_TEST_API_KEY` | Public SDK key — web/browser fallback only |
+| `REVENUECAT_SECRET_API_KEY` | Server-side secret key (`sk_...`) — never in client bundle |
+| `REVENUECAT_PROJECT_ID` | RC project ID (RC Dashboard → Project Settings → Project ID) |
+| `REVENUECAT_WEBHOOK_SECRET` | Bearer token for RC webhook authentication |
+
+#### RC Dashboard One-Time Setup
+1. Create project → copy Project ID → `REVENUECAT_PROJECT_ID`
+2. Apps → Add iOS app with bundle ID `com.lionsnotsheep.den`
+3. Products → Add `com.lionsnotsheep.den.membership.monthly` (must match App Store Connect exactly)
+4. Entitlements → Create `membership` → attach the product
+5. Copy secret key (`sk_...`) → `REVENUECAT_SECRET_API_KEY`
+6. Copy iOS public key → `VITE_REVENUECAT_IOS_API_KEY`
+7. Project Settings → Webhooks → Add endpoint: URL = `https://den.lionsnotsheepden.com/api/billing/iap/revenuecat/webhook`, header `Authorization: Bearer <REVENUECAT_WEBHOOK_SECRET>`
+
+#### Database Configuration
+Admin → Plans → edit plan → set `appleProductIdMonthly = 'com.lionsnotsheep.den.membership.monthly'`. The verify endpoint matches the purchased product identifier to an internal plan via this field.
+
+### Files Changed
+- `artifacts/communitas/src/lib/revenuecat.ts` — new RC client module
+- `artifacts/communitas/src/pages/checkout.tsx` — complete 10-step IAP flow, purchase-then-register ordering, auth token sequencing
+- `artifacts/communitas/src/pages/app/billing.tsx` — iOS checkout routing (`forceIosPaywall=1`), comped/admin account state
+- `artifacts/api-server/src/routes/billing.ts` — verify + webhook endpoints, admin health check
+- `artifacts/communitas/src/lib/billing-api.ts` — `verifyRevenueCatIap()`, hardened `request()` (text-first JSON parsing)
+- `docs/08-INTEGRATION_PLAYBOOK.md` — full RC section (replaces obsolete direct Apple/Google IAP docs)
+
+---
+
 ## 2026-05-22 — LNS-Den Fork Setup: Branding, Logo, Object Storage
 
 ### Summary

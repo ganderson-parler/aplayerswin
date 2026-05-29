@@ -23,7 +23,7 @@ Required env: `DATABASE_URL` — Postgres connection string (Replit-managed)
 - Frontend: React + Vite + Tailwind CSS + shadcn/ui (port 3000)
 - API: Express 5 (port 5000)
 - DB: PostgreSQL + Drizzle ORM
-- Mobile: Capacitor 8 (iOS + Android)
+- Mobile: Capacitor 8 (iOS + Android), RevenueCat IAP (`@revenuecat/purchases-capacitor` v13.1.2)
 - Real-time: WebSocket (ws library)
 - Build: esbuild (CJS bundle for server), Vite (frontend)
 
@@ -179,6 +179,12 @@ Edit #4 is critical — three TestFlight builds shipped with it missing before i
 - **Build number** — Apple requires strictly increasing numbers per marketing version. Never re-archive with the same build number. The `cap:bump:ios` script refuses to run if Debug and Release configs disagree.
 - **Never uncomment `Start Backend` / `Start Frontend` workflows in `.replit`** — this conflicts with Replit's artifact port assignments and causes the preview pane to hang. See `docs/00-INITIAL_PROMPT.md` for the correct `.replit` config.
 - **Schema changes from upstream** — after cherry-picking or merging from LNS-Brotherhood, always run `pnpm --filter @workspace/db run push-force` if any `lib/db/src/schema/` files changed.
+- **RevenueCat: never `await` a dynamic import in a touch handler** — `await import("@revenuecat/purchases-capacitor")` inside a touch-event handler chain on iOS 18.x (WKWebView) hangs the microtask queue indefinitely. The purchase sheet never opens. The `Purchases` class must be cached at app startup via `initRevenueCat()` (called by `RcSetup` on mount) and retrieved with `getPurchasesSync()` at purchase time — zero await.
+- **RevenueCat: use `/active_entitlements` endpoint, not `/customers/{id}`** — `GET /v2/projects/{id}/customers/{appUserId}` returns 200 with no entitlement data. Must use `GET /v2/projects/{id}/customers/{appUserId}/active_entitlements`. The wrong endpoint silently fails verification.
+- **RevenueCat: `login(token)` must come AFTER `verifyRevenueCatIap()`** — calling `login()` before verify triggers a React re-render → `RcSetup` → `initRevenueCat()` re-entry before the auth token is attached. Write to `localStorage` directly before verify; call `login()` only after.
+- **RevenueCat: API server must be redeployed after any `billing.ts` change** — the mobile app's `VITE_API_URL` is baked in at build time pointing to the production URL. The dev workflow is never used by the native app. Always Publish → Deploy after server changes before mobile testing.
+- **RevenueCat: `REVENUECAT_PROJECT_ID` is a separate secret** — not embedded in the `sk_...` API key. Find it in RC Dashboard → Project Settings → Project ID. Without it, verify returns 503.
+- **RevenueCat: entitlement must be named exactly `membership`** — this string is hardcoded as `RC_ENTITLEMENT` in both `revenuecat.ts` (client) and `billing.ts` (server). If you rename it in the RC Dashboard you must update both files.
 
 ---
 

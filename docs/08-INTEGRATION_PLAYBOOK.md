@@ -103,95 +103,312 @@ Product cards in the feed can be purchased via Stripe Checkout in `mode: 'paymen
 - Prices are in cents (matching plan's `priceMonthly` / `priceAnnual` fields)
 - Checkout session includes `client_reference_id` = userId for attribution
 
-## Apple In-App Purchase (IAP)
+## RevenueCat IAP (iOS + Android)
 
-**Module**: `server/modules/billing/` (same module, separate service file)
+**Client module**: `artifacts/communitas/src/lib/revenuecat.ts`
+**Client API**: `artifacts/communitas/src/lib/billing-api.ts` → `billingApi.verifyRevenueCatIap()`
+**Checkout flow**: `artifacts/communitas/src/pages/checkout.tsx` → `NativeCheckoutForm`
+**Server routes**: `artifacts/api-server/src/routes/billing.ts` (search `// --- RevenueCat IAP ---`)
+**SDK**: `@revenuecat/purchases-capacitor` v13.1.2 (Purchases SDK 5.73.0), Capacitor 8
 
-### Setup
-- Requires Apple App Store Connect credentials:
-  - `APPLE_SHARED_SECRET` (for verifyReceipt endpoint)
-  - `APPLE_BUNDLE_ID` (app bundle identifier)
-- For App Store Server API v2 (recommended):
-  - `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_PRIVATE_KEY` (for JWT-based auth)
-- Server-to-server notification URL configured in App Store Connect
+RevenueCat replaced the previous `cordova-plugin-purchase` direct Apple/Google IAP. RC sits between the device stores and the backend: the RC Capacitor SDK handles the native payment sheet and receipt validation; the server verifies the resulting entitlement via RC's REST API rather than calling Apple directly.
 
-### Receipt Validation Flow
-1. User purchases subscription in iOS app
-2. iOS app sends receipt data to `POST /billing/iap/verify`
-3. Server validates receipt with Apple:
-   - **Legacy**: `POST https://buy.itunes.apple.com/verifyReceipt` (or sandbox URL)
-   - **V2 (preferred)**: App Store Server API `/inApps/v1/transactions/{transactionId}`
-4. On valid purchase → create/update `user_subscriptions` (source: `'apple'`, `appleOriginalTransactionId`) + sync `user_entitlements`
-5. Return entitlement status to the app
-
-### Server-to-Server Notifications (V2)
-- **URL**: `{APP_URL}/api/billing/iap/webhook`
-- Apple sends signed JWS notifications for subscription lifecycle events:
-  - `SUBSCRIBED` — new subscription
-  - `DID_RENEW` — successful renewal (clears `inBillingRetry`, re-assigns purchase roles)
-  - `DID_FAIL_TO_RENEW` — renewal failed → sets `inBillingRetry = true`, keeps `status = 'active'` during grace
-  - `DID_RECOVER` — recovered after retry → clears `inBillingRetry` + `cancelledAt`, re-assigns purchase roles
-  - `EXPIRED` — subscription expired (entitlements + purchase roles revoked)
-  - `DID_CHANGE_RENEWAL_PREF` — plan upgrade/downgrade
-  - `DID_CHANGE_RENEWAL_STATUS` — auto-renew toggle (subtype-aware: `AUTO_RENEW_DISABLED` vs `AUTO_RENEW_ENABLED`)
-  - `REFUND` — Apple issued a refund
-  - `REVOKE` — family sharing revoked
-- Verify the signed JWS payload using Apple's public certificates AND assert the JWT claims include the expected `bundleId` and `environment` (Production/Sandbox)
-- Environment is read via `getAppleEnvironment()` which accepts either `APPLE_IAP_ENV` or `APPLE_IAP_ENVIRONMENT`
-- Tolerant `expiresDate` parsing (numeric ms or ISO string); falls back to `signedRenewalInfo` when transaction info is missing
-- Returns HTTP **503** on transient processing failures (after releasing the reserved idempotency row) so Apple retries delivery; idempotency dedupe via unique `(platform, event_id)` on `iap_webhook_events`
-- Update `user_subscriptions` and sync `user_entitlements` accordingly
+> ⚠️ **This section describes hard-won implementation details that took 6 builds and multiple days to get right. Read all of it — especially the Critical Gotchas — before touching any IAP code.**
 
 ---
 
-## Google Play In-App Purchase (IAP)
+### Required Environment Variables
 
-**Module**: `server/modules/billing/` (Google verification + RTDN handler)
+| Variable | Where | Purpose |
+|---|---|---|
+| `VITE_REVENUECAT_IOS_API_KEY` | Replit Secrets | Public SDK key — iOS native builds |
+| `VITE_REVENUECAT_ANDROID_API_KEY` | Replit Secrets | Public SDK key — Android native builds |
+| `VITE_REVENUECAT_TEST_API_KEY` | Replit Secrets | Public SDK key — web/browser fallback only |
+| `REVENUECAT_SECRET_API_KEY` | Replit Secrets | Server-side secret key (`sk_...`) — never in the client bundle |
+| `REVENUECAT_PROJECT_ID` | Replit Secrets | RC project ID — find in RC Dashboard → Project Settings → Project ID |
+| `REVENUECAT_WEBHOOK_SECRET` | Replit Secrets | Bearer token for authenticating RC webhook callbacks |
 
-### Setup
-- Requires:
-  - `GOOGLE_SERVICE_ACCOUNT_KEY` — JSON service account for Android Publisher API v3
-  - `GOOGLE_PLAY_PACKAGE_NAME` — app package name (e.g., `com.lionsnotsheep.brotherhood`)
-  - `VITE_ANDROID_PACKAGE_NAME` — exposed to the client for purchase flows
-  - `GOOGLE_RTDN_VERIFICATION_TOKEN` — shared-secret token configured in the Pub/Sub push subscription query string
-  - `GOOGLE_RTDN_OIDC_AUDIENCE` (optional) — when set, the handler also validates the Pub/Sub OIDC bearer token's `aud` claim for defence in depth
-- Configure a Pub/Sub topic in Google Play Console → Monetization setup → Real-Time developer notifications, and a push subscription pointing at:
-  - **URL**: `{APP_URL}/api/billing/iap/google/notifications?token={GOOGLE_RTDN_VERIFICATION_TOKEN}`
+**Public vs secret keys**: `VITE_REVENUECAT_IOS_API_KEY` is the public (SDK) key — safe to bake into the app bundle. `REVENUECAT_SECRET_API_KEY` starts with `sk_` and is server-side only.
 
-### RTDN Notification Types Handled
-- `SUBSCRIPTION_PURCHASED` / `SUBSCRIPTION_RENEWED` — active, clears `inBillingRetry`
-- `SUBSCRIPTION_IN_GRACE_PERIOD` / `SUBSCRIPTION_ON_HOLD` — sets `inBillingRetry = true`, keeps `status = 'active'` during grace
-- `SUBSCRIPTION_RECOVERED` — clears `inBillingRetry` + `cancelledAt`, re-assigns purchase roles
-- `SUBSCRIPTION_CANCELED` — flags `cancelledAt` (access continues until `currentPeriodEnd`)
-- `SUBSCRIPTION_EXPIRED` / `SUBSCRIPTION_REVOKED` — terminal; entitlements and purchase roles revoked
-- `SUBSCRIPTION_PRICE_CHANGE_CONFIRMED`, `SUBSCRIPTION_DEFERRED`, `SUBSCRIPTION_RESTARTED` — sync via Android Publisher API
+**No sandbox/production key split**: The same public SDK key handles both Apple Sandbox (TestFlight/Simulator) and App Store production. RC detects the receipt environment from the receipt itself. Do not create separate keys for environments.
 
-### Reliability
-- Returns HTTP **503** on transient processing failures (after releasing the reserved idempotency row) so Pub/Sub retries delivery
-- All events written to `iap_webhook_events` with unique `(platform='google', event_id)` for idempotent dedupe
+**`REVENUECAT_PROJECT_ID` is separate from the secret key** — it is NOT embedded in `sk_...`. Find it in RC Dashboard → Project Settings → Project ID. Without it, `isRevenueCatConfigured()` returns false and verify returns 503.
 
-### Entitlement Unification
-- Both Stripe and Apple subscriptions write to the same `user_entitlements` table
-- The entitlement record stores: `userId`, `planLevel`, `features`, `expiresAt`, `source` ('stripe' | 'apple')
-- All feature gates check `user_entitlements`, never Stripe or Apple directly
-- If a user has both a Stripe and Apple subscription (edge case), use the higher-tier entitlement
+---
 
-### Product ID Mapping
-- Apple product IDs (e.g., `com.communitas.pro.monthly`) must map to internal plan IDs
-- Maintain a mapping table or config: `{ appleProductId → internalPlanId }`
-- This mapping is used during receipt validation to determine which plan the user purchased
+### RC Dashboard Setup (one-time, per new community app)
 
-### App Store Subscription Management Deep Link (iOS)
-- The forced-recovery banner and the iOS billing page navigate to `itms-apps://apps.apple.com/account/subscriptions` via `window.location.href`. The `itms-apps://` scheme opens the App Store app **directly** with no Safari hop, which keeps the recovery flow inside the native app context.
-- The button that uses this URL only renders on iOS (the billing page branches by platform), so there is no HTTPS fallback in the code path — the `itms-apps://` URL is the single iOS target. Google Play has its own separate `https://play.google.com/store/account/subscriptions?package=...` URL.
-- See `artifacts/communitas/src/pages/app/billing.tsx` `APP_STORE_SUBSCRIPTIONS_URL` constant.
+1. **Projects** → create or select project → copy Project ID → `REVENUECAT_PROJECT_ID`
+2. **API Keys** → copy the Secret key (`sk_...`) → `REVENUECAT_SECRET_API_KEY`
+3. **Apps → Add iOS app** with bundle ID (e.g., `com.lionsnotsheep.den`) → copy the public key → `VITE_REVENUECAT_IOS_API_KEY`
+4. **Products → iOS** → add product identifier matching App Store Connect exactly (e.g., `com.lionsnotsheep.den.membership.monthly`)
+5. **Entitlements** → create entitlement named **exactly** `membership` → attach the product to it. The string `"membership"` is the `RC_ENTITLEMENT` constant in both client and server — changing it requires changing both.
+6. **Project Settings → Webhooks** → Add endpoint:
+   - URL: `https://{your-api-domain}/api/billing/iap/revenuecat/webhook`
+   - Header: `Authorization` = `Bearer <REVENUECAT_WEBHOOK_SECRET>`
 
-### Key Implementation Details
-- Apple IAP does NOT support programmatic discounts — referral discounts only apply to Stripe billing
-- Consider displaying a note in the iOS app: "Subscribe on the web to use referral discounts"
-- Apple takes a 30% commission (15% for small businesses) — price accordingly
-- Subscription management (cancel/upgrade) happens through Apple's subscription management UI, not your app
-- Grace period and billing retry are managed by Apple
+Test the webhook from the RC Dashboard after configuring. If it doesn't fire, confirm the API server is deployed and the secret matches.
+
+---
+
+### Database Plan Configuration
+
+Each `subscription_plans` row has `apple_product_id_monthly` and `apple_product_id_annual` columns. The verify endpoint matches the purchased `productIdentifier` (from RC) to an internal plan using these fields.
+
+Admin → Plans → edit plan → set `appleProductIdMonthly` to the exact product identifier from App Store Connect:
+
+```
+com.lionsnotsheep.den.membership.monthly
+```
+
+If no annual plan exists, leave `appleProductIdAnnual` null. The billing page (`/app/billing`) automatically hides the Monthly/Annual toggle when `plans.every(p => p.priceAnnual === 0)`.
+
+---
+
+### Client-Side Architecture (`revenuecat.ts`)
+
+Three design decisions in this module that each prevented a broken build:
+
+#### 1. Synchronous Purchases reference (`_purchases` + `getPurchasesSync()`)
+
+The `Purchases` class is cached in module-level `_purchases` as soon as `initRevenueCat()` completes. The checkout flow retrieves it via `getPurchasesSync()` — no `await`.
+
+**Why this matters**: On iOS 18.x (WKWebView), calling `await import("@revenuecat/purchases-capacitor")` from inside a touch-event handler chain hangs the WKWebView microtask queue indefinitely — the Promise never resolves. The Apple sheet never opens. This was observed on both Simulator (iPad A16, iOS 18.6) and real TestFlight hardware and took two builds to diagnose.
+
+**Rule**: Never `await` a dynamic `import()` of the RC SDK in any touch-event handler chain. Cache `Purchases` at app startup via the `RcSetup` component (which calls `initRevenueCat()` on mount), then retrieve it synchronously at purchase time.
+
+#### 2. `configurePromise` singleton
+
+`Purchases.configure()` is called exactly once. All concurrent `initRevenueCat()` callers `await` the same `configurePromise`. Prevents configure race conditions when multiple components mount simultaneously.
+
+#### 3. `sdkPromise` import cache
+
+`import("@revenuecat/purchases-capacitor")` is cached after the first call. Subsequent calls return the same resolved Promise. Prevents multiple `import()` calls in WKWebView, each of which could cause its own microtask scheduling issue.
+
+---
+
+### Purchase Flow — 10 Steps (`NativeCheckoutForm` in `checkout.tsx`)
+
+This is the exact sequence. Step ordering is critical — do not reorder D, E, F.
+
+```
+Step A  Validate form inputs (new users only). NO DB writes yet.
+        ↳ Derive username from email. Check legal doc versions exist.
+        ↳ User sees validation errors BEFORE the Apple sheet — good UX.
+        ↳ pendingRegistration object holds validated data for step D.
+
+Step B  getPurchasesSync() → get cached Purchases class, zero await.
+        ↳ Throws if RC was not initialised at startup (app must have
+          called initRevenueCat() via RcSetup before reaching checkout).
+
+Step 3  Purchases.getProducts(["com.lionsnotsheep.den.membership.monthly"])
+        ↳ 12-second timeout. Throws if product not found.
+        ↳ If empty: check RC Dashboard → Products and App Store Connect
+          product status (must be "Ready to Submit" or approved).
+
+Step C  Purchases.purchaseStoreProduct({ product: storeProduct })
+        ↳ Opens native Apple (StoreKit) / Google Play payment sheet.
+        ↳ 120-second timeout.
+        ↳ err.userCancelled === true → show toast "Purchase cancelled",
+          clear error, do NOT show error banner.
+        ↳ After this call returns successfully:
+          purchaseResult.customerInfo.entitlements.active["membership"]
+          MUST be truthy — RC confirms the purchase locally before
+          any server call.
+
+Step D  (new users only) POST /api/auth/register
+        ↳ Create the account NOW that payment is confirmed.
+        ↳ Store JWT in userToken, userId in newUserId.
+        ↳ NEVER register before step C. A cancelled or failed purchase
+          must not create an account in the database.
+
+Step E  initRevenueCat(String(userId))
+        ↳ Calls Purchases.logIn({ appUserID: String(userId) })
+        ↳ This aliases the anonymous RC customer (created at purchase
+          time before the user existed) to the identified user ID.
+        ↳ Critical: without this alias, the server's verify call looks
+          up the anonymous RC ID, finds no matching customer, and fails.
+
+Step F  localStorage.setItem("lns_auth_token", userToken)
+        ↳ MUST come before verifyRevenueCatIap().
+        ↳ MUST NOT call login(token) here. login() triggers a React
+          re-render → RcSetup mounts → initRevenueCat() fires again
+          before verify has a chance to attach the token. The token
+          never makes it into billingApi's Authorization header.
+          Writing localStorage directly is synchronous; no side-effects.
+
+Step 9  billingApi.verifyRevenueCatIap()
+        → POST /billing/iap/revenuecat/verify
+        ↳ Server derives appUserId = String(userId) from the JWT.
+        ↳ Calls RC active_entitlements, syncs subscription to DB.
+
+Step 10 login(userToken)   ← ONLY after verify
+        setLocation("/onboarding")
+```
+
+**Full-screen processing overlay**: `checkout.tsx` renders a `fixed inset-0 z-[100] bg-background` overlay whenever `submitting === true`. The overlay displays the current `statusMsg`. This prevents the checkout form from reappearing between the Apple sheet closing and the navigation to `/onboarding`. On cancellation or error, `submitting` flips false and the overlay disappears.
+
+---
+
+### Server-Side: Verify Endpoint
+
+`POST /billing/iap/revenuecat/verify` (requires JWT auth via `requireAuth` middleware)
+
+The server **never** accepts an `appUserId` from the client body. It always derives it from the authenticated JWT:
+```typescript
+function rcAppUserId(userId: number): string {
+  return String(userId);
+}
+```
+This prevents any user from claiming another user's RC entitlement.
+
+**Flow**:
+1. Calls `GET /v2/projects/{projectId}/customers/{appUserId}/active_entitlements`
+   - ⚠️ Must use this specific endpoint. `GET /v2/projects/{id}/customers/{appUserId}` (without `/active_entitlements`) returns the customer record but **does not embed entitlement data**. It returns HTTP 200 with no entitlements, silently failing verification.
+   - Response shape: `{ items: [{ expires_at: number|null, product_identifier: string, ... }] }`
+   - Active = `expires_at == null || expires_at > Date.now()`
+2. Looks up matching `subscription_plans` row by `appleProductIdMonthly` / `appleProductIdAnnual`
+3. Calls `syncSubscription(userId, planId, { source: "revenuecat", status: "active", billingInterval, currentPeriodEnd })`
+4. Calls `assignPurchaseRoles(userId, planId)` and `invalidateSubscriptionGateCache(userId)`
+5. Returns `{ planId, planName, billingInterval, status: "active" }`
+
+**After any change to `billing.ts`: redeploy the API server** (Publish button in Replit). The mobile app's `VITE_API_URL` is baked in at build time pointing to the production URL — the dev workflow is never used by the native app.
+
+---
+
+### Server-Side: Webhook
+
+`POST /billing/iap/revenuecat/webhook` (no `requireAuth` middleware — authenticated via Bearer token)
+
+Authentication: reads `Authorization` header, strips `Bearer ` prefix, compares against `REVENUECAT_WEBHOOK_SECRET`. Same pattern as the 100ms webhook.
+
+Configure in RC Dashboard → Project Settings → Webhooks → Authorization header value: `Bearer <REVENUECAT_WEBHOOK_SECRET>`.
+
+**Event → action mapping**:
+
+| RC Event | Transition | Effect |
+|---|---|---|
+| `INITIAL_PURCHASE`, `RENEWAL`, `UNCANCELLATION` | `"renewed"` | status=active, clear cancelledAt, assign roles |
+| `CANCELLATION` where `cancel_reason === "UNSUBSCRIBE"` | `"cancelled_pending"` | status=active, stamp cancelledAt (access until period end) |
+| `CANCELLATION` (other reasons), `EXPIRATION` | `"expired"` | status=cancelled, revoke entitlements and roles |
+| `BILLING_ISSUE` | `"billing_retry"` | set `inBillingRetry=true`, keep status=active |
+
+The webhook only mutates rows where `source = 'revenuecat'`. Stripe rows are never touched. `appUserId` values that are not canonical `String(numericUserId)` format (e.g., anonymous RC IDs from before migration) are silently skipped.
+
+---
+
+### Entitlement Model
+
+RC and Stripe both write to the same `user_entitlements` table. `source = 'revenuecat'` for RC purchases. All feature gates check `user_entitlements`, never the store directly.
+
+The entitlement identifier in RC Dashboard **must be exactly** `membership` — this is the `RC_ENTITLEMENT` constant used in both `revenuecat.ts` (client) and `billing.ts` (server).
+
+---
+
+### iOS Checkout Routing (Apple Guideline 3.1.1)
+
+On iOS native (`Capacitor.getPlatform() === "ios"`), the billing page's "Get Started" button routes to `/checkout?forceIosPaywall=1&planId=…&interval=…` instead of calling `POST /billing/checkout` (which returns a Stripe URL). This is enforced in `handleCheckout()` in `artifacts/communitas/src/pages/app/billing.tsx`.
+
+Stripe checkout remains the sole path for web users. Never mix the paths.
+
+### App Store Subscription Management Deep Link
+
+```typescript
+const APP_STORE_SUBSCRIPTIONS_URL = "itms-apps://apps.apple.com/account/subscriptions";
+```
+
+The `itms-apps://` scheme opens the App Store app directly (no Safari hop). Only rendered on iOS. Used in the forced-recovery banner and the billing page manage-subscription flow.
+
+### Comped / Admin Accounts
+
+The billing page detects complimentary access via three sources (checked in priority order):
+1. `user.complimentaryAccess` flag from `/auth/me`
+2. `user.role === 'admin'`
+3. `entitlements.source === 'complimentary'` with non-expired `expiresAt`
+
+When any source is true and no paid subscription exists, the page renders a "Complimentary Access" card and hides the "Available Plans" section entirely. **Required for the Apple reviewer demo account** — the reviewer uses an admin/comped account and must not see a live paywall.
+
+### Admin IAP Health
+
+`GET /admin/iap/health` (admin role required) shows:
+- RC connectivity: pings `GET /v2/projects/{projectId}` with the secret key
+- `configured`: whether both `REVENUECAT_SECRET_API_KEY` and `REVENUECAT_PROJECT_ID` are set
+- Recent `iap_webhook_events` rows (last 20)
+- 30-day totals by platform (total events, error count)
+
+Use this to confirm the webhook is firing and the API server has valid credentials.
+
+---
+
+### Critical Gotchas (Each One Broke a Build)
+
+**1. WKWebView microtask hang — never `await` a dynamic import in a touch handler**
+
+`await import("@revenuecat/purchases-capacitor")` from inside a touch-event handler chain on iOS 18.x hangs the WKWebView microtask queue indefinitely. The Promise never resolves. Observed on Simulator and real hardware. Solution: call `initRevenueCat()` at app startup (via `RcSetup`), cache `Purchases` in `_purchases`, retrieve it with `getPurchasesSync()` at purchase time.
+
+**2. Wrong RC REST API endpoint — use `/active_entitlements`**
+
+`GET /v2/projects/{id}/customers/{appUserId}` returns a 200 with no entitlement data. You must call `GET /v2/projects/{id}/customers/{appUserId}/active_entitlements`. The wrong endpoint silently returns empty items, making every verify call fail with "not active".
+
+**3. Never call `login(token)` before `verifyRevenueCatIap()`**
+
+`login()` is the React auth context setter. Calling it before verify triggers a re-render → `RcSetup` mounts → `initRevenueCat()` fires → this happens before verify attaches the token. Write to `localStorage` directly before verify; call `login()` only after verify returns.
+
+**4. API server must be redeployed after any `billing.ts` change**
+
+The native app's `VITE_API_URL` is baked in at build time pointing to the production URL. The dev workflow (`pnpm --filter @workspace/api-server run dev`) is never used by the native app. After any server change: Publish → Deploy API server, wait for it to come up, then test.
+
+**5. `billingApi.request()` must handle non-JSON responses**
+
+Express error pages (especially 404s from the Replit/Nginx proxy) are HTML, not JSON. Calling `.json()` directly throws a SyntaxError that masks the real error. The `request()` function reads `.text()` first, then `JSON.parse()` in a `try/catch`, logging the raw text and status on parse failure.
+
+**6. Register AFTER purchase — never before**
+
+Form inputs are validated before the Apple sheet so users see errors immediately. But `POST /api/auth/register` must only be called after `purchaseStoreProduct()` confirms payment. A cancelled or failed purchase must not create an unsubscribed account in the database.
+
+**7. `appUserId` must be `String(numericUserId)` — client must call `logIn` after purchase**
+
+The server derives `appUserId = String(userId)` and never accepts it from the client. The client SDK must call `Purchases.logIn({ appUserID: String(userId) })` (step E) after the purchase so the server can find the correct RC customer record. At purchase time the SDK creates an anonymous customer; `logIn()` aliases that anonymous record to the identified user.
+
+**8. `REVENUECAT_PROJECT_ID` is a separate env var**
+
+It is not embedded in the `sk_...` secret key. Find it in RC Dashboard → Project Settings → Project ID. Without it, `isRevenueCatConfigured()` returns false and the verify endpoint returns 503.
+
+**9. Annual toggle shows `$0.00/year` if not guarded**
+
+If no plan has `priceAnnual > 0`, the Monthly/Annual toggle must be hidden. Without this guard it renders a "$0.00/year" option that is tappable but non-functional. Guard: `{plans.some(p => p.priceAnnual > 0) && <toggle />}`.
+
+**10. Sandbox purchases in RC Dashboard look correct**
+
+All TestFlight and Simulator purchases show as "Sandbox" in the RC Dashboard. This is correct — same SDK key, RC routes to the right Apple receipt validation endpoint automatically. No key change is needed for production.
+
+---
+
+### Testing Checklist
+
+Use a fresh Apple Sandbox ID for each end-to-end test. Delete the test user from the admin portal before each run to get a clean new-user flow.
+
+- [ ] Delete previous test user from admin portal
+- [ ] Tap Subscribe → full-screen overlay appears immediately
+- [ ] Apple Sandbox payment sheet opens on top of the overlay
+- [ ] Complete payment in the sheet
+- [ ] Overlay status cycles: "Creating your account…" → "Linking your account…" → "Verifying your membership…"
+- [ ] App navigates to /onboarding
+- [ ] Admin portal: user has `source=revenuecat`, correct plan name, `renewsAt` ≈ one month out
+- [ ] RC Dashboard → Customers: user shows active `membership` entitlement
+- [ ] `/app/billing`: shows "Your Membership" card, no paywall
+- [ ] Cancel test: tap X in Apple sheet → toast "Purchase cancelled", form reappears, no account in DB
+
+### Production Checklist (Before App Store Submission)
+
+- [ ] Product in App Store Connect has status "Ready to Submit" or "Approved" (not "Missing Metadata")
+- [ ] Product price set in App Store Connect (Apple requires pricing before approving the IAP)
+- [ ] RC Dashboard → Products: product ID matches App Store Connect exactly
+- [ ] RC Dashboard → Entitlements: `membership` entitlement linked to the product
+- [ ] RC Dashboard → Webhooks: endpoint URL and Authorization header configured and tested
+- [ ] `REVENUECAT_SECRET_API_KEY` and `REVENUECAT_PROJECT_ID` set in Replit Secrets
+- [ ] API server redeployed after the last `billing.ts` change
+- [ ] `appleProductIdMonthly` set on the correct `subscription_plans` row
 
 ## 100ms HMS (Live Streaming)
 
