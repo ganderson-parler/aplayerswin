@@ -178,6 +178,87 @@ function sleep(ms: number): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// Row parsing — produces validated rows or explicit per-row failures
+// ---------------------------------------------------------------------------
+
+interface ParsedRow {
+  email: string;
+  firstName: string;
+  lastName: string;
+  price: string;
+  priceCents: number;
+  planId: number;
+  planName: string;
+  stripeCus: string;
+  stripeSub: string;
+}
+
+type RowState =
+  | { valid: true; data: ParsedRow }
+  | { valid: false; email: string; price: string; stripeCus: string; stripeSub: string; error: string };
+
+function parseRow(row: string[], rowNum: number): RowState {
+  const email = row[COL_EMAIL]?.trim() ?? "";
+  const rawName = row[COL_NAME]?.trim() ?? "";
+  const stripeCus = row[COL_STRIPE_CUS]?.trim() ?? "";
+  const stripeSub = row[COL_STRIPE_SUB]?.trim() ?? "";
+  const rawPrice = row[COL_PRICE_AMOUNT]?.trim() ?? "";
+
+  if (!email) {
+    return {
+      valid: false,
+      email: `(row ${rowNum} — no email)`,
+      price: rawPrice,
+      stripeCus,
+      stripeSub,
+      error: `Row ${rowNum}: missing email`,
+    };
+  }
+
+  if (!stripeCus || !stripeSub) {
+    return {
+      valid: false,
+      email,
+      price: rawPrice,
+      stripeCus,
+      stripeSub,
+      error: `Row ${rowNum} (${email}): missing Stripe customer or subscription ID`,
+    };
+  }
+
+  const priceCents = parsePrice(rawPrice);
+  const plan = PRICE_TO_PLAN[priceCents];
+
+  if (!plan) {
+    return {
+      valid: false,
+      email,
+      price: rawPrice,
+      stripeCus,
+      stripeSub,
+      error: `Row ${rowNum} (${email}): unrecognized price "${rawPrice}" (${priceCents} cents) — not in PRICE_TO_PLAN map`,
+    };
+  }
+
+  const { firstName, lastName } = resolveName(rawName, email);
+
+  return {
+    valid: true,
+    data: {
+      email,
+      firstName,
+      lastName,
+      price: rawPrice,
+      priceCents,
+      planId: plan.planId,
+      planName: plan.planName,
+      stripeCus,
+      stripeSub,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Email (self-contained — does not import from api-server)
 // ---------------------------------------------------------------------------
 
@@ -208,7 +289,7 @@ function emailLayout(body: string): string {
           <tr>
             <td style="padding:24px 40px;background:#fafafa;border-top:1px solid #e4e4e7;text-align:center;">
               <p style="margin:0;color:#a1a1aa;font-size:12px;">Lions Den &bull; Lions Not Sheep</p>
-              <p style="margin:4px 0 0;color:#a1a1aa;font-size:12px;">Questions? Reply to this email or contact <a href="mailto:support@lionsnotsheepden.com" style="color:#c9a961;">support@lionsnotsheepden.com</a></p>
+              <p style="margin:4px 0 0;color:#a1a1aa;font-size:12px;">Questions? Contact <a href="mailto:support@lionsnotsheepden.com" style="color:#c9a961;">support@lionsnotsheepden.com</a></p>
             </td>
           </tr>
         </table>
@@ -333,86 +414,54 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // Skip header row
-  const dataRows = allRows.slice(1);
+  const dataRows = allRows.slice(1); // skip header
   console.log(`CSV rows (excl. header): ${dataRows.length}`);
 
-  // ── Validate + preview ───────────────────────────────────────────────────
-  let validationErrors = 0;
-  const preview: Array<{
-    email: string;
-    name: string;
-    price: string;
-    planId: number;
-    planName: string;
-    stripeCus: string;
-    stripeSub: string;
-  }> = [];
+  // ── Parse and validate every row — failures are explicit, not silently dropped
+  const rowStates: RowState[] = dataRows.map((row, i) => parseRow(row, i + 2));
 
-  for (let i = 0; i < dataRows.length; i++) {
-    const row = dataRows[i];
-    const email = row[COL_EMAIL]?.trim() ?? "";
-    const rawName = row[COL_NAME]?.trim() ?? "";
-    const stripeCus = row[COL_STRIPE_CUS]?.trim() ?? "";
-    const stripeSub = row[COL_STRIPE_SUB]?.trim() ?? "";
-    const rawPrice = row[COL_PRICE_AMOUNT]?.trim() ?? "";
+  const validCount = rowStates.filter((r) => r.valid).length;
+  const invalidCount = rowStates.length - validCount;
 
-    if (!email) {
-      console.error(`Row ${i + 2}: missing email — skipping`);
-      validationErrors++;
-      continue;
-    }
-
-    if (!stripeCus || !stripeSub) {
-      console.error(`Row ${i + 2} (${email}): missing Stripe IDs — will fail`);
-      validationErrors++;
-    }
-
-    const priceCents = parsePrice(rawPrice);
-    const plan = PRICE_TO_PLAN[priceCents];
-
-    if (!plan) {
-      console.error(`Row ${i + 2} (${email}): unrecognized price "${rawPrice}" ($${priceCents / 100}) — this row will be failed`);
-      validationErrors++;
-      continue;
-    }
-
-    const { firstName } = resolveName(rawName, email);
-    preview.push({
-      email,
-      name: firstName,
-      price: rawPrice,
-      planId: plan.planId,
-      planName: plan.planName,
-      stripeCus,
-      stripeSub,
-    });
-  }
-
-  // ── Print dry-run preview table ──────────────────────────────────────────
-  if (dryRun || preview.length <= 50) {
-    const applyLimit = isFinite(limit) ? Math.min(limit, preview.length) : preview.length;
-    console.log(`\nPreview (${applyLimit} of ${preview.length} rows will be processed):\n`);
-    console.log(
-      "  #".padEnd(5) +
-      "Email".padEnd(38) +
-      "Name".padEnd(20) +
-      "Price".padEnd(8) +
-      "Plan"
-    );
-    console.log("  " + "─".repeat(80));
-    for (let i = 0; i < applyLimit; i++) {
-      const p = preview[i];
-      console.log(
-        `  ${String(i + 1).padEnd(4)}${p.email.padEnd(38)}${p.name.padEnd(20)}${p.price.padEnd(8)}${p.planName} (id=${p.planId})`
-      );
+  if (invalidCount > 0) {
+    console.warn(`\n⚠️  ${invalidCount} row(s) have validation errors:`);
+    for (const s of rowStates) {
+      if (!s.valid) console.warn(`  ✗ ${s.error}`);
     }
     console.log();
   }
 
-  if (validationErrors > 0) {
-    console.warn(`⚠️  ${validationErrors} validation issue(s) found above`);
+  // ── Preview table ─────────────────────────────────────────────────────────
+  const applyLimit = isFinite(limit) ? limit : rowStates.length;
+  const toProcess = rowStates.slice(0, applyLimit);
+  const validToProcess = toProcess.filter((r) => r.valid).length;
+
+  console.log(`Will process: ${toProcess.length} rows (${validToProcess} valid, ${toProcess.length - validToProcess} will fail)\n`);
+
+  console.log(
+    "  #".padEnd(5) +
+    "Email".padEnd(38) +
+    "Name".padEnd(20) +
+    "Price".padEnd(8) +
+    "Plan"
+  );
+  console.log("  " + "─".repeat(82));
+
+  for (let i = 0; i < toProcess.length; i++) {
+    const s = toProcess[i];
+    if (s.valid) {
+      const d = s.data;
+      const displayName = d.lastName ? `${d.firstName} ${d.lastName}` : d.firstName;
+      console.log(
+        `  ${String(i + 1).padEnd(4)}${d.email.padEnd(38)}${displayName.padEnd(20)}${d.price.padEnd(8)}${d.planName} (id=${d.planId})`
+      );
+    } else {
+      console.log(
+        `  ${String(i + 1).padEnd(4)}${s.email.padEnd(38)}${"—".padEnd(20)}${s.price.padEnd(8)}ERROR: ${s.error}`
+      );
+    }
   }
+  console.log();
 
   if (dryRun) {
     console.log("Dry run complete — no writes performed.\n");
@@ -425,10 +474,29 @@ async function main(): Promise<void> {
   let skipped = 0;
   let failed = 0;
 
-  const toProcess = isFinite(limit) ? preview.slice(0, limit) : preview;
-
   for (let i = 0; i < toProcess.length; i++) {
-    const p = toProcess[i];
+    const s = toProcess[i];
+
+    // Validation failures: record immediately without touching the DB
+    if (!s.valid) {
+      console.log(`[${i + 1}/${toProcess.length}] FAILED (validation): ${s.error}`);
+      results.push({
+        email: s.email,
+        planId: null,
+        planName: null,
+        price: s.price,
+        stripeCustomerId: s.stripeCus,
+        stripeSubscriptionId: s.stripeSub,
+        outcome: "failed",
+        userId: null,
+        emailSent: false,
+        error: s.error,
+      });
+      failed++;
+      continue;
+    }
+
+    const p = s.data;
     console.log(`[${i + 1}/${toProcess.length}] ${p.email} (${p.planName} @ ${p.price})`);
 
     const result: RowResult = {
@@ -444,7 +512,7 @@ async function main(): Promise<void> {
     };
 
     try {
-      // 1. Skip if already exists
+      // 1. Skip if already exists (idempotent)
       const existing = await db
         .select({ id: users.id })
         .from(users)
@@ -460,57 +528,61 @@ async function main(): Promise<void> {
         continue;
       }
 
-      // 2. Create user
+      // 2–5. Create user + profile + subscription + token atomically.
+      //      If any insert fails, the transaction rolls back and the row stays
+      //      completely absent — rerun will process it cleanly.
       const tempPassword = crypto.randomBytes(16).toString("hex");
       const passwordHash = await bcrypt.hash(tempPassword, 10);
-      const { firstName, lastName } = resolveName(p.name, p.email);
-
-      const [newUser] = await db
-        .insert(users)
-        .values({
-          email: p.email,
-          passwordHash,
-          firstName,
-          lastName: lastName || null,
-          role: "member",
-          isActive: true,
-          emailVerified: true,
-          complimentaryAccess: true,
-          mustChangePassword: true,
-          signupStatus: "active",
-        })
-        .returning({ id: users.id });
-
-      result.userId = newUser.id;
-      console.log(`  → created user id=${newUser.id} (${firstName} ${lastName})`);
-
-      // 3. Create user profile
-      await db.insert(userProfiles).values({ userId: newUser.id });
-
-      // 4. Create subscription (active — these are live Stripe subscriptions)
-      await db.insert(userSubscriptions).values({
-        userId: newUser.id,
-        planId: p.planId,
-        source: "stripe",
-        status: "active",
-        billingInterval: "month",
-        stripeCustomerId: p.stripeCus,
-        stripeSubscriptionId: p.stripeSub,
-      });
-
-      // 5. Create password reset token (7-day window)
       const { raw: rawToken, hash: tokenHash } = generateToken();
       const expiresAt = new Date(Date.now() + TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-      await db.insert(passwordResetTokens).values({
-        userId: newUser.id,
-        tokenHash,
-        expiresAt,
+      let newUserId: number;
+
+      await db.transaction(async (tx) => {
+        const [newUser] = await tx
+          .insert(users)
+          .values({
+            email: p.email,
+            passwordHash,
+            firstName: p.firstName,
+            lastName: p.lastName || null,
+            role: "member",
+            isActive: true,
+            emailVerified: true,
+            complimentaryAccess: true,
+            mustChangePassword: true,
+            signupStatus: "active",
+          })
+          .returning({ id: users.id });
+
+        newUserId = newUser.id;
+
+        await tx.insert(userProfiles).values({ userId: newUserId });
+
+        await tx.insert(userSubscriptions).values({
+          userId: newUserId,
+          planId: p.planId,
+          source: "stripe",
+          status: "active",
+          billingInterval: "month",
+          stripeCustomerId: p.stripeCus,
+          stripeSubscriptionId: p.stripeSub,
+        });
+
+        await tx.insert(passwordResetTokens).values({
+          userId: newUserId,
+          tokenHash,
+          expiresAt,
+        });
       });
 
-      // 6. Send welcome email
+      result.userId = newUserId!;
+      console.log(`  → created user id=${newUserId!} (${p.firstName}${p.lastName ? ` ${p.lastName}` : ""})`);
+
+      // 6. Send welcome email (outside transaction — partial failure here is
+      //    acceptable; token is in DB and admin can resend via admin panel)
       const resetLink = `${APP_URL}/auth/reset-password?token=${rawToken}`;
-      result.emailSent = await sendWelcomeEmail(p.email, firstName, resetLink);
+      result.emailSent = await sendWelcomeEmail(p.email, p.firstName, resetLink);
       console.log(`  → email ${result.emailSent ? "sent ✓" : "skipped (no SENDGRID_API_KEY)"}`);
 
       result.outcome = "created";
@@ -546,6 +618,7 @@ async function main(): Promise<void> {
   console.log(`  Log     : ${logPath}`);
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
 
+  // Exit 1 if ANY row failed — including validation failures
   process.exit(failed > 0 ? 1 : 0);
 }
 
