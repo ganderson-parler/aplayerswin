@@ -4,6 +4,30 @@ All notable changes to this project are documented here. Entries are ordered new
 
 ---
 
+## 2026-05-29 — Build 34: Full "Lions Den" Branding Sweep (API Server)
+
+### Summary
+
+Replaced every remaining "Lions Not Sheep Brotherhood" reference across the API server with "Lions Den" branding.
+
+### Files Changed
+- `artifacts/api-server/src/services/email.ts` — EMAIL_FROM default, email header (gradient, title, subtitle), footer, and all 6 email function bodies + subjects (invite, verify, password reset, payment failed, 4 moderation action types)
+- `artifacts/api-server/src/index.ts` — Code of Conduct, Terms of Use, and Privacy Policy seed documents
+- `artifacts/api-server/src/services/ai.ts` — AI content assistant and content moderation system prompts
+- `artifacts/api-server/src/services/agent-feed.ts` — digest, welcome, and FAQ agent prompts
+- `artifacts/api-server/src/routes/streaming.ts` — hardcoded fallback app URL and webhook status URL
+- `artifacts/api-server/src/routes/email-admin.ts` — code comment example email address
+
+### Details
+- Email header gradient updated from Brotherhood blue (`#1a1a2e`/`#16213e`) to Den warm dark (`#1a1a1a`/`#2a1f0a`)
+- Header now reads **LIONS DEN** / *LIONS NOT SHEEP* sub-brand (was LIONS NOT SHEEP / BROTHERHOOD)
+- Footer updated to "Lions Den • Lions Not Sheep"
+- All 6 transactional email subjects no longer include "Brotherhood"
+- Legal doc seed bodies (COC/Terms/Privacy) reference "Lions Den" and "Lions Den Council"
+- Hardcoded fallback URL corrected from `members.lionsnotsheepbrotherhood.com` → `den.lionsnotsheepden.com`
+
+---
+
 ## 2026-05-29 — Build 33: Post-Purchase Overlay + Annual Toggle Fix
 
 ### Summary

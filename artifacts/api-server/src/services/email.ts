@@ -8,7 +8,7 @@ import { broadcastToUser } from "../ws";
 import { dispatchEvent } from "./webhook-dispatcher";
 
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-const EMAIL_FROM = process.env.EMAIL_FROM || "Lions Not Sheep Brotherhood <support@lionsnotsheepden.com>";
+const EMAIL_FROM = process.env.EMAIL_FROM || "Lions Den <support@lionsnotsheepden.com>";
 
 export function isEmailConfigured(): boolean {
   return !!SENDGRID_API_KEY;
@@ -277,9 +277,9 @@ function emailLayout(title: string, body: string): string {
       <td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
           <tr>
-            <td style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:32px 40px;text-align:center;">
-              <h1 style="margin:0;color:#c9a961;font-size:24px;font-weight:700;letter-spacing:1px;">LIONS NOT SHEEP</h1>
-              <p style="margin:4px 0 0;color:#94a3b8;font-size:12px;letter-spacing:3px;text-transform:uppercase;">BROTHERHOOD</p>
+            <td style="background:linear-gradient(135deg,#1a1a1a 0%,#2a1f0a 100%);padding:32px 40px;text-align:center;">
+              <h1 style="margin:0;color:#c9a961;font-size:24px;font-weight:700;letter-spacing:2px;">LIONS DEN</h1>
+              <p style="margin:4px 0 0;color:#94a3b8;font-size:11px;letter-spacing:3px;text-transform:uppercase;">LIONS NOT SHEEP</p>
             </td>
           </tr>
           <tr>
@@ -289,7 +289,7 @@ function emailLayout(title: string, body: string): string {
           </tr>
           <tr>
             <td style="padding:24px 40px;background:#fafafa;border-top:1px solid #e4e4e7;text-align:center;">
-              <p style="margin:0;color:#a1a1aa;font-size:12px;">Lions Not Sheep Brotherhood</p>
+              <p style="margin:0;color:#a1a1aa;font-size:12px;">Lions Den &bull; Lions Not Sheep</p>
             </td>
           </tr>
         </table>
@@ -313,7 +313,7 @@ export async function sendInviteEmail(
     `<h2 style="margin:0 0 16px;color:#1a1a2e;font-size:22px;">You've Been Invited!</h2>
      <p style="margin:0 0 12px;color:#3f3f46;font-size:16px;line-height:1.6;">${greeting}</p>
      <p style="margin:0 0 24px;color:#3f3f46;font-size:16px;line-height:1.6;">
-       You've been personally invited to join the <strong>Lions Not Sheep Brotherhood</strong>.
+       You've been personally invited to join the <strong>Lions Den</strong>.
        Click the button below to accept your invitation and create your account.
      </p>
      <div style="text-align:center;margin:32px 0;">
@@ -326,7 +326,7 @@ export async function sendInviteEmail(
      </p>`
   );
 
-  return sendEmail(to, "You're invited to Lions Not Sheep Brotherhood", html);
+  return sendEmail(to, "You're invited to Lions Den", html);
 }
 
 // Send email verification link
@@ -342,7 +342,7 @@ export async function sendVerificationEmail(
     `<h2 style="margin:0 0 16px;color:#1a1a2e;font-size:22px;">Verify Your Email</h2>
      <p style="margin:0 0 12px;color:#3f3f46;font-size:16px;line-height:1.6;">${greeting}</p>
      <p style="margin:0 0 24px;color:#3f3f46;font-size:16px;line-height:1.6;">
-       Welcome to the <strong>Lions Not Sheep Brotherhood</strong>!
+       Welcome to <strong>Lions Den</strong>!
        Please verify your email address by clicking the button below.
      </p>
      <div style="text-align:center;margin:32px 0;">
@@ -355,7 +355,7 @@ export async function sendVerificationEmail(
      </p>`
   );
 
-  return sendEmail(to, "Verify your email — Lions Not Sheep Brotherhood", html);
+  return sendEmail(to, "Verify your email — Lions Den", html);
 }
 
 export async function sendPasswordResetEmail(
@@ -370,7 +370,7 @@ export async function sendPasswordResetEmail(
     `<h2 style="margin:0 0 16px;color:#1a1a2e;font-size:22px;">Reset Your Password</h2>
      <p style="margin:0 0 12px;color:#3f3f46;font-size:16px;line-height:1.6;">${greeting}</p>
      <p style="margin:0 0 24px;color:#3f3f46;font-size:16px;line-height:1.6;">
-       We received a request to reset the password for your <strong>Lions Not Sheep Brotherhood</strong> account.
+       We received a request to reset the password for your <strong>Lions Den</strong> account.
        Click the button below to set a new password.
      </p>
      <div style="text-align:center;margin:32px 0;">
@@ -387,7 +387,7 @@ export async function sendPasswordResetEmail(
      </p>`
   );
 
-  return sendEmail(to, "Reset your password — Lions Not Sheep Brotherhood", html);
+  return sendEmail(to, "Reset your password — Lions Den", html);
 }
 
 // Send payment-failure email when a Stripe recurring charge fails
@@ -413,7 +413,7 @@ export async function sendPaymentFailedEmail(
      ${amountLine}
      ${reasonLine}
      <p style="margin:0 0 24px;color:#3f3f46;font-size:16px;line-height:1.6;">
-       To keep your <strong>Lions Not Sheep Brotherhood</strong> access, please update your payment
+       To keep your <strong>Lions Den</strong> access, please update your payment
        method. Once you do, we'll automatically retry the charge — no extra steps needed.
      </p>
      <div style="text-align:center;margin:32px 0;">
@@ -426,7 +426,7 @@ export async function sendPaymentFailedEmail(
      </p>`
   );
 
-  return sendEmail(to, "Action needed: your Lions Not Sheep payment failed", html);
+  return sendEmail(to, "Action needed: your Lions Den payment failed", html);
 }
 
 // Email admins when a new stream recording has been processed and is ready
@@ -544,24 +544,24 @@ export async function sendModerationActionEmail(
   const greeting = firstName ? `Hi ${firstName},` : "Hi there,";
   const titles: Record<string, { subject: string; heading: string; body: string }> = {
     remove_content: {
-      subject: "Your post was removed — Lions Not Sheep Brotherhood",
+      subject: "Your post was removed — Lions Den",
       heading: "Your content was removed",
       body: "A post you submitted was removed for violating our Community Guidelines.",
     },
     warn_user: {
-      subject: "Community Guidelines warning — Lions Not Sheep Brotherhood",
+      subject: "Community Guidelines warning — Lions Den",
       heading: "You've received a warning",
       body: "Our team reviewed a recent post and issued a warning for violating the Community Guidelines. Repeated violations may result in a suspension or ban.",
     },
     suspend_user: {
-      subject: "Your account has been suspended — Lions Not Sheep Brotherhood",
+      subject: "Your account has been suspended — Lions Den",
       heading: "Account suspended",
       body: "Your account has been temporarily suspended for violating the Community Guidelines. You will not be able to post, comment, or message during the suspension period.",
     },
     ban_user: {
-      subject: "Your account has been banned — Lions Not Sheep Brotherhood",
+      subject: "Your account has been banned — Lions Den",
       heading: "Account banned",
-      body: "Your account has been permanently banned from the Brotherhood for violating the Community Guidelines. If you believe this was in error, reply to this email.",
+      body: "Your account has been permanently banned from Lions Den for violating the Community Guidelines. If you believe this was in error, reply to this email.",
     },
   };
 

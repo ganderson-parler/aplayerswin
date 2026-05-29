@@ -13,7 +13,7 @@ export async function generateContentSuggestion(
   const client = getAnthropicClient();
   if (!client) throw new Error("AI not configured");
 
-  const systemPrompt = `You are a content assistant for the Lions Not Sheep Brotherhood community.
+  const systemPrompt = `You are a content assistant for the Lions Den community.
 Help members create engaging posts. Be motivational, authentic, and direct.
 ${context ? `Context: ${context}` : ""}
 Provide a well-structured post suggestion. Keep it concise but impactful.`;
@@ -45,7 +45,7 @@ export async function moderateContent(content: string): Promise<ModerationResult
   const client = getAnthropicClient();
   if (!client) throw new Error("AI not configured");
 
-  const systemPrompt = `You are a content moderator for the Lions Not Sheep Brotherhood community.
+  const systemPrompt = `You are a content moderator for the Lions Den community.
 Evaluate the following content against community guidelines:
 - No hate speech, harassment, or threats
 - No spam or excessive self-promotion

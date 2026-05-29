@@ -127,13 +127,13 @@ async function ensureLegalDocumentsSeeded(logger: any) {
     const { legalDocumentVersions } = await import("@workspace/db/schema");
     const { eq, and, sql } = await import("drizzle-orm");
 
-    const COC_BODY = `# Lions Not Sheep Brotherhood — Code of Conduct
+    const COC_BODY = `# Lions Den — Code of Conduct
 
   ## Our Pact
-  Every member of the Lions Not Sheep Brotherhood agrees to act with honor, integrity, and brotherhood toward all other members. This Code of Conduct is the standard we hold each other to. It is not a suggestion.
+  Every member of Lions Den agrees to act with honor, integrity, and respect toward all other members. This Code of Conduct is the standard we hold each other to. It is not a suggestion.
 
   ## Zero-Tolerance Policy
-  The following are grounds for immediate, permanent removal from the brotherhood, with no warning:
+  The following are grounds for immediate, permanent removal from Lions Den, with no warning:
   - Posting or sharing sexually explicit, pornographic, or graphic violent content of any kind.
   - Hate speech or harassment based on race, religion, ethnicity, nationality, sexual orientation, gender, or disability.
   - Threats of violence, doxxing, or stalking of any member or their family.
@@ -162,13 +162,13 @@ async function ensureLegalDocumentsSeeded(logger: any) {
   Questions, appeals, or moderation concerns: support@lionsnotsheepden.com — we aim to respond within one business day.
 
   ## Updates
-  This Code may be updated as we grow. When it changes, every member is asked to re-accept the new version before continuing to use the brotherhood. The current version and date are shown at the top of this page.
+  This Code may be updated as we grow. When it changes, every member is asked to re-accept the new version before continuing to use Lions Den. The current version and date are shown at the top of this page.
 
-  — The Lions Not Sheep Brotherhood Council`;
+  — The Lions Den Council`;
 
-    const TERMS_BODY = `# Lions Not Sheep Brotherhood — Terms of Use
+    const TERMS_BODY = `# Lions Den — Terms of Use
 
-By creating an account or using the Lions Not Sheep Brotherhood app, you agree to these Terms of Use. If you do not agree, do not use the service.
+By creating an account or using the Lions Den app, you agree to these Terms of Use. If you do not agree, do not use the service.
 
 These Terms contain a mandatory arbitration clause and a class-action waiver. Read them carefully. Members must be 18 years or older to create an account. We have zero tolerance for objectionable content, harassment, hate speech, threats, sexual content, content that exploits minors, intellectual-property violations, or content that promotes self-harm. Violations result in content removal, account suspension, or permanent ban without refund.
 
@@ -180,11 +180,11 @@ Any dispute is resolved by binding individual arbitration administered by the Am
 
 These Terms are governed by the laws of the State of Utah. Questions: support@lionsnotsheepden.com.`;
 
-    const PRIVACY_BODY = `# Lions Not Sheep Brotherhood — Privacy Policy
+    const PRIVACY_BODY = `# Lions Den — Privacy Policy
 
-Lions Not Sheep, LLC operates the Lions Not Sheep Brotherhood mobile and web app. By creating an account or using the Service, you agree to this Policy.
+Lions Not Sheep, LLC operates the Lions Den mobile and web app. By creating an account or using the Service, you agree to this Policy.
 
-We collect what we need to run the brotherhood: account info, content you create, payment metadata (Stripe handles your card), push notification tokens (when allowed), camera/microphone/photo access (only when you explicitly use a feature), approximate location (only if you opt in to the member map), live streaming data (via 100ms), and device/diagnostic info. We do not use third-party advertising trackers and we do not sell your data.
+We collect what we need to run Lions Den: account info, content you create, payment metadata (Stripe handles your card), push notification tokens (when allowed), camera/microphone/photo access (only when you explicitly use a feature), approximate location (only if you opt in to the member map), live streaming data (via 100ms), and device/diagnostic info. We do not use third-party advertising trackers and we do not sell your data.
 
 We share with Stripe, Apple App Store / Google Play, SendGrid, 100ms, and our hosting/database providers solely to operate the Service, plus law enforcement when required by valid legal process. Your public profile and the content you choose to post are visible to other members; reports are visible to moderators only.
 

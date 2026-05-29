@@ -82,7 +82,7 @@ router.get("/email/admin/templates", requireAuth, requireRole("admin"), requireS
 // SendGrid accounts are often shared across multiple brands. To keep this
 // admin tab scoped to senders that belong to *this* app, set
 // SENDGRID_SENDER_ALLOWLIST in the environment to a comma-separated list
-// of from_email addresses (e.g. "support@lionsnotsheepden.com,noreply@lionsnotsheepbrotherhood.com").
+// of from_email addresses (e.g. "support@lionsnotsheepden.com,noreply@lionsnotsheepden.com").
 // If unset, all senders on the SendGrid account are returned.
 router.get("/email/admin/senders", requireAuth, requireRole("admin"), requireSendGrid, async (req, res) => {
   try {

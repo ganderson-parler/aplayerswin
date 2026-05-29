@@ -54,7 +54,7 @@ export async function processAgent(agentId: string): Promise<AgentProcessResult[
 
       switch (capability) {
         case "content_summary":
-          userPrompt = "Generate a brief community digest summarizing recent activity and trends. Keep it motivational and engaging for the Lions Not Sheep Brotherhood.";
+          userPrompt = "Generate a brief community digest summarizing recent activity and trends. Keep it motivational and engaging for Lions Den.";
           action = "create_card";
           if (cardsMade >= agent.maxCardsPerDay) {
             results.push({ agentId, action, success: false, error: "Daily card limit reached" });
@@ -66,7 +66,7 @@ export async function processAgent(agentId: string): Promise<AgentProcessResult[
           action = "moderate";
           break;
         case "welcome":
-          userPrompt = "Write a warm welcome message for new members joining the Lions Not Sheep Brotherhood. Be authentic, motivational, and encourage them to introduce themselves.";
+          userPrompt = "Write a warm welcome message for new members joining Lions Den. Be authentic, motivational, and encourage them to introduce themselves.";
           action = "create_card";
           if (cardsMade >= agent.maxCardsPerDay) {
             results.push({ agentId, action, success: false, error: "Daily card limit reached" });
@@ -74,7 +74,7 @@ export async function processAgent(agentId: string): Promise<AgentProcessResult[
           }
           break;
         case "faq":
-          userPrompt = "Based on common community questions, generate a helpful FAQ response about the Brotherhood's values, resources, and how to get the most out of membership.";
+          userPrompt = "Based on common community questions, generate a helpful FAQ response about Lions Den's values, resources, and how to get the most out of membership.";
           action = "create_card";
           if (cardsMade >= agent.maxCardsPerDay) {
             results.push({ agentId, action, success: false, error: "Daily card limit reached" });

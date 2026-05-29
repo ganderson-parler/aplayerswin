@@ -1487,7 +1487,7 @@ async function notifyAdminRecordingReady(sessionId: number): Promise<void> {
   }
 
   const appBase =
-    process.env.APP_PUBLIC_URL || "https://members.lionsnotsheepbrotherhood.com";
+    process.env.APP_PUBLIC_URL || "https://den.lionsnotsheepden.com";
   const watchUrl = `${appBase.replace(/\/+$/, "")}/app/past-streams`;
 
   await sendRecordingReadyEmail(recipient, {
@@ -1786,7 +1786,7 @@ router.post("/streaming/recordings/:id/post-to-feed", requireAuth, requireRole("
 router.get("/streaming/webhook/status", requireAuth, requireRole("admin"), (_req, res) => {
   return ok(res, {
     events: recentWebhookEvents,
-    webhookUrl: "https://members.lionsnotsheepbrotherhood.com/api/streaming/webhook",
+    webhookUrl: "https://den.lionsnotsheepden.com/api/streaming/webhook",
     note: "Events reset on server restart. If this list is empty after a stream, the 100ms webhook URL is likely misconfigured.",
   });
 });
