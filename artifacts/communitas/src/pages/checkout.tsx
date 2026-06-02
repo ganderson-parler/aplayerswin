@@ -11,7 +11,7 @@ import {
   ShieldCheck, RotateCcw,
   Crown, Users, Zap, ChevronLeft,
 } from "lucide-react";
-import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
+import { AppLogo } from "@/components/AppLogo";
 
 import { getApiBaseUrl, isNativePlatform, isIOS } from "@/lib/capacitor";
 import { legalApi } from "@/lib/safety-api";
@@ -118,14 +118,12 @@ function FoundingMemberBanner() {
   );
 }
 
-function HeroSection({ logoSrc, appName }: { logoSrc: string; appName: string }) {
+function HeroSection() {
   return (
     <div className="text-center mb-10 space-y-6">
-      <img
-        src={logoSrc}
-        alt={appName}
+      <AppLogo
+        variant="dark"
         className="h-14 md:h-16 mx-auto"
-
       />
 
       <div className="space-y-3">
@@ -1235,8 +1233,6 @@ export default function CheckoutPage() {
     }
     setLocation("/auth");
   };
-  const { brand } = usePlatformSettings();
-  const brandSettings = { logoSrc: resolveLogoSrc(brand.logoUrl), appName: brand.appName };
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
@@ -1352,7 +1348,7 @@ export default function CheckoutPage() {
       <div className="h-full overflow-y-auto bg-black">
         <NativeBackToSignInHeader onBack={handleBackToSignIn} />
         <div className="max-w-4xl mx-auto px-4 py-10 md:py-14 pb-16">
-          <HeroSection logoSrc={brandSettings.logoSrc} appName={brandSettings.appName} />
+          <HeroSection />
 
           {!isNativePlatform && !authLoading && !user && (
             <div className="text-center -mt-4 mb-8 text-sm text-muted-foreground">
@@ -1435,11 +1431,9 @@ export default function CheckoutPage() {
       <NativeBackToSignInHeader onBack={handleBackToSignIn} />
       <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-16">
         <div className="text-center mb-8">
-          <img
-            src={brandSettings.logoSrc}
-            alt={brandSettings.appName}
+          <AppLogo
+            variant="dark"
             className="h-10 md:h-12 mx-auto mb-3"
-    
           />
           <h1 className="text-2xl md:text-3xl font-bold text-foreground font-serif">
             Complete Your Membership

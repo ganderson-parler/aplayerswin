@@ -6,6 +6,15 @@ import brandConfig from "@/brand.config";
 interface AppLogoProps {
   className?: string;
   alt?: string;
+  /**
+   * Override theme detection for contexts with a fixed background color.
+   * - "auto" (default): picks the asset that matches the active theme.
+   * - "dark":  always uses the dark-background variant (white wordmark).
+   *            Use on pages/panels with a hardcoded dark/black background.
+   * - "light": always uses the light-background variant (dark wordmark).
+   *            Use on pages/panels with a hardcoded light/white background.
+   */
+  variant?: "auto" | "dark" | "light";
 }
 
 /**
@@ -14,7 +23,7 @@ interface AppLogoProps {
  * a custom logo URL via the platform settings it is used as-is (single
  * image, no theme switch) to respect admin intent.
  */
-export function AppLogo({ className, alt }: AppLogoProps) {
+export function AppLogo({ className, alt, variant = "auto" }: AppLogoProps) {
   const { resolvedTheme } = useTheme();
   const { brand } = usePlatformSettings();
 
@@ -30,7 +39,12 @@ export function AppLogo({ className, alt }: AppLogoProps) {
     );
   }
 
-  const asset = resolvedTheme === "dark" ? brandConfig.logoDark : brandConfig.logoLight;
+  const effectiveTheme =
+    variant === "dark" ? "dark" :
+    variant === "light" ? "light" :
+    resolvedTheme;
+
+  const asset = effectiveTheme === "dark" ? brandConfig.logoDark : brandConfig.logoLight;
   const src = `${getApiBaseUrl()}${asset}`;
 
   return <img src={src} alt={appName} className={className} />;

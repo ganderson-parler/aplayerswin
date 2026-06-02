@@ -20,7 +20,8 @@ import {
   LocationAutocomplete,
   type LocationSelection,
 } from "@/components/LocationAutocomplete";
-import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
+import { usePlatformSettings } from "@/hooks/use-platform-settings";
+import { AppLogo } from "@/components/AppLogo";
 
 type StepIndex = 0 | 1 | 2;
 
@@ -42,7 +43,6 @@ export default function OnboardingPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { brand } = usePlatformSettings();
-  const logoSrc = resolveLogoSrc(brand.logoUrl);
   const appName = brand.appName;
 
   const updateProfile = useUpdateProfile();
@@ -257,11 +257,7 @@ export default function OnboardingPage() {
     >
       {/* Top bar: brand + Skip all */}
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
-        <img
-          src={logoSrc}
-          alt={appName}
-          className="h-7 sm:h-8"
-        />
+        <AppLogo className="h-7 sm:h-8" />
         <button
           type="button"
           onClick={handleSkipAll}
