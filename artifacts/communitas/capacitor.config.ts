@@ -19,11 +19,11 @@ const config: CapacitorConfig = {
       // Capacitor plugin accepts a single static color; the native platforms
       // switch between light/dark splash images (iOS asset catalog, Android
       // drawable-night) and background colors (Android values-night/colors.xml,
-      // iOS SplashBackground.colorset) automatically. The plugin overlay uses
-      // the light value so it matches the light-mode splash background on first
-      // paint; dark-mode users see the native splash image immediately before
-      // this overlay appears, so the mismatch is imperceptible.
-      backgroundColor: brandConfig.splashBackgroundColorLight,
+      // iOS SplashBackground.colorset) automatically. Use the dark value so
+      // the plugin overlay matches the native launch screen (black) and the
+      // AnimatedIntro (black in dark mode), avoiding a white flash for dark
+      // mode users — the default for virtually all LNS members.
+      backgroundColor: brandConfig.splashBackgroundColorDark,
       showSpinner: false,
       androidSplashResourceName: "splash",
       splashFullScreen: true,

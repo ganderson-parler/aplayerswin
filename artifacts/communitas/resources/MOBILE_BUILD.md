@@ -251,6 +251,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 34    | 2026-06-02 | Fix white flash on launch: Capacitor splash backgroundColor → dark (#111111) to match native launch screen and AnimatedIntro |
 | 1.0       | 33    | 2026-06-02 | Fix light-mode logo on iOS: use root-relative /assets/ path instead of API server URL |
 | 1.0       | 32    | 2026-06-02 | Fix iPad content scrolling: pin outer wrapper and main column to h-full on native so overflow-y-auto scroll container has a bounded height |
 | 1.0       | 31    | 2026-06-02 | Fix iPad scrolling (md:overflow-visible → isNativePlatform guard) and collapse button (isNativePlatform replaces media-query detection) |
