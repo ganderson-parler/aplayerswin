@@ -53,6 +53,7 @@ export const userProfiles = pgTable("user_profiles", {
   twitterUrl: text("twitter_url"),
   linkedinUrl: text("linkedin_url"),
   onboardingCompletedAt: timestamp("onboarding_completed_at"),
+  themePreference: text("theme_preference").default("system").notNull(),
   updatedAt: timestamp("updated_at"),
 });
 

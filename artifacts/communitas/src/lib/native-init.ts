@@ -11,7 +11,13 @@ export async function initializeNativePlugins() {
 
   try {
     const { StatusBar, Style } = await import("@capacitor/status-bar");
-    await StatusBar.setStyle({ style: Style.Light });
+    // Determine initial status bar style from stored theme preference so
+    // it matches before React hydrates. Style.Light = light icons (dark bg);
+    // Style.Dark = dark icons (light bg).
+    const storedTheme = (() => { try { return localStorage.getItem("lns_theme") || "system"; } catch { return "system"; } })();
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = storedTheme === "dark" || (storedTheme === "system" && systemDark);
+    await StatusBar.setStyle({ style: isDark ? Style.Light : Style.Dark });
     // Overlay mode: WebView extends under the status bar so the app's header
     // glass becomes one continuous band with the iOS status icons sitting on
     // top of it (no second tone strip). setBackgroundColor is intentionally

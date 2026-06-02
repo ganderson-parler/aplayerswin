@@ -1,0 +1,1 @@
+- [Theme engine architecture](theme-engine.md) — ThemeProvider outside AuthProvider; ThemeSync inside; localStorage key `lns_theme`; StatusBar.Style.Light=light icons (dark bg), Style.Dark=dark icons (light bg)

@@ -9,9 +9,10 @@ import { PlatformSettingsProvider } from "@/hooks/use-platform-settings";
 import { BrandStyleInjector } from "@/components/BrandStyleInjector";
 import { MobileAppBanner } from "@/components/MobileAppBanner";
 import { hideSplashScreen } from "@/lib/native-init";
-import { isNativePlatform } from "@/lib/capacitor";
+import { isNativePlatform, getApiBaseUrl } from "@/lib/capacitor";
 import { shouldPlayIntro, markIntroPlayed } from "@/components/intro/intro-state";
 import { useIOSEdgeSwipeBack } from "@/hooks/use-ios-edge-swipe-back";
+import { ThemeProvider, useTheme, type ThemeMode } from "@/contexts/ThemeContext";
 
 const AnimatedIntro = lazy(() => import("@/components/intro/AnimatedIntro"));
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
@@ -159,6 +160,32 @@ function routeLabelFromLocation() {
   // Strip dynamic segments (e.g. /app/members/42 -> /app/members)
   const trimmed = path.replace(/\/[^/]+$/, "");
   return ROUTE_LABELS[trimmed] ?? "this page";
+}
+
+function ThemeSync() {
+  const { user } = useAuth();
+  const { setTheme } = useTheme();
+  const syncedRef = useRef(false);
+
+  useEffect(() => {
+    if (!user || syncedRef.current) return;
+    syncedRef.current = true;
+    const token = localStorage.getItem("lns_auth_token");
+    if (!token) return;
+    fetch(`${getApiBaseUrl()}api/users/me/appearance`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        const pref = json?.data?.themePreference as ThemeMode | undefined;
+        if (pref === "light" || pref === "dark" || pref === "system") {
+          setTheme(pref);
+        }
+      })
+      .catch(() => {});
+  }, [user, setTheme]);
+
+  return null;
 }
 
 function NativeSetup() {
@@ -466,25 +493,28 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <AuthProvider>
-            <PlatformSettingsProvider>
-              <BrandStyleInjector />
-              <RcSetup />
-              <SplashController deferred={introVisible} />
-              <MobileAppBanner />
-              <div data-ios-edge-swipe-target className="h-full">
-                <AppRouter />
-              </div>
-              {introVisible && <IntroOverlay onComplete={handleIntroComplete} />}
-            </PlatformSettingsProvider>
-          </AuthProvider>
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <AuthProvider>
+              <ThemeSync />
+              <PlatformSettingsProvider>
+                <BrandStyleInjector />
+                <RcSetup />
+                <SplashController deferred={introVisible} />
+                <MobileAppBanner />
+                <div data-ios-edge-swipe-target className="h-full">
+                  <AppRouter />
+                </div>
+                {introVisible && <IntroOverlay onComplete={handleIntroComplete} />}
+              </PlatformSettingsProvider>
+            </AuthProvider>
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

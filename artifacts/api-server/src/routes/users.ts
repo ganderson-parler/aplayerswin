@@ -536,4 +536,28 @@ router.post("/users/invite", requireAuth, requireRole("admin"), async (req, res)
   }, 201);
 });
 
+router.get("/users/me/appearance", requireAuth, async (req, res) => {
+  const [profile] = await db
+    .select({ themePreference: userProfiles.themePreference })
+    .from(userProfiles)
+    .where(eq(userProfiles.userId, req.user!.userId))
+    .limit(1);
+  return ok(res, { themePreference: profile?.themePreference ?? "system" });
+});
+
+router.patch("/users/me/appearance", requireAuth, async (req, res) => {
+  const schema = z.object({
+    themePreference: z.enum(["system", "light", "dark"]),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return error(res, "Invalid theme preference", 400);
+
+  await db
+    .update(userProfiles)
+    .set({ themePreference: parsed.data.themePreference })
+    .where(eq(userProfiles.userId, req.user!.userId));
+
+  return ok(res, { themePreference: parsed.data.themePreference });
+});
+
 export default router;

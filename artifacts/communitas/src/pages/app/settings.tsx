@@ -1,5 +1,5 @@
 import { getApiBaseUrl, isNativePlatform } from "@/lib/capacitor";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ElementType } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -16,7 +16,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Shield, Key, Smartphone, Bell, Fingerprint, Wrench } from "lucide-react";
+import { Loader2, Shield, Key, Smartphone, Bell, Fingerprint, Wrench, Sun, Moon, Monitor } from "lucide-react";
+import { useTheme, type ThemeMode } from "@/contexts/ThemeContext";
 import { AppDiagnosticsModal } from "@/components/diagnostics/AppDiagnosticsModal";
 import { SafetyAccountSection } from "@/components/safety/SafetyAccountSection";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -64,9 +65,16 @@ const NOTIFICATION_LABELS: Record<string, { label: string; description: string }
   system: { label: "System", description: "Admin announcements and updates" },
 };
 
+const THEME_OPTIONS: { value: ThemeMode; label: string; icon: ElementType }[] = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "system", label: "System", icon: Monitor },
+  { value: "dark", label: "Dark", icon: Moon },
+];
+
 export default function AppSettings() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
   
   const [show2FASetup, setShow2FASetup] = useState(false);
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -287,6 +295,35 @@ export default function AppSettings() {
       </header>
 
       <div className="space-y-6">
+        <section className="bg-card rounded-xl border border-border p-6 md:p-8">
+          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
+            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+              <Sun className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-medium text-foreground">Appearance</h2>
+              <p className="text-sm text-muted-foreground">Choose how the app looks.</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                onClick={() => setTheme(value)}
+                className={[
+                  "flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-xl border-2 transition-colors text-sm font-medium",
+                  theme === value
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground hover:border-foreground/30",
+                ].join(" ")}
+              >
+                <Icon className="w-5 h-5" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+
         <section className="bg-card rounded-xl border border-border p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
