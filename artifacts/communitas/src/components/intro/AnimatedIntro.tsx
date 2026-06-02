@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTheme } from "@/contexts/ThemeContext";
 
 interface AnimatedIntroProps {
   onComplete: () => void;
@@ -15,6 +16,12 @@ export default function AnimatedIntro({
   const reduceMotion = useReducedMotion();
   const [scriptDone, setScriptDone] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const { resolvedTheme } = useTheme();
+
+  const isLight = resolvedTheme === "light";
+  const bg = isLight ? "#ffffff" : "#000000";
+  const textColor = isLight ? "#000000" : "#ffffff";
+  const dividerColor = isLight ? "rgba(0,0,0" : "rgba(255,255,255";
 
   useEffect(() => {
     onMounted?.();
@@ -33,6 +40,46 @@ export default function AnimatedIntro({
     const t = window.setTimeout(() => onComplete(), exitMs + 30);
     return () => window.clearTimeout(t);
   }, [scriptDone, holdForReadiness, reduceMotion, onComplete]);
+
+  const overlayStyle: React.CSSProperties = {
+    position: "fixed",
+    inset: 0,
+    zIndex: 2147483646,
+    backgroundColor: bg,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    pointerEvents: "none",
+  };
+
+  const dividerStyle: React.CSSProperties = {
+    width: "clamp(120px, 30vmin, 260px)",
+    height: 1,
+    background: `linear-gradient(to right, ${dividerColor},0) 0%, ${dividerColor},0.75) 50%, ${dividerColor},0) 100%)`,
+  };
+
+  const supertitleStyle: React.CSSProperties = {
+    color: textColor,
+    fontSize: "clamp(10px, 3vmin, 16px)",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.5em",
+    paddingLeft: "0.5em",
+    fontFamily: "'Barlow Condensed', sans-serif",
+    userSelect: "none",
+  };
+
+  const titleStyle: React.CSSProperties = {
+    color: textColor,
+    fontSize: "clamp(26px, 9vmin, 52px)",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.55em",
+    paddingLeft: "0.55em",
+    fontFamily: "'Barlow Condensed', sans-serif",
+    userSelect: "none",
+  };
 
   // Reduced motion: render final composition; only cross-fade on exit.
   if (reduceMotion) {
@@ -54,7 +101,7 @@ export default function AnimatedIntro({
     );
   }
 
-  // Frame 0: pure black — matches the static native splash exactly.
+  // Frame 0: matches the native splash exactly.
   // Beat 1: divider expands center-out.
   // Beat 2: "LIONS NOT SHEEP" fades up (subdued).
   // Beat 3: "THE DEN" fades up (hero).
@@ -95,51 +142,10 @@ export default function AnimatedIntro({
   );
 }
 
-const overlayStyle: React.CSSProperties = {
-  position: "fixed",
-  inset: 0,
-  zIndex: 2147483646,
-  backgroundColor: "#000000",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  overflow: "hidden",
-  pointerEvents: "none",
-};
-
 const stackStyle: React.CSSProperties = {
   position: "relative",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   gap: "min(1.8vh, 16px)",
-};
-
-const dividerStyle: React.CSSProperties = {
-  width: "clamp(120px, 30vmin, 260px)",
-  height: 1,
-  background:
-    "linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%)",
-};
-
-const supertitleStyle: React.CSSProperties = {
-  color: "#ffffff",
-  fontSize: "clamp(10px, 3vmin, 16px)",
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.5em",
-  paddingLeft: "0.5em",
-  fontFamily: "'Barlow Condensed', sans-serif",
-  userSelect: "none",
-};
-
-const titleStyle: React.CSSProperties = {
-  color: "#ffffff",
-  fontSize: "clamp(26px, 9vmin, 52px)",
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.55em",
-  paddingLeft: "0.55em",
-  fontFamily: "'Barlow Condensed', sans-serif",
-  userSelect: "none",
 };
