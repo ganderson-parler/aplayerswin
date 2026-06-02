@@ -162,6 +162,26 @@ function routeLabelFromLocation() {
   return ROUTE_LABELS[trimmed] ?? "this page";
 }
 
+function RouteThemeEnforcer() {
+  const [location] = useLocation();
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    const isAdmin = location === "/admin" || location.startsWith("/admin/");
+    if (isAdmin) {
+      document.documentElement.classList.add("dark");
+    } else {
+      if (resolvedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+  }, [location, resolvedTheme]);
+
+  return null;
+}
+
 function ThemeSync() {
   const { user } = useAuth();
   const { setTheme } = useTheme();
@@ -498,6 +518,7 @@ function App() {
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <AuthProvider>
+              <RouteThemeEnforcer />
               <ThemeSync />
               <PlatformSettingsProvider>
                 <BrandStyleInjector />

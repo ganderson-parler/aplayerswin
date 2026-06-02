@@ -553,9 +553,12 @@ router.patch("/users/me/appearance", requireAuth, async (req, res) => {
   if (!parsed.success) return error(res, "Invalid theme preference", 400);
 
   await db
-    .update(userProfiles)
-    .set({ themePreference: parsed.data.themePreference })
-    .where(eq(userProfiles.userId, req.user!.userId));
+    .insert(userProfiles)
+    .values({ userId: req.user!.userId, themePreference: parsed.data.themePreference })
+    .onConflictDoUpdate({
+      target: userProfiles.userId,
+      set: { themePreference: parsed.data.themePreference },
+    });
 
   return ok(res, { themePreference: parsed.data.themePreference });
 });

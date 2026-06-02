@@ -12,6 +12,9 @@
     <script>
       (function() {
         try {
+          var p = window.location.pathname;
+          var isAdmin = p === '/admin' || p.indexOf('/admin/') !== -1;
+          if (isAdmin) { document.documentElement.classList.add('dark'); return; }
           var t = localStorage.getItem('lns_theme') || 'system';
           var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (dark) document.documentElement.classList.add('dark');
