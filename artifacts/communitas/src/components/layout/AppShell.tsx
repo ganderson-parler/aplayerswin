@@ -85,6 +85,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // On iPad-sized viewports (768–1024px) the sidebar must always show with
+  // text labels. Touch users have no hover state to decode icon-only nav, and
+  // Apple Guideline 4 explicitly requires every supported device to be usable.
+  const [isIPadViewport, setIsIPadViewport] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(min-width: 768px) and (max-width: 1024px)").matches;
+  });
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1024px)");
+    const update = () => setIsIPadViewport(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // On iPad always show expanded sidebar; on desktop respect user preference.
+  const effectiveCollapsed = isIPadViewport ? false : collapsed;
   const [hasActiveCourses, setHasActiveCourses] = useState(false);
   const { unreadCount: messagesUnreadCount } = useUnreadMessages();
   const { enabledSections, brand } = usePlatformSettings();
@@ -222,21 +239,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SidebarContext.Provider value={{ collapsed }}>
+    <SidebarContext.Provider value={{ collapsed: effectiveCollapsed }}>
       <div className="h-full md:h-auto md:min-h-screen bg-background flex w-full">
         {/* Desktop Sidebar */}
         <aside
           className={`hidden md:flex flex-col border-r border-sidebar-border bg-sidebar shrink-0 sticky top-0 h-screen overflow-x-hidden transition-all duration-200 ${
-            collapsed ? "w-[68px]" : "w-[240px]"
+            effectiveCollapsed ? "w-[68px]" : "w-[240px]"
           }`}
         >
           {/* Brand area */}
-          <div className={`shrink-0 border-b border-sidebar-border ${collapsed ? "px-3 py-4" : "px-5 py-5"}`}>
+          <div className={`shrink-0 border-b border-sidebar-border ${effectiveCollapsed ? "px-3 py-4" : "px-5 py-5"}`}>
             <Link
               href="/app"
               className="flex flex-col min-w-0 hover:opacity-80 transition-opacity"
             >
-              {!collapsed ? (
+              {!effectiveCollapsed ? (
                 <AppLogo className="w-full max-w-[180px] h-auto self-start" />
               ) : (
                 <AppLogo className="h-5 max-w-full self-start" />
@@ -245,32 +262,34 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* Navigation */}
-          <nav aria-label="Main" className={`flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:thin] ${collapsed ? "px-2 py-2" : "px-3 py-1"}`}>
-            {renderNavSection("", primaryNav, collapsed)}
-            {renderNavSection("Explore", exploreNav, collapsed)}
-            {learnNav.length > 0 && renderNavSection("Learn", learnNav, collapsed)}
-            {renderNavSection("More", moreNav, collapsed)}
+          <nav aria-label="Main" className={`flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:thin] ${effectiveCollapsed ? "px-2 py-2" : "px-3 py-1"}`}>
+            {renderNavSection("", primaryNav, effectiveCollapsed)}
+            {renderNavSection("Explore", exploreNav, effectiveCollapsed)}
+            {learnNav.length > 0 && renderNavSection("Learn", learnNav, effectiveCollapsed)}
+            {renderNavSection("More", moreNav, effectiveCollapsed)}
 
             {/* Notifications */}
-            <div className={`mt-4 ${collapsed ? "flex justify-center" : "px-1"}`}>
+            <div className={`mt-4 ${effectiveCollapsed ? "flex justify-center" : "px-1"}`}>
               <NotificationDropdown />
             </div>
           </nav>
 
-          {/* Collapse toggle */}
-          <div className="shrink-0 px-3 py-2 border-t border-sidebar-border/50">
-            <button
-              onClick={() => setCollapsed(!collapsed)}
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className={`flex items-center gap-2 text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors w-full rounded-lg px-2 py-2 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
-                collapsed ? "justify-center" : ""
-              }`}
-            >
-              {collapsed ? <ChevronRight className="w-4 h-4" aria-hidden="true" /> : <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
-              {!collapsed && <span className="text-xs">Collapse</span>}
-            </button>
-          </div>
+          {/* Collapse toggle — hidden on iPad (touch users have no hover for icon tooltips) */}
+          {!isIPadViewport && (
+            <div className="shrink-0 px-3 py-2 border-t border-sidebar-border/50">
+              <button
+                onClick={() => setCollapsed(!collapsed)}
+                aria-expanded={!collapsed}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className={`flex items-center gap-2 text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors w-full rounded-lg px-2 py-2 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
+                  collapsed ? "justify-center" : ""
+                }`}
+              >
+                {collapsed ? <ChevronRight className="w-4 h-4" aria-hidden="true" /> : <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
+                {!collapsed && <span className="text-xs">Collapse</span>}
+              </button>
+            </div>
+          )}
 
           {/* User profile area */}
           <div className="shrink-0 p-3 border-t border-sidebar-border/50">
@@ -279,7 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Button
                   variant="ghost"
                   className={`w-full gap-3 h-auto py-2 hover:bg-sidebar-accent text-sidebar-foreground ${
-                    collapsed ? "justify-center px-2" : "justify-start px-2"
+                    effectiveCollapsed ? "justify-center px-2" : "justify-start px-2"
                   }`}
                 >
                   <Avatar className="w-8 h-8 border border-sidebar-border">
@@ -288,7 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {user.firstName?.[0] || user.email[0].toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  {!collapsed && (
+                  {!effectiveCollapsed && (
                     <div className="flex flex-col items-start text-left flex-1 min-w-0">
                       <span className="text-sm font-medium truncate w-full">
                         {user.firstName ? `${user.firstName} ${user.lastName || ""}` : user.username}
