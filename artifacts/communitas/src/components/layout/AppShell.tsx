@@ -181,15 +181,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         aria-label={isCollapsed ? item.label : undefined}
-        className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
+        className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
           active
-            ? "bg-white/10 text-white font-semibold"
-            : "text-sidebar-foreground/70 hover:bg-white/[0.06] hover:text-sidebar-foreground"
+            ? "bg-foreground/10 text-sidebar-foreground font-semibold"
+            : "text-sidebar-foreground/70 hover:bg-foreground/[0.06] hover:text-sidebar-foreground"
         } ${isCollapsed ? "justify-center" : ""}`}
         title={isCollapsed ? item.label : undefined}
       >
         {active && (
-          <div aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-white/80 rounded-r-full" />
+          <div aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-primary rounded-r-full" />
         )}
         <div className="relative shrink-0">
           <item.icon className="w-5 h-5" aria-hidden="true" />
@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setCollapsed(!collapsed)}
               aria-expanded={!collapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className={`flex items-center gap-2 text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors w-full rounded-lg px-2 py-2 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
+              className={`flex items-center gap-2 text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors w-full rounded-lg px-2 py-2 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${
                 collapsed ? "justify-center" : ""
               }`}
             >
