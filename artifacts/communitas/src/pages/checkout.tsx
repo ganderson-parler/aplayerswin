@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Loader2, Shield, CheckCircle, CreditCard, Eye, EyeOff,
   ShieldCheck, RotateCcw,
-  Crown, Users, Zap, ChevronLeft,
+  Crown, Users, Zap, ChevronLeft, LogOut,
 } from "lucide-react";
 import { AppLogo } from "@/components/AppLogo";
 
@@ -1222,6 +1222,27 @@ function NativeBackToSignInHeader({ onBack }: { onBack: () => void }) {
   );
 }
 
+// Web-only escape hatch: shown when a logged-in user lands on /checkout
+// (e.g. subscription lapsed or Apple reviewer account). Native already has
+// NativeBackToSignInHeader; this covers the web browser case where there is
+// no in-app back button.
+function WebSignOutHeader({ isLoggedIn, onSignOut }: { isLoggedIn: boolean; onSignOut: () => void }) {
+  if (isNativePlatform || !isLoggedIn) return null;
+  return (
+    <div className="absolute top-4 right-4 z-30">
+      <button
+        type="button"
+        onClick={onSignOut}
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        data-testid="button-checkout-web-signout"
+      >
+        <LogOut className="w-3.5 h-3.5" />
+        Sign out
+      </button>
+    </div>
+  );
+}
+
 export default function CheckoutPage() {
   const searchString = useSearch();
   const { user, isLoading: authLoading, logout } = useAuth();
@@ -1305,8 +1326,9 @@ export default function CheckoutPage() {
 
   if (loading) {
     return (
-      <div className="h-full bg-black flex flex-col">
+      <div className="relative h-full bg-black flex flex-col">
         <NativeBackToSignInHeader onBack={handleBackToSignIn} />
+        <WebSignOutHeader isLoggedIn={!!user} onSignOut={handleBackToSignIn} />
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
@@ -1330,8 +1352,9 @@ export default function CheckoutPage() {
 
   if (loadError && plans.length === 0) {
     return (
-      <div className="h-full bg-black flex flex-col">
+      <div className="relative h-full bg-black flex flex-col">
         <NativeBackToSignInHeader onBack={handleBackToSignIn} />
+        <WebSignOutHeader isLoggedIn={!!user} onSignOut={handleBackToSignIn} />
         <div className="flex-1 flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-xl p-8 max-w-md text-center">
             <CreditCard className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -1345,8 +1368,9 @@ export default function CheckoutPage() {
 
   if (!selectedPlan) {
     return (
-      <div className="h-full overflow-y-auto bg-black">
+      <div className="relative h-full overflow-y-auto bg-black">
         <NativeBackToSignInHeader onBack={handleBackToSignIn} />
+        <WebSignOutHeader isLoggedIn={!!user} onSignOut={handleBackToSignIn} />
         <div className="max-w-4xl mx-auto px-4 py-10 md:py-14 pb-16">
           <HeroSection />
 
@@ -1427,8 +1451,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-black">
+    <div className="relative h-full overflow-y-auto bg-black">
       <NativeBackToSignInHeader onBack={handleBackToSignIn} />
+      <WebSignOutHeader isLoggedIn={!!user} onSignOut={handleBackToSignIn} />
       <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-16">
         <div className="text-center mb-8">
           <AppLogo
