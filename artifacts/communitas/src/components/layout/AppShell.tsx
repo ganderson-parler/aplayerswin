@@ -33,7 +33,8 @@ import { NotificationDropdown } from "@/components/app/NotificationDropdown";
 import { EmailVerificationBanner } from "@/components/app/EmailVerificationBanner";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
 import { lmsApi } from "@/lib/lms-api";
-import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
+import { usePlatformSettings } from "@/hooks/use-platform-settings";
+import { AppLogo } from "@/components/AppLogo";
 
 const FULL_WIDTH_ROUTES = ["/app/map", "/app/messages", "/app/members", "/app/stream"];
 
@@ -89,7 +90,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { enabledSections, brand } = usePlatformSettings();
   const isForcedRecovery = useIsForcedRecovery(location);
 
-  const logoSrc = resolveLogoSrc(brand.logoUrl);
   const appName = brand.appName || "Lions Not Sheep";
 
   useEffect(() => {
@@ -152,12 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-testid="header-recovery-shell"
           >
             <Link href="/app/billing?recover=1" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-              <img
-                src={logoSrc}
-                alt={appName}
-                className="h-7"
-
-              />
+              <AppLogo className="h-7" />
             </Link>
             <Button
               variant="ghost"
@@ -242,17 +237,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="flex flex-col min-w-0 hover:opacity-80 transition-opacity"
             >
               {!collapsed ? (
-                <img
-                  src={logoSrc}
-                  alt={appName}
-                  className="w-full max-w-[180px] h-auto self-start"
-                />
+                <AppLogo className="w-full max-w-[180px] h-auto self-start" />
               ) : (
-                <img
-                  src={logoSrc}
-                  alt={appName}
-                  className="h-5 max-w-full self-start"
-                />
+                <AppLogo className="h-5 max-w-full self-start" />
               )}
             </Link>
           </div>
@@ -369,11 +356,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {getPageTitle(location)}
                 </span>
               ) : (
-                <img
-                  src={logoSrc}
-                  alt={appName}
-                  className="h-7 w-auto max-w-[160px]"
-                />
+                <AppLogo className="h-7 w-auto max-w-[160px]" />
               )}
             </div>
 

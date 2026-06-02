@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
       launchShowDuration: 3000,
       launchAutoHide: false,
       launchFadeOutDuration: 300,
-      backgroundColor: brandConfig.splashBackgroundColor,
+      backgroundColor: brandConfig.splashBackgroundColorDark,
       showSpinner: false,
       androidSplashResourceName: "splash",
       splashFullScreen: true,
@@ -41,12 +41,12 @@ const config: CapacitorConfig = {
 
   android: {
     allowMixedContent: false,
-    backgroundColor: brandConfig.splashBackgroundColor,
+    backgroundColor: brandConfig.splashBackgroundColorDark,
   },
 
   ios: {
     contentInset: "never",
-    backgroundColor: brandConfig.splashBackgroundColor,
+    backgroundColor: brandConfig.splashBackgroundColorDark,
     preferredContentMode: "mobile",
     scheme: brandConfig.urlScheme,
   },

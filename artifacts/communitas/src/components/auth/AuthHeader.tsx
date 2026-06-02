@@ -1,5 +1,6 @@
 import * as React from "react";
-import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
+import { usePlatformSettings } from "@/hooks/use-platform-settings";
+import { AppLogo } from "@/components/AppLogo";
 import { cn } from "@/lib/utils";
 
 interface AuthHeaderProps {
@@ -24,8 +25,6 @@ interface AuthHeaderProps {
  */
 export function AuthHeader({ icon, children, className }: AuthHeaderProps) {
   const { brand } = usePlatformSettings();
-  const logoSrc = resolveLogoSrc(brand.logoUrl);
-  const appName = brand.appName;
 
   return (
     <div
@@ -34,9 +33,8 @@ export function AuthHeader({ icon, children, className }: AuthHeaderProps) {
         className,
       )}
     >
-      <img
-        src={logoSrc}
-        alt={appName}
+      <AppLogo
+        alt={brand.appName}
         className="h-16 lg:h-12 mb-6 max-w-full object-contain"
       />
       {icon && <div className="mb-4">{icon}</div>}

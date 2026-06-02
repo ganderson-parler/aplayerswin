@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { isNativePlatform } from "@/lib/capacitor";
-import { usePlatformSettings, resolveLogoSrc } from "@/hooks/use-platform-settings";
+import { usePlatformSettings } from "@/hooks/use-platform-settings";
+import { AppLogo } from "@/components/AppLogo";
 
 const DISMISS_KEY = "lns_app_banner_dismissed_at";
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -60,8 +61,6 @@ export function MobileAppBanner() {
 
   const storeUrl = platform === "ios" ? APP_STORE_URL : PLAY_STORE_URL;
   const storeLabel = platform === "ios" ? "App Store" : "Play Store";
-  const logoSrc = resolveLogoSrc(brand.logoUrl);
-
   const handleDismiss = () => {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
@@ -89,11 +88,7 @@ export function MobileAppBanner() {
         <X className="h-4 w-4" />
       </button>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-background border border-border">
-        <img
-          src={logoSrc}
-          alt={brand.appName}
-          className="h-7 w-7 object-contain"
-        />
+        <AppLogo className="h-7 w-7 object-contain" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground leading-tight truncate">

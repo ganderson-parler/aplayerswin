@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import { AppLogo } from "@/components/AppLogo";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -116,7 +117,7 @@ export default function RegisterPage() {
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-[560px] xl:w-[640px]">
         <div className="mx-auto w-full max-w-md" onFocusCapture={handleInputFocus}>
           <div className="mb-10 lg:hidden flex justify-center">
-            <img src="/assets/lns-crest.png" alt="Lions Not Sheep crest" className="w-12 h-12 object-contain" />
+            <AppLogo className="h-12 w-auto max-w-[160px] object-contain" />
           </div>
 
           <div className="mb-8 text-center lg:text-left">

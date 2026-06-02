@@ -7,7 +7,11 @@ export interface BrandConfig {
   gradientEnd: string;
   fontFamily: string;
   defaultLogoAsset: string;
+  logoDark: string;
+  logoLight: string;
   splashBackgroundColor: string;
+  splashBackgroundColorDark: string;
+  splashBackgroundColorLight: string;
 }
 
 const brandConfig: BrandConfig = {
@@ -19,7 +23,11 @@ const brandConfig: BrandConfig = {
   gradientEnd: "hsl(220 14% 11% / 0.30)",
   fontFamily: "'Barlow', sans-serif",
   defaultLogoAsset: "assets/lns-logo-text.png",
-  splashBackgroundColor: "#000000",
+  logoDark: "assets/lns-logo-text.png",
+  logoLight: "assets/lns-logo-text-light.png",
+  splashBackgroundColor: "#111111",
+  splashBackgroundColorDark: "#111111",
+  splashBackgroundColorLight: "#eeeeee",
 };
 
 export default brandConfig;
