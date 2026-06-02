@@ -251,6 +251,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 32    | 2026-06-02 | Fix iPad content scrolling: pin outer wrapper and main column to h-full on native so overflow-y-auto scroll container has a bounded height |
 | 1.0       | 31    | 2026-06-02 | Fix iPad scrolling (md:overflow-visible → isNativePlatform guard) and collapse button (isNativePlatform replaces media-query detection) |
 | 1.0       | 30    | 2026-06-02 | iPad layout fix: sidebar always expanded (768–1024px), collapse toggle hidden on iPad — addresses Guideline 4 rejection |
 | 1.0       | 22    | 2026-05-25 | TODO: describe this build                                             |

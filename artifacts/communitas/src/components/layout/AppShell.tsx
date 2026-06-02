@@ -232,7 +232,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarContext.Provider value={{ collapsed: effectiveCollapsed }}>
-      <div className="h-full md:h-auto md:min-h-screen bg-background flex w-full">
+      <div className={`bg-background flex w-full ${isNativePlatform ? "h-full" : "h-full md:h-auto md:min-h-screen"}`}>
         {/* Desktop Sidebar */}
         <aside
           className={`hidden md:flex flex-col border-r border-sidebar-border bg-sidebar shrink-0 sticky top-0 h-screen overflow-x-hidden transition-all duration-200 ${
@@ -352,7 +352,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main Content — fixed-viewport flex column on mobile so header & nav stay pinned */}
-        <main className="flex-1 flex flex-col min-w-0 relative h-full md:h-auto md:min-h-screen overflow-hidden md:overflow-visible">
+        <main className={`flex-1 flex flex-col min-w-0 relative ${isNativePlatform ? "h-full overflow-hidden" : "h-full md:h-auto md:min-h-screen overflow-hidden md:overflow-visible"}`}>
           {/* Mobile Header — always-on glass chrome (Apple Fitness inspired). shrink-0 so only middle scrolls. */}
           <header
             className="md:hidden shrink-0 z-50 flex items-center justify-between px-4 glass-chrome border-b border-border/40"
