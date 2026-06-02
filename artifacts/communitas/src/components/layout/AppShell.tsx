@@ -1,6 +1,7 @@
 import { ReactNode, useState, useEffect, createContext, useContext } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { isNativePlatform } from "@/lib/capacitor";
 import {
   Home,
   Users,
@@ -86,22 +87,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // On iPad-sized viewports (768–1024px) the sidebar must always show with
-  // text labels. Touch users have no hover state to decode icon-only nav, and
-  // Apple Guideline 4 explicitly requires every supported device to be usable.
-  const [isIPadViewport, setIsIPadViewport] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(min-width: 768px) and (max-width: 1024px)").matches;
-  });
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1024px)");
-    const update = () => setIsIPadViewport(mq.matches);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // On iPad always show expanded sidebar; on desktop respect user preference.
-  const effectiveCollapsed = isIPadViewport ? false : collapsed;
+  // On native iOS/Android the sidebar must always show with text labels —
+  // touch users have no hover state to decode icon-only nav, and the app
+  // must be fully usable in both portrait and landscape on every iPad size.
+  // isNativePlatform is a build-time constant from Capacitor, so this never
+  // needs a media query or a re-render; it's simply true inside the app and
+  // false in any browser.
+  const effectiveCollapsed = isNativePlatform ? false : collapsed;
   const [hasActiveCourses, setHasActiveCourses] = useState(false);
   const { unreadCount: messagesUnreadCount } = useUnreadMessages();
   const { enabledSections, brand } = usePlatformSettings();
@@ -274,8 +266,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </nav>
 
-          {/* Collapse toggle — hidden on iPad (touch users have no hover for icon tooltips) */}
-          {!isIPadViewport && (
+          {/* Collapse toggle — hidden on native iOS/Android (touch users have no hover for icon tooltips) */}
+          {!isNativePlatform && (
             <div className="shrink-0 px-3 py-2 border-t border-sidebar-border/50">
               <button
                 onClick={() => setCollapsed(!collapsed)}
@@ -393,7 +385,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           {/* Scroll container — ONLY this region scrolls on mobile */}
           <div
-            className={`flex-1 min-h-0 w-full overflow-y-auto md:overflow-visible overscroll-contain [-webkit-overflow-scrolling:touch] ${
+            className={`flex-1 min-h-0 w-full overscroll-contain [-webkit-overflow-scrolling:touch] ${
+              isNativePlatform ? "overflow-y-auto" : "overflow-y-auto md:overflow-visible"
+            } ${
               isFullWidth
                 ? "p-0 md:p-0"
                 : "max-w-5xl mx-auto p-4 md:p-8 lg:p-10 pb-6 md:pb-8"
