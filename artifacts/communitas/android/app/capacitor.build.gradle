@@ -25,6 +25,7 @@ dependencies {
     implementation project(':capgo-capacitor-native-biometric')
     implementation project(':capgo-capacitor-video-player')
     implementation project(':revenuecat-purchases-capacitor')
+
 }
 
 
