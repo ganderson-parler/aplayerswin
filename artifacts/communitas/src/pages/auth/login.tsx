@@ -13,6 +13,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useToast } from "@/hooks/use-toast";
 import { ArrowRight, Loader2, Fingerprint, ScanFace } from "lucide-react";
 import { AuthHeader } from "@/components/auth/AuthHeader";
+import { AppLogo } from "@/components/AppLogo";
 import { useKeyboardSafeFocus } from "@/hooks/use-keyboard-safe-focus";
 import { isNativePlatform } from "@/lib/capacitor";
 import {
@@ -495,10 +496,9 @@ export default function LoginPage() {
       {/* Right side: Visual */}
       <div className="hidden lg:block relative w-0 flex-1 overflow-hidden" style={{ backgroundColor: "#000000" }}>
         <div className="absolute inset-0 flex flex-col items-center justify-center p-12 gap-10">
-          <img
-            src="/assets/lns-crest.png"
-            alt="Lions Not Sheep crest"
-            className="w-48 h-48 object-contain opacity-90 drop-shadow-2xl"
+          <AppLogo
+            variant="dark"
+            className="max-w-[280px] h-auto opacity-90 drop-shadow-2xl"
           />
           <div className="max-w-lg text-center">
             <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white leading-tight mb-6">

@@ -16,7 +16,14 @@ const config: CapacitorConfig = {
       launchShowDuration: 3000,
       launchAutoHide: false,
       launchFadeOutDuration: 300,
-      backgroundColor: brandConfig.splashBackgroundColorDark,
+      // Capacitor plugin accepts a single static color; the native platforms
+      // switch between light/dark splash images (iOS asset catalog, Android
+      // drawable-night) and background colors (Android values-night/colors.xml,
+      // iOS SplashBackground.colorset) automatically. The plugin overlay uses
+      // the light value so it matches the light-mode splash background on first
+      // paint; dark-mode users see the native splash image immediately before
+      // this overlay appears, so the mismatch is imperceptible.
+      backgroundColor: brandConfig.splashBackgroundColorLight,
       showSpinner: false,
       androidSplashResourceName: "splash",
       splashFullScreen: true,
