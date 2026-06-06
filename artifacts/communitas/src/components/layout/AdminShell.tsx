@@ -77,7 +77,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               alt={appName}
               className="w-full max-w-[180px] h-auto mb-1"
             />
-            <span className="text-[10px] text-white/60 uppercase tracking-[0.15em]">Admin</span>
+            <span className="text-xs text-white/60 uppercase tracking-[0.12em]">Admin</span>
           </div>
         </div>
         <nav aria-label="Admin sections" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 space-y-1 py-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:thin]">

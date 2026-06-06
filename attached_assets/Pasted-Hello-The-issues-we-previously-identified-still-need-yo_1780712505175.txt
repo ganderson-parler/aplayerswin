@@ -1,0 +1,53 @@
+Hello,
+
+The issues we previously identified still need your attention.
+
+If you have any questions, we are here to help. Reply to this message in App Store Connect and let us know.
+
+Review Environment
+Submission ID: 12f4de29-cc3d-46f9-831f-5a49669af3f9
+Review date: June 06, 2026
+Review Device: iPad Air 11-inch (M3)
+Version reviewed: 1.0 (34)
+
+Guideline 4 - Design
+
+Issue Description
+
+There are issues with the app's user interface that contribute to a lower-quality user experience than App Store users expect. Specifically, the app includes hard to read type or typography.
+
+Next Steps
+
+Revise the app to address all instances of the issues identified above.
+
+Note that users expect apps they download to function on all the devices where they are available. For example, apps that may be downloaded onto iPad devices should function as expected for iPad users. Learn more about supporting apps on compatible devices.
+
+Resources
+
+- Learn more about App Store design requirements in guideline 4. 
+- Learn foundational design principles from Apple designers and the developer community.
+- Visit Accessibility on iOS to learn more about delivering a superior mobile experience to every customer.
+Guideline 3 - Business
+
+Issue Description
+
+We began our review, but we are unable to continue because we need additional information about the app.
+
+Specifically, can you confirm that 299USD is the intended price of the app, Lions Not Sheep: The Den?
+
+Specifically, can you confirm that 299 is the intended price of your In-App Purchase product, Monthly Membership? 
+
+Once we receive your confirmation, we will continue our review. If there's additional information you'd like to provide, please include it in your response to this message in App Store Connect.
+
+Resources
+
+Learn more about guideline 3 requirements in guideline 3.
+Support
+- Reply to this message in your preferred language if you need assistance. If you need additional support, use the Contact Us module.
+- Consult with fellow developers and Apple engineers on the Apple Developer Forums.
+- Request an App Review Appointment at Meet with Apple to discuss your app's review. Appointments subject to availability during your local business hours on Tuesdays and Thursdays.
+- Provide feedback on this message and your review experience by completing a short survey.
+
+Request a phone call from App Review
+
+At your request, we can arrange for an Apple Representative to call you within the next three to five business days to discuss your App Review issue.

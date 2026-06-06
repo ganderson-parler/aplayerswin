@@ -191,12 +191,12 @@ export function CommentList({ cardId }: CommentListProps) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-medium">{getAuthorName(comment)}</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
                     </span>
                     {comment.updatedAt && !isDeleted && (
                       <span
-                        className="text-[10px] italic text-muted-foreground"
+                        className="text-xs italic text-muted-foreground"
                         data-testid={`comment-edited-tag-${comment.id}`}
                       >
                         edited

@@ -484,7 +484,7 @@ export default function LoginPage() {
           )}
           {buildLabel && (
             <p
-              className="mt-6 text-center text-[10px] text-muted-foreground/40 font-mono"
+              className="mt-6 text-center text-xs text-muted-foreground/50 font-mono"
               data-testid="text-build-label"
             >
               {buildLabel}

@@ -197,9 +197,9 @@ function ValueSidebar({ plan, interval, hasAnnual }: { plan: Plan; interval: "mo
 
       <div className="flex items-center justify-center gap-3 text-muted-foreground/60">
         <ShieldCheck className="w-4 h-4" />
-        <span className="text-[11px]">256-bit SSL Encryption</span>
+        <span className="text-xs">256-bit SSL Encryption</span>
         <span className="text-border">|</span>
-        <span className="text-[11px]">Powered by Stripe</span>
+        <span className="text-xs">Powered by Stripe</span>
       </div>
     </div>
   );

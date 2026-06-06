@@ -217,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="space-y-0.5">
       {!isCollapsed && (
         <div className="px-3 pt-4 pb-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/40">
+          <span className="text-xs font-semibold uppercase tracking-[0.10em] text-sidebar-foreground/50">
             {label}
           </span>
         </div>
@@ -435,7 +435,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           {user.firstName?.[0] || user.email[0].toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <span className={`text-[10px] leading-none ${isMoreActive ? "font-semibold" : "font-medium"}`}>{tab.label}</span>
+                      <span className={`text-[11px] leading-none ${isMoreActive ? "font-semibold" : "font-medium"}`}>{tab.label}</span>
                     </button>
                   );
                 }
@@ -463,7 +463,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         </span>
                       )}
                     </div>
-                    <span className={`text-[10px] leading-none ${active ? "font-semibold" : "font-medium"}`}>
+                    <span className={`text-[11px] leading-none ${active ? "font-semibold" : "font-medium"}`}>
                       {tab.label}
                     </span>
                   </Link>
