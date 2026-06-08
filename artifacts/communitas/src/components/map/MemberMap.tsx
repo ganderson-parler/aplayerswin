@@ -1,7 +1,7 @@
 import { useEffect, useRef, useMemo, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker, ZoomControl } from "react-leaflet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RoleBadges } from "@/components/unified/RoleBadges";
 import { Button } from "@/components/ui/button";
@@ -143,6 +143,7 @@ export function MemberMap({ members, showHeatMap, onMemberClick, flyTarget, flyZ
       style={{ background: "hsl(var(--background))" }}
       zoomControl={false}
     >
+      <ZoomControl position="topright" />
       <TileLayer
         key={tileStyle}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

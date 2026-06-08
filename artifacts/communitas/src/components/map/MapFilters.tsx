@@ -69,7 +69,7 @@ export function MapFilters({ members, filters, onFiltersChange, onLocateMe, isLo
   const hasActiveFilters = filters.selectedRoles.length > 0 || filters.nearMe;
 
   return (
-    <div className="bg-card/95 backdrop-blur-lg border border-border rounded-xl shadow-lg overflow-hidden">
+    <div className="map-filter-panel backdrop-blur-lg border border-border rounded-xl shadow-lg overflow-hidden">
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
