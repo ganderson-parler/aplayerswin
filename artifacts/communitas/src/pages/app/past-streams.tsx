@@ -491,16 +491,18 @@ export default function PastStreamsPage() {
                           )}
                         </button>
                       ) : (
-                        <video
-                          key={`video-${item.id}`}
-                          controls
-                          controlsList="nodownload"
-                          autoPlay
-                          playsInline
-                          preload="metadata"
-                          className="max-h-[70vh] w-auto max-w-full mx-auto block"
-                          src={streamingApi.buildPlaybackUrl(item.id)}
-                        />
+                        <div className="flex justify-center">
+                          <video
+                            key={`video-${item.id}`}
+                            controls
+                            controlsList="nodownload"
+                            autoPlay
+                            playsInline
+                            preload="metadata"
+                            className="max-h-[70vh] aspect-[9/16] object-contain"
+                            src={streamingApi.buildPlaybackUrl(item.id)}
+                          />
+                        </div>
                       )}
                     </div>
                   </div>

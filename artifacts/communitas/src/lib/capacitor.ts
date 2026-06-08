@@ -52,12 +52,17 @@ export async function playNativeVideo(url: string): Promise<boolean> {
 
   let orientationLocked = false;
   let exitHandler: (() => void) | null = null;
+  let safetyTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const unlockOrientation = async () => {
+  const restoreOrientation = async () => {
     if (!orientationLocked) return;
     orientationLocked = false;
+    if (safetyTimer !== null) { clearTimeout(safetyTimer); safetyTimer = null; }
     try {
       const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+      // unlock() lets the device follow gravity again — correct "restore" semantics
+      // for a video player because the user may have physically re-oriented the
+      // device while watching; forcing back to the prior locked type would jar them.
       await ScreenOrientation.unlock();
     } catch {
       // non-fatal
@@ -72,10 +77,32 @@ export async function playNativeVideo(url: string): Promise<boolean> {
     // a small pillarboxed video in a sea of black.
     try {
       const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+
+      // Capture prior orientation state for reference (logged in dev, used as
+      // context for the restore decision above).
+      let priorOrientation: string | undefined;
+      try {
+        const prior = await ScreenOrientation.orientation();
+        priorOrientation = prior.type;
+      } catch { /* non-fatal */ }
+
       await ScreenOrientation.lock({ orientation: "portrait" });
       orientationLocked = true;
-      exitHandler = () => { void unlockOrientation(); };
+      console.debug("[video] orientation locked to portrait (was:", priorOrientation, ")");
+
+      // Primary restore: the capgo player fires this when the user closes it
+      exitHandler = () => { void restoreOrientation(); };
       document.addEventListener("jeepCapVideoPlayerExit", exitHandler, { once: true });
+
+      // Safety fallback: restore after 10 minutes in case the exit event never
+      // fires (e.g. player crash, unexpected navigation while player is open).
+      safetyTimer = setTimeout(() => {
+        if (exitHandler) {
+          document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
+          exitHandler = null;
+        }
+        void restoreOrientation();
+      }, 10 * 60 * 1000);
     } catch {
       // ScreenOrientation unavailable — non-fatal, proceed without lock
     }
@@ -93,12 +120,13 @@ export async function playNativeVideo(url: string): Promise<boolean> {
     return true;
   } catch (err) {
     console.warn("Native video player failed, falling back:", err);
-    // Clean up orientation lock if the player failed to launch
+    // Clean up immediately if the player failed to launch
+    if (safetyTimer !== null) { clearTimeout(safetyTimer); safetyTimer = null; }
     if (exitHandler) {
       document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
       exitHandler = null;
     }
-    void unlockOrientation();
+    void restoreOrientation();
     return false;
   }
 }
