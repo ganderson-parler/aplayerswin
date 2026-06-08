@@ -492,13 +492,11 @@ export default function PastStreamsPage() {
                         </button>
                       ) : (
                         <div className="flex justify-center py-2">
-                          {/* Aspect-ratio wrapper sized to a max height of 70 vh.
-                              Width is derived from the 9:16 ratio so the container
-                              never shrinks the video — no max-h cap on the <video>. */}
-                          <div
-                            className="aspect-[9/16] w-full"
-                            style={{ maxWidth: "calc(70vh * 9 / 16)" }}
-                          >
+                          {/* h-[70vh] drives the container height; aspect-[9/16]
+                              derives width from that height so the portrait video
+                              fills the container without any shrinking. The <video>
+                              fills the container with w-full h-full. */}
+                          <div className="h-[70vh] aspect-[9/16]">
                             <video
                               key={`video-${item.id}`}
                               controls
