@@ -225,14 +225,14 @@ export function ContentCard({ card, onCommentClick }: ContentCardProps) {
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" style={{ backgroundColor: 'hsl(220 12% 20%)', borderColor: 'hsl(220 10% 26%)' }}>
+            <DropdownMenuContent align="end">
               {canModify && (
                 <>
-                  <DropdownMenuItem onClick={() => setIsEditing(true)} style={{ color: 'white' }} data-testid={`menu-edit-card-${card.id}`}>
+                  <DropdownMenuItem onClick={() => setIsEditing(true)} data-testid={`menu-edit-card-${card.id}`}>
                     <Pencil className="w-4 h-4 mr-2" />
                     Edit
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} style={{ color: 'hsl(0 84% 60%)' }} data-testid={`menu-delete-card-${card.id}`}>
+                  <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-destructive focus:text-destructive" data-testid={`menu-delete-card-${card.id}`}>
                     <Trash2 className="w-4 h-4 mr-2" />
                     Delete
                   </DropdownMenuItem>
