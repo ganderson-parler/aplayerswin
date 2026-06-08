@@ -488,13 +488,13 @@
   border-radius: 0;
 }
 
-/* Leaflet popup overrides for dark theme */
+/* Leaflet popup theme overrides — uses CSS variables so they adapt to light/dark automatically */
 .leaflet-popup-content-wrapper {
   background: hsl(var(--card)) !important;
   color: hsl(var(--card-foreground)) !important;
   border-radius: 12px !important;
   border: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
 }
 .leaflet-popup-tip {
   background: hsl(var(--card)) !important;
