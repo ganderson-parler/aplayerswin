@@ -492,20 +492,22 @@ export default function PastStreamsPage() {
                         </button>
                       ) : (
                         <div className="flex justify-center py-2">
-                          {/* Width-driven sizing: the browser maintains the video's
-                              natural aspect ratio automatically. w-auto + max-w-full
-                              fills available width; max-h-[90dvh] prevents vertical
-                              overflow on tall/narrow screens. No fixed-height cap. */}
-                          <video
-                            key={`video-${item.id}`}
-                            controls
-                            controlsList="nodownload"
-                            autoPlay
-                            playsInline
-                            preload="metadata"
-                            className="w-auto h-auto max-w-full max-h-[90dvh] mx-auto block"
-                            src={streamingApi.buildPlaybackUrl(item.id)}
-                          />
+                          {/* Width-driven aspect-ratio wrapper: w-full fills available
+                              width up to max-w-[380px] (portrait phone width), then
+                              aspect-[9/16] derives height from that width. No vh cap —
+                              ratio alone controls proportions on every screen size. */}
+                          <div className="w-full max-w-[380px] mx-auto aspect-[9/16]">
+                            <video
+                              key={`video-${item.id}`}
+                              controls
+                              controlsList="nodownload"
+                              autoPlay
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-contain"
+                              src={streamingApi.buildPlaybackUrl(item.id)}
+                            />
+                          </div>
                         </div>
                       )}
                     </div>
