@@ -517,10 +517,19 @@
   border: none !important;
 }
 .leaflet-control-attribution {
-  background: hsl(var(--card) / 0.8) !important;
-  color: hsl(var(--muted-foreground)) !important;
+  background: rgb(235 235 235 / 0.95) !important;
+  color: #333 !important;
   font-size: 10px !important;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12) !important;
 }
 .leaflet-control-attribution a {
+  color: #1a6bb5 !important;
+}
+.dark .leaflet-control-attribution {
+  background: hsl(var(--card) / 0.85) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  box-shadow: none !important;
+}
+.dark .leaflet-control-attribution a {
   color: hsl(var(--primary)) !important;
 }
