@@ -47,7 +47,20 @@ export function resolveAbsoluteMediaUrl(url: string): string {
   return `${base}${url}`;
 }
 
-export async function playNativeVideo(url: string): Promise<boolean> {
+export interface PlayNativeVideoOptions {
+  /**
+   * Lock the device to portrait before launching the player and restore
+   * orientation on dismissal. Only set this for content that is known to be
+   * recorded in portrait (e.g. live stream recordings) — do NOT set it for
+   * lessons, feed videos, or other content that may be landscape.
+   */
+  lockToPortrait?: boolean;
+}
+
+export async function playNativeVideo(
+  url: string,
+  options: PlayNativeVideoOptions = {},
+): Promise<boolean> {
   if (!isNativePlatform) return false;
 
   let orientationLocked = false;
@@ -56,13 +69,8 @@ export async function playNativeVideo(url: string): Promise<boolean> {
 
   /**
    * Return the device to its default auto-rotation policy.
-   * `ScreenOrientation.unlock()` is the correct restore: it removes the forced
-   * portrait constraint and lets iOS/Android follow gravity again, which is
-   * exactly what the app was doing before the video was opened. Re-locking to
-   * a sampled physical orientation type would leave the app stuck in a hard lock
-   * (e.g. landscape-primary) when the user may have moved the device.
-   *
-   * Guards against double-invoke with `orientationLocked`.
+   * unlock() removes the forced portrait constraint and lets iOS/Android follow
+   * gravity again. Guards against double-invoke with `orientationLocked`.
    */
   const restoreOrientation = async () => {
     if (!orientationLocked) return;
@@ -83,26 +91,25 @@ export async function playNativeVideo(url: string): Promise<boolean> {
   try {
     const absoluteUrl = resolveAbsoluteMediaUrl(url);
 
-    // Lock to portrait before launching — streams are recorded vertically (9:16)
-    // so locking portrait fills the iPad screen edge-to-edge instead of showing
-    // a small pillarboxed video in a sea of black.
-    try {
-      const { ScreenOrientation } = await import("@capacitor/screen-orientation");
-      await ScreenOrientation.lock({ orientation: "portrait" });
-      orientationLocked = true;
+    // Optional portrait lock — only for content known to be 9:16 vertical
+    // (past-stream recordings). Other callers (feed, lessons) omit this.
+    if (options.lockToPortrait) {
+      try {
+        const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+        await ScreenOrientation.lock({ orientation: "portrait" });
+        orientationLocked = true;
 
-      // Primary restore: capgo player fires jeepCapVideoPlayerExit when the user
-      // taps the close/back button to dismiss the fullscreen player.
-      exitHandler = () => { void restoreOrientation(); };
-      document.addEventListener("jeepCapVideoPlayerExit", exitHandler, { once: true });
+        // Primary restore: capgo player fires this when user closes the player
+        exitHandler = () => { void restoreOrientation(); };
+        document.addEventListener("jeepCapVideoPlayerExit", exitHandler, { once: true });
 
-      // Safety fallback: restore after 10 minutes if the dismiss event never fires
-      // (e.g. player crash, app force-quit while player is open).
-      safetyTimer = setTimeout(() => {
-        void restoreOrientation();
-      }, 10 * 60 * 1000);
-    } catch {
-      // ScreenOrientation unavailable — non-fatal, proceed without orientation lock
+        // Safety fallback: restore after 10 min if the dismiss event never fires
+        safetyTimer = setTimeout(() => {
+          void restoreOrientation();
+        }, 10 * 60 * 1000);
+      } catch {
+        // ScreenOrientation unavailable — non-fatal, proceed without lock
+      }
     }
 
     const mod: Record<string, unknown> = await import("@capgo/capacitor-video-player");
@@ -115,13 +122,10 @@ export async function playNativeVideo(url: string): Promise<boolean> {
       playerId: "lns-native-player",
       componentTag: "app-native-video",
     });
-    // initPlayer resolves when the native player is displayed (fire-and-forget).
-    // Orientation stays locked in portrait until the user dismisses the player
-    // and jeepCapVideoPlayerExit fires, or the 10-minute safety timer triggers.
     return true;
   } catch (err) {
     console.warn("Native video player failed, falling back:", err);
-    // Player never launched — restore orientation immediately
+    // Player never launched — restore immediately if we had locked
     void restoreOrientation();
     return false;
   }

@@ -473,7 +473,7 @@ export default function PastStreamsPage() {
                           onClick={async () => {
                             setNativeLaunching((prev) => { const s = new Set(prev); s.add(item.id); return s; });
                             try {
-                              const ok = await playNativeVideo(streamingApi.buildPlaybackUrl(item.id));
+                              const ok = await playNativeVideo(streamingApi.buildPlaybackUrl(item.id), { lockToPortrait: true });
                               if (!ok) {
                                 setNativeFailed((prev) => { const s = new Set(prev); s.add(item.id); return s; });
                               }
@@ -492,11 +492,11 @@ export default function PastStreamsPage() {
                         </button>
                       ) : (
                         <div className="flex justify-center py-2">
-                          {/* Width-driven aspect-ratio wrapper: w-full fills available
-                              width up to max-w-[380px] (portrait phone width), then
-                              aspect-[9/16] derives height from that width. No vh cap —
-                              ratio alone controls proportions on every screen size. */}
-                          <div className="w-full max-w-[380px] mx-auto aspect-[9/16]">
+                          {/* Width-driven aspect-ratio wrapper: w-full fills the
+                              available container width; aspect-[9/16] derives
+                              height from that width. No vh cap — ratio alone
+                              controls proportions on every screen size. */}
+                          <div className="w-full aspect-[9/16]">
                             <video
                               key={`video-${item.id}`}
                               controls
