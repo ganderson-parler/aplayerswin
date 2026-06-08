@@ -492,22 +492,20 @@ export default function PastStreamsPage() {
                         </button>
                       ) : (
                         <div className="flex justify-center py-2">
-                          {/* h-[70vh] drives the container height; aspect-[9/16]
-                              derives width from that height so the portrait video
-                              fills the container without any shrinking. The <video>
-                              fills the container with w-full h-full. */}
-                          <div className="h-[70vh] aspect-[9/16]">
-                            <video
-                              key={`video-${item.id}`}
-                              controls
-                              controlsList="nodownload"
-                              autoPlay
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-contain"
-                              src={streamingApi.buildPlaybackUrl(item.id)}
-                            />
-                          </div>
+                          {/* Width-driven sizing: the browser maintains the video's
+                              natural aspect ratio automatically. w-auto + max-w-full
+                              fills available width; max-h-[90dvh] prevents vertical
+                              overflow on tall/narrow screens. No fixed-height cap. */}
+                          <video
+                            key={`video-${item.id}`}
+                            controls
+                            controlsList="nodownload"
+                            autoPlay
+                            playsInline
+                            preload="metadata"
+                            className="w-auto h-auto max-w-full max-h-[90dvh] mx-auto block"
+                            src={streamingApi.buildPlaybackUrl(item.id)}
+                          />
                         </div>
                       )}
                     </div>
