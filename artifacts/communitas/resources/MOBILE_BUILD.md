@@ -251,6 +251,7 @@ asset-only changes like the App Icon.
 
 | Marketing | Build | Date       | Notes                                                                 |
 |-----------|-------|------------|-----------------------------------------------------------------------|
+| 1.0       | 36    | 2026-06-08 | Fix recorded stream video on iPad: lock to portrait before launching native player (9:16 content fills screen instead of tiny pillarboxed box). Restore orientation on player close via jeepCapVideoPlayerExit + 10-min safety timer. New @capacitor/screen-orientation pod — requires cap:sync. |
 | 1.0       | 35    | 2026-06-06 | Fix iPad typography (Guideline 4): bump all text-[10px] labels to text-xs/11px minimum. Fix post options dropdown hardcoded dark colors — now theme-aware in light mode. |
 | 1.0       | 34    | 2026-06-02 | Fix white flash on launch: Capacitor splash backgroundColor → dark (#111111) to match native launch screen and AnimatedIntro |
 | 1.0       | 33    | 2026-06-02 | Fix light-mode logo on iOS: use root-relative /assets/ path instead of API server URL |
