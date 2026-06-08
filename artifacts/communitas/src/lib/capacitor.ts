@@ -49,8 +49,37 @@ export function resolveAbsoluteMediaUrl(url: string): string {
 
 export async function playNativeVideo(url: string): Promise<boolean> {
   if (!isNativePlatform) return false;
+
+  let orientationLocked = false;
+  let exitHandler: (() => void) | null = null;
+
+  const unlockOrientation = async () => {
+    if (!orientationLocked) return;
+    orientationLocked = false;
+    try {
+      const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+      await ScreenOrientation.unlock();
+    } catch {
+      // non-fatal
+    }
+  };
+
   try {
     const absoluteUrl = resolveAbsoluteMediaUrl(url);
+
+    // Lock to portrait before launching — streams are recorded vertically (9:16)
+    // so locking portrait fills the iPad screen edge-to-edge instead of showing
+    // a small pillarboxed video in a sea of black.
+    try {
+      const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+      await ScreenOrientation.lock({ orientation: "portrait" });
+      orientationLocked = true;
+      exitHandler = () => { void unlockOrientation(); };
+      document.addEventListener("jeepCapVideoPlayerExit", exitHandler, { once: true });
+    } catch {
+      // ScreenOrientation unavailable — non-fatal, proceed without lock
+    }
+
     const mod: Record<string, unknown> = await import("@capgo/capacitor-video-player");
     const CapacitorVideoPlayer = (mod.CapacitorVideoPlayer || mod.VideoPlayer || mod.default) as {
       initPlayer: (opts: Record<string, unknown>) => Promise<unknown>;
@@ -64,6 +93,12 @@ export async function playNativeVideo(url: string): Promise<boolean> {
     return true;
   } catch (err) {
     console.warn("Native video player failed, falling back:", err);
+    // Clean up orientation lock if the player failed to launch
+    if (exitHandler) {
+      document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
+      exitHandler = null;
+    }
+    void unlockOrientation();
     return false;
   }
 }

@@ -498,7 +498,7 @@ export default function PastStreamsPage() {
                           autoPlay
                           playsInline
                           preload="metadata"
-                          className="w-full h-auto max-h-[70vh]"
+                          className="max-h-[70vh] w-auto max-w-full mx-auto block"
                           src={streamingApi.buildPlaybackUrl(item.id)}
                         />
                       )}
