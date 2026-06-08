@@ -33,7 +33,7 @@ function haversineDistance(
 export default function MemberMapPage() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
-  const [showList, setShowList] = useState(true);
+  const [showList, setShowList] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
   const [flyTarget, setFlyTarget] = useState<[number, number] | null>(null);
   const [flyZoom, setFlyZoom] = useState<number | undefined>(undefined);

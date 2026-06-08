@@ -7,6 +7,7 @@ import { RoleBadges } from "@/components/unified/RoleBadges";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { MapPin, ExternalLink } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 export interface MapMember {
   id: number;
@@ -124,12 +125,15 @@ interface MemberMapProps {
 export function MemberMap({ members, showHeatMap, onMemberClick, flyTarget, flyZoom }: MemberMapProps) {
   const [zoom, setZoom] = useState(4);
   const [, navigate] = useLocation();
+  const { resolvedTheme } = useTheme();
 
   const clusters = useMemo(() => clusterMembers(members, zoom), [members, zoom]);
 
   const handleZoomChange = useCallback((z: number) => setZoom(z), []);
 
   const memberIcon = useMemo(() => createMemberIcon(), []);
+
+  const tileStyle = resolvedTheme === "light" ? "light_all" : "dark_all";
 
   return (
     <MapContainer
@@ -139,10 +143,10 @@ export function MemberMap({ members, showHeatMap, onMemberClick, flyTarget, flyZ
       style={{ background: "hsl(var(--background))" }}
       zoomControl={false}
     >
-      {/* Dark-themed map tiles from CartoDB */}
       <TileLayer
+        key={tileStyle}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url={`https://{s}.basemaps.cartocdn.com/${tileStyle}/{z}/{x}/{y}{r}.png`}
       />
       <ZoomTracker onZoomChange={handleZoomChange} />
       {flyTarget && <FlyTo center={flyTarget} zoom={flyZoom} />}
