@@ -47,23 +47,42 @@ export function resolveAbsoluteMediaUrl(url: string): string {
   return `${base}${url}`;
 }
 
+// Valid lock types accepted by @capacitor/screen-orientation
+type OrientationLockType =
+  | "landscape" | "landscape-primary" | "landscape-secondary"
+  | "portrait"  | "portrait-primary"  | "portrait-secondary"
+  | "any" | "natural";
+
 export async function playNativeVideo(url: string): Promise<boolean> {
   if (!isNativePlatform) return false;
 
   let orientationLocked = false;
+  let priorOrientationType: OrientationLockType | undefined;
   let exitHandler: (() => void) | null = null;
   let safetyTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /**
+   * Restore orientation to what it was before playback.
+   * Guards against double-invoke with `orientationLocked`.
+   * Also clears the safety timer and detaches the exit-event listener.
+   */
   const restoreOrientation = async () => {
     if (!orientationLocked) return;
     orientationLocked = false;
     if (safetyTimer !== null) { clearTimeout(safetyTimer); safetyTimer = null; }
+    if (exitHandler) {
+      document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
+      exitHandler = null;
+    }
     try {
       const { ScreenOrientation } = await import("@capacitor/screen-orientation");
-      // unlock() lets the device follow gravity again — correct "restore" semantics
-      // for a video player because the user may have physically re-oriented the
-      // device while watching; forcing back to the prior locked type would jar them.
-      await ScreenOrientation.unlock();
+      if (priorOrientationType) {
+        // Restore to the exact orientation type that was active before playback
+        await ScreenOrientation.lock({ orientation: priorOrientationType });
+      } else {
+        // Unknown prior state — fall back to unlocked (device follows gravity)
+        await ScreenOrientation.unlock();
+      }
     } catch {
       // non-fatal
     }
@@ -78,33 +97,26 @@ export async function playNativeVideo(url: string): Promise<boolean> {
     try {
       const { ScreenOrientation } = await import("@capacitor/screen-orientation");
 
-      // Capture prior orientation state for reference (logged in dev, used as
-      // context for the restore decision above).
-      let priorOrientation: string | undefined;
+      // Capture the current orientation so we can restore it exactly on exit
       try {
         const prior = await ScreenOrientation.orientation();
-        priorOrientation = prior.type;
-      } catch { /* non-fatal */ }
+        priorOrientationType = prior.type as OrientationLockType;
+      } catch { /* non-fatal — priorOrientationType stays undefined → unlock on restore */ }
 
       await ScreenOrientation.lock({ orientation: "portrait" });
       orientationLocked = true;
-      console.debug("[video] orientation locked to portrait (was:", priorOrientation, ")");
 
-      // Primary restore: the capgo player fires this when the user closes it
+      // Restore path A: capgo player fires jeepCapVideoPlayerExit when user closes it
       exitHandler = () => { void restoreOrientation(); };
       document.addEventListener("jeepCapVideoPlayerExit", exitHandler, { once: true });
 
-      // Safety fallback: restore after 10 minutes in case the exit event never
-      // fires (e.g. player crash, unexpected navigation while player is open).
+      // Restore path B (safety): restore after 10 minutes if the exit event never fires
+      // (e.g. player crash, app force-quit, unexpected navigation while player is open)
       safetyTimer = setTimeout(() => {
-        if (exitHandler) {
-          document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
-          exitHandler = null;
-        }
         void restoreOrientation();
       }, 10 * 60 * 1000);
     } catch {
-      // ScreenOrientation unavailable — non-fatal, proceed without lock
+      // ScreenOrientation unavailable — non-fatal, proceed without orientation lock
     }
 
     const mod: Record<string, unknown> = await import("@capgo/capacitor-video-player");
@@ -117,15 +129,14 @@ export async function playNativeVideo(url: string): Promise<boolean> {
       playerId: "lns-native-player",
       componentTag: "app-native-video",
     });
+    // Restore path C: initPlayer may block until the player is dismissed (plugin-version
+    // dependent). Calling restoreOrientation here is harmless if the exit event already
+    // fired (the `orientationLocked` guard prevents a double-restore).
+    void restoreOrientation();
     return true;
   } catch (err) {
     console.warn("Native video player failed, falling back:", err);
-    // Clean up immediately if the player failed to launch
-    if (safetyTimer !== null) { clearTimeout(safetyTimer); safetyTimer = null; }
-    if (exitHandler) {
-      document.removeEventListener("jeepCapVideoPlayerExit", exitHandler);
-      exitHandler = null;
-    }
+    // Player never launched — restore orientation and clean up immediately
     void restoreOrientation();
     return false;
   }

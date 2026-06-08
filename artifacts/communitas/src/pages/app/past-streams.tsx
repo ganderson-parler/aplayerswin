@@ -491,17 +491,25 @@ export default function PastStreamsPage() {
                           )}
                         </button>
                       ) : (
-                        <div className="flex justify-center">
-                          <video
-                            key={`video-${item.id}`}
-                            controls
-                            controlsList="nodownload"
-                            autoPlay
-                            playsInline
-                            preload="metadata"
-                            className="max-h-[70vh] aspect-[9/16] object-contain"
-                            src={streamingApi.buildPlaybackUrl(item.id)}
-                          />
+                        <div className="flex justify-center py-2">
+                          {/* Aspect-ratio wrapper sized to a max height of 70 vh.
+                              Width is derived from the 9:16 ratio so the container
+                              never shrinks the video — no max-h cap on the <video>. */}
+                          <div
+                            className="aspect-[9/16] w-full"
+                            style={{ maxWidth: "calc(70vh * 9 / 16)" }}
+                          >
+                            <video
+                              key={`video-${item.id}`}
+                              controls
+                              controlsList="nodownload"
+                              autoPlay
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-contain"
+                              src={streamingApi.buildPlaybackUrl(item.id)}
+                            />
+                          </div>
                         </div>
                       )}
                     </div>
